@@ -35,7 +35,7 @@ export default function LoginPage() {
       <Link href="/"><Mark /></Link>
       <Card className="mt-8">
         <h1 className="serif text-3xl">Sign in</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">Open the Harbor & Pine demo to try the sample workspace.</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">Open the Harbor & Pine demo for a read-only sample workspace, or sign in with your own account.</p>
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
           <label className="block text-sm">
             Email

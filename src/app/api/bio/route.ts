@@ -1,9 +1,10 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
+    assertWritable(ctx);
     const body = (await request.json().catch(() => null)) as { headline?: string; bio?: string } | null;
     const headline = body?.headline?.trim() ?? "";
     const bio = body?.bio?.trim() ?? "";

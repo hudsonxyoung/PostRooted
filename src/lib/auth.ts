@@ -26,6 +26,7 @@ export type BusinessContext = {
     report_token: string;
   };
   role: string;
+  demo: boolean;
 };
 
 export function hashPassword(password: string): string {
@@ -103,9 +104,9 @@ export async function requireBusiness(): Promise<BusinessContext> {
   if (!user) {
     throw new AuthError("Sign in to continue.");
   }
-  const row = await sqlOne<BusinessContext["business"] & { role: string }>(
+  const row = await sqlOne<BusinessContext["business"] & { role: string; is_demo: boolean }>(
     `select b.id, b.name, b.slug, b.website, b.timezone, b.plan, b.plan_status,
-            b.conversion_key, b.report_token, m.role
+            b.conversion_key, b.report_token, b.is_demo, m.role
      from memberships m
      join businesses b on b.id = m.business_id
      where m.user_id = $1
@@ -114,9 +115,11 @@ export async function requireBusiness(): Promise<BusinessContext> {
     [user.id],
   );
   if (!row) throw new AuthError("No business is linked to this account.");
+  const demo = row.role === "demo" || row.is_demo;
   return {
     user,
-    role: row.role,
+    role: demo ? "demo" : row.role,
+    demo,
     business: {
       id: row.id,
       name: row.name,
@@ -125,10 +128,16 @@ export async function requireBusiness(): Promise<BusinessContext> {
       timezone: row.timezone,
       plan: row.plan,
       plan_status: row.plan_status,
-      conversion_key: row.conversion_key,
-      report_token: row.report_token,
+      conversion_key: demo ? "" : row.conversion_key,
+      report_token: demo ? "" : row.report_token,
     },
   };
+}
+
+export function assertWritable(ctx: BusinessContext): void {
+  if (ctx.demo || ctx.role === "demo") {
+    throw new AuthError("The demo workspace is read-only.", 403);
+  }
 }
 
 export class AuthError extends Error {

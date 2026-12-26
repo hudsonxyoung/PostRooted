@@ -50,13 +50,15 @@ export default async function ReportsPage() {
           ))}
         </ul>
       </Card>
-      <Card>
-        <h2 className="serif text-2xl">Share this report</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">Anyone with the link can open the weekly view. On a private published app, they still need access to the app.</p>
-        <p className="mt-3 text-sm">
-          <Link className="underline" href={`/r/${ctx.business.report_token}`}>/r/{ctx.business.report_token}</Link>
-        </p>
-      </Card>
+      {ctx.demo ? null : (
+        <Card>
+          <h2 className="serif text-2xl">Share this report</h2>
+          <p className="mt-2 text-sm text-[var(--muted)]">Anyone with the link can open the weekly view. On a private published app, they still need access to the app.</p>
+          <p className="mt-3 text-sm">
+            <Link className="underline" href={`/r/${ctx.business.report_token}`}>/r/{ctx.business.report_token}</Link>
+          </p>
+        </Card>
+      )}
     </div>
   );
 }

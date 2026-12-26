@@ -1,4 +1,4 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id, shortCode } from "@/lib/ids";
 import { isPlatform, type PlatformId } from "@/lib/platforms";
@@ -7,6 +7,7 @@ import { safeHttpUrl } from "@/lib/urls";
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
+    assertWritable(ctx);
     if (ctx.business.plan_status !== "active") {
       return Response.json({ error: "Choose a plan before scheduling posts." }, { status: 402 });
     }

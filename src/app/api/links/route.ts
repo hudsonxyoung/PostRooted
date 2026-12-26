@@ -1,4 +1,4 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id, shortCode } from "@/lib/ids";
 import { safeHttpUrl } from "@/lib/urls";
@@ -6,6 +6,7 @@ import { safeHttpUrl } from "@/lib/urls";
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
+    assertWritable(ctx);
     const body = (await request.json().catch(() => null)) as {
       label?: string;
       destination?: string;

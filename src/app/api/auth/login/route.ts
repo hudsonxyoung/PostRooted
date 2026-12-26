@@ -9,11 +9,11 @@ export async function POST(request: Request) {
   if (!email || !password) {
     return Response.json({ error: "Email and password are required." }, { status: 400 });
   }
-  const user = await sqlOne<{ id: string; password_hash: string }>(
-    "select id, password_hash from users where email = $1",
+  const user = await sqlOne<{ id: string; password_hash: string; is_demo: boolean }>(
+    "select id, password_hash, is_demo from users where email = $1",
     [email],
   );
-  if (!user || !verifyPassword(password, user.password_hash)) {
+  if (!user || user.is_demo || !verifyPassword(password, user.password_hash)) {
     return Response.json({ error: "Those credentials do not match an account." }, { status: 401 });
   }
   const token = await createSession(user.id);

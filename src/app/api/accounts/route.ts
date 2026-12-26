@@ -1,4 +1,4 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { effectiveMode, isPlatform, PLAN_LIMITS, PLATFORM_META } from "@/lib/platforms";
@@ -15,6 +15,7 @@ const SAMPLE_HANDLES: Record<string, string> = {
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
+    assertWritable(ctx);
     if (ctx.business.plan_status !== "active") {
       return Response.json({ error: "Choose a plan before connecting accounts." }, { status: 402 });
     }
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const ctx = await requireBusiness();
+    assertWritable(ctx);
     const body = (await request.json().catch(() => null)) as { platform?: string } | null;
     if (!body?.platform || !isPlatform(body.platform)) {
       return Response.json({ error: "Unknown platform." }, { status: 400 });

@@ -4,7 +4,8 @@ import { mockMetrics } from "./adapters/mock";
 import { token } from "./ids";
 import type { PlatformId } from "./platforms";
 
-const DEMO_EMAIL = "maya@harborandpine.example";
+export const DEMO_BUSINESS_ID = "biz_harbor";
+const DEMO_AUTHOR_ID = "usr_demo_author";
 
 function svgCard(title: string, subtitle: string, from: string, to: string): Buffer {
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
@@ -39,28 +40,74 @@ function hoursFromNow(hours: number): Date {
   return new Date(Date.now() + hours * 36e5);
 }
 
-async function rotateLegacyDemoSecrets(): Promise<void> {
-  const users = await sql<{ id: string }>(
-    "select id from users where id in ('usr_maya', 'usr_luis') and credentials_rotated_at is null",
+async function retireLegacySeedAccounts(): Promise<void> {
+  await sql(
+    `insert into users (id, email, name, password_hash, is_demo, credentials_rotated_at)
+     values ($1, $2, $3, $4, true, now())
+     on conflict (id) do nothing`,
+    [DEMO_AUTHOR_ID, "demo-author@demo.invalid", "Harbor sample", hashPassword(token(24))],
   );
-  for (const user of users) {
-    await sql("update users set password_hash = $2, credentials_rotated_at = now() where id = $1", [
-      user.id,
-      hashPassword(token(24)),
-    ]);
-  }
+  await sql("update posts set author_id = $1 where author_id in ('usr_maya', 'usr_luis')", [DEMO_AUTHOR_ID]);
+  await sql("update invites set invited_by = null where invited_by in ('usr_maya', 'usr_luis')");
+  await sql("delete from sessions where user_id in ('usr_maya', 'usr_luis')");
+  await sql("delete from memberships where user_id in ('usr_maya', 'usr_luis')");
+  await sql("delete from users where id in ('usr_maya', 'usr_luis') or email in ('maya@harborandpine.example', 'luis@harborandpine.example')");
+}
+
+async function rotateLegacyDemoSecrets(): Promise<void> {
   const business = await sqlOne<{ id: string }>(
-    "select id from businesses where id = 'biz_harbor' and secrets_rotated_at is null",
+    "select id from businesses where id = $1 and secrets_rotated_at is null",
+    [DEMO_BUSINESS_ID],
   );
   if (!business) return;
   await sql(
     "update businesses set conversion_key = $2, report_token = $3, secrets_rotated_at = now() where id = $1",
-    ["biz_harbor", token(18), token(18)],
+    [DEMO_BUSINESS_ID, token(18), token(18)],
   );
 }
 
+async function pruneDemoVisitors(): Promise<void> {
+  await sql(
+    `delete from sessions
+     where user_id in (
+       select id from users
+       where is_demo = true and id <> $1
+         and id in (select user_id from memberships where business_id = $2 and role = 'demo')
+     )`,
+    [DEMO_AUTHOR_ID, DEMO_BUSINESS_ID],
+  );
+  await sql(
+    `delete from memberships
+     where business_id = $1 and role = 'demo'
+       and user_id not in (select user_id from sessions)`,
+    [DEMO_BUSINESS_ID],
+  );
+  await sql(
+    `delete from users
+     where is_demo = true and id <> $1
+       and id not in (select user_id from memberships)`,
+    [DEMO_AUTHOR_ID],
+  );
+}
+
+export async function ensureDemoWorkspace(): Promise<void> {
+  await ensureSeed();
+  const business = await sqlOne<{ demo_reset_at: string | null }>(
+    "select demo_reset_at from businesses where id = $1",
+    [DEMO_BUSINESS_ID],
+  );
+  const stale =
+    !business?.demo_reset_at || Date.now() - new Date(business.demo_reset_at).getTime() > 6 * 60 * 60 * 1000;
+  if (stale) {
+    await pruneDemoVisitors();
+    await sql("update businesses set demo_reset_at = now(), is_demo = true where id = $1", [DEMO_BUSINESS_ID]);
+  }
+}
+
 async function refreshDemoPresentation(): Promise<void> {
+  await retireLegacySeedAccounts();
   await rotateLegacyDemoSecrets();
+  await sql("update businesses set is_demo = true where id = $1", [DEMO_BUSINESS_ID]);
   await sql(
     `update posts set caption = $1 where id = 'pst_soon' and caption like 'New year blend drops tomorrow%'`,
     ["The new year blend is ready. Tasting notes and the preorder link go out with this post."],
@@ -82,32 +129,22 @@ async function refreshDemoPresentation(): Promise<void> {
 }
 
 export async function ensureSeed(): Promise<void> {
-  const existing = await sqlOne("select id from users where email = $1", [DEMO_EMAIL]);
+  const existing = await sqlOne("select id from businesses where id = $1", [DEMO_BUSINESS_ID]);
   if (existing) {
     await refreshDemoPresentation();
     return;
   }
 
   await sql(
-    `insert into users (id, email, name, password_hash, credentials_rotated_at) values
-     ($1, $2, $3, $4, now()),
-     ($5, $6, $7, $8, now())`,
-    [
-      "usr_maya",
-      DEMO_EMAIL,
-      "Maya Chen",
-      hashPassword(token(24)),
-      "usr_luis",
-      "luis@harborandpine.example",
-      "Luis Ortega",
-      hashPassword(token(24)),
-    ],
+    `insert into users (id, email, name, password_hash, is_demo, credentials_rotated_at)
+     values ($1, $2, $3, $4, true, now())`,
+    [DEMO_AUTHOR_ID, "demo-author@demo.invalid", "Harbor sample", hashPassword(token(24))],
   );
 
   await sql(
     `insert into businesses
-      (id, name, slug, website, timezone, plan, plan_status, conversion_key, report_token, secrets_rotated_at)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now())`,
+      (id, name, slug, website, timezone, plan, plan_status, conversion_key, report_token, secrets_rotated_at, is_demo, demo_reset_at)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now(), true, now())`,
     [
       "biz_harbor",
       "Harbor & Pine Coffee",
@@ -119,12 +156,6 @@ export async function ensureSeed(): Promise<void> {
       token(18),
       token(18),
     ],
-  );
-
-  await sql(
-    `insert into memberships (business_id, user_id, role) values
-     ('biz_harbor', 'usr_maya', 'owner'),
-     ('biz_harbor', 'usr_luis', 'member')`,
   );
 
   const accounts: { id: string; platform: PlatformId; handle: string; name: string; followers: number }[] = [
@@ -224,8 +255,8 @@ export async function ensureSeed(): Promise<void> {
     const publishedAt = daysAgo(post.days, 14);
     await sql(
       `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, scheduled_at, status, published_at)
-       values ($1,'biz_harbor','usr_maya',$2,$3,$4,'image',$5,'published',$5)`,
-      [post.id, post.caption, "Seeded demo post", post.media, publishedAt.toISOString()],
+       values ($1,'biz_harbor',$6,$2,$3,$4,'image',$5,'published',$5)`,
+      [post.id, post.caption, "Seeded demo post", post.media, publishedAt.toISOString(), DEMO_AUTHOR_ID],
     );
     for (const platform of post.platforms) {
       const account = accounts.find((item) => item.platform === platform)!;
@@ -294,8 +325,8 @@ export async function ensureSeed(): Promise<void> {
     const when = hoursFromNow(post.hours);
     await sql(
       `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, scheduled_at, status)
-       values ($1,'biz_harbor','usr_luis',$2,$3,$4,'image',$5,'scheduled')`,
-      [post.id, post.caption, "Queued for the demo calendar", post.media, when.toISOString()],
+       values ($1,'biz_harbor',$6,$2,$3,$4,'image',$5,'scheduled')`,
+      [post.id, post.caption, "Queued for the demo calendar", post.media, when.toISOString(), DEMO_AUTHOR_ID],
     );
     for (const platform of post.platforms) {
       const account = accounts.find((item) => item.platform === platform)!;
@@ -309,8 +340,8 @@ export async function ensureSeed(): Promise<void> {
 
   await sql(
     `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, status)
-     values ('pst_draft','biz_harbor','usr_maya',$1,$2,'med_pastry','image','draft')`,
-    ["Draft: staff pick for January, waiting on the photo from Luis.", "Hold until the bag design is final"],
+     values ('pst_draft','biz_harbor',$3,$1,$2,'med_pastry','image','draft')`,
+    ["Draft: staff pick for January, waiting on the photo from Luis.", "Hold until the bag design is final", DEMO_AUTHOR_ID],
   );
   await sql(
     `insert into post_targets (id, post_id, business_id, platform, social_account_id, status)
@@ -385,7 +416,3 @@ export async function ensureSeed(): Promise<void> {
     }
   }
 }
-
-export const DEMO_LOGIN = {
-  email: DEMO_EMAIL,
-};

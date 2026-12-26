@@ -1,13 +1,24 @@
-import { createSession, setSessionCookie } from "@/lib/auth";
-import { ready, sqlOne } from "@/lib/db";
-import { DEMO_LOGIN } from "@/lib/seed";
+import { createSession, hashPassword, setSessionCookie } from "@/lib/auth";
+import { ready, sql } from "@/lib/db";
+import { id, token } from "@/lib/ids";
+import { DEMO_BUSINESS_ID, ensureDemoWorkspace } from "@/lib/seed";
 
 export async function POST(request: Request) {
   await ready();
-  const user = await sqlOne<{ id: string }>("select id from users where email = $1", [DEMO_LOGIN.email]);
-  if (!user) return Response.json({ error: "Demo account is not ready." }, { status: 500 });
-  const token = await createSession(user.id);
-  await setSessionCookie(token);
+  await ensureDemoWorkspace();
+  const userId = id("usr");
+  await sql("insert into users (id, email, name, password_hash, is_demo) values ($1,$2,$3,$4,true)", [
+    userId,
+    `${userId}@demo.invalid`,
+    "Demo visitor",
+    hashPassword(token(24)),
+  ]);
+  await sql("insert into memberships (business_id, user_id, role) values ($1,$2,'demo')", [
+    DEMO_BUSINESS_ID,
+    userId,
+  ]);
+  const session = await createSession(userId);
+  await setSessionCookie(session);
 
   const contentType = request.headers.get("content-type") ?? "";
   const wantsHtml =

@@ -11,9 +11,9 @@ npm install
 npm run dev
 ```
 
-Open the local URL, then use **Open the Harbor & Pine demo**. That signs in as Maya Chen and opens the sample workspace.
+Open the local URL, then use **Open the Harbor & Pine demo** for a read-only sample workspace, or create a business and sign in with that account.
 
-The demo business is on the Growth plan, with six sample accounts, past posts, a queue, tracked links, a bio page at `/b/harbor-pine`, and seeded clicks and conversions.
+The demo workspace is separate from real businesses. It includes sample accounts, past posts, a queue, tracked links, a bio page at `/b/harbor-pine`, and seeded clicks and conversions. It resets periodically and cannot change plans, teammates, or connected accounts.
 
 A newly composed post defaults to about two minutes from now so you can watch the publisher send it. The scheduler also checks for due posts every 15 seconds.
 

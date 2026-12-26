@@ -16,11 +16,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect("/login");
   }
   if (ctx.business.plan_status !== "active") redirect("/onboarding");
-  if (!building) await publishDuePosts();
+  if (!building && !ctx.demo) await publishDuePosts();
   return (
     <AppShell business={ctx.business.name} user={ctx.user.name}>
       <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">
-        Sample-data mode is on for every platform until developer apps are approved. Posts still publish on the schedule, and analytics use realistic sample metrics.
+        {ctx.demo
+          ? "This is a read-only Harbor & Pine sample workspace. It cannot change plans, teammates, connected accounts, or any real business, and it resets periodically."
+          : "Sample-data mode is on for every platform until developer apps are approved. Posts still publish on the schedule, and analytics use realistic sample metrics."}
       </div>
       <Tick />
       {children}

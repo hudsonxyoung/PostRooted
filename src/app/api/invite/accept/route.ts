@@ -20,6 +20,12 @@ export async function POST(request: Request) {
   if (!invite || invite.accepted_at) {
     return Response.json({ error: "This invite is invalid or already used." }, { status: 400 });
   }
+  const demoBusiness = await sqlOne<{ is_demo: boolean }>("select is_demo from businesses where id = $1", [
+    invite.business_id,
+  ]);
+  if (demoBusiness?.is_demo) {
+    return Response.json({ error: "The demo workspace does not accept teammates." }, { status: 403 });
+  }
 
   const signedIn = await currentUser();
   let userId = signedIn?.id ?? null;

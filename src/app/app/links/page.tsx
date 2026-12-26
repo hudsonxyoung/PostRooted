@@ -37,10 +37,12 @@ export default async function LinksPage() {
           Bio page: <Link className="underline" href={`/b/${ctx.business.slug}`}>/b/{ctx.business.slug}</Link>
         </p>
       </div>
-      <Card>
-        <h2 className="serif text-2xl">New tracked link</h2>
-        <div className="mt-4"><LinkForm /></div>
-      </Card>
+      {ctx.demo ? null : (
+        <Card>
+          <h2 className="serif text-2xl">New tracked link</h2>
+          <div className="mt-4"><LinkForm /></div>
+        </Card>
+      )}
       <Card>
         <h2 className="serif text-2xl">Performance</h2>
         <ul className="mt-4 divide-y divide-[var(--line)]">
@@ -55,18 +57,21 @@ export default async function LinksPage() {
           ))}
         </ul>
       </Card>
-      <Card>
-        <h2 className="serif text-2xl">Link-in-bio page</h2>
-        <div className="mt-4">
-          <BioForm headline={bio?.headline ?? ctx.business.name} bio={bio?.bio ?? ""} />
-        </div>
-      </Card>
-      <Card>
-        <h2 className="serif text-2xl">Conversion snippet</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">
-          Fire this from the site after a purchase or form submit. Pass the click id Sprout adds to the destination as <code>sprout_click</code>.
-        </p>
-        <pre className="mt-3 overflow-x-auto rounded-2xl bg-[var(--paper)] p-4 text-xs">{`fetch("/api/conversions", {
+      {ctx.demo ? null : (
+        <Card>
+          <h2 className="serif text-2xl">Link-in-bio page</h2>
+          <div className="mt-4">
+            <BioForm headline={bio?.headline ?? ctx.business.name} bio={bio?.bio ?? ""} />
+          </div>
+        </Card>
+      )}
+      {ctx.demo ? null : (
+        <Card>
+          <h2 className="serif text-2xl">Conversion snippet</h2>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            Fire this from the site after a purchase or form submit. Pass the click id Sprout adds to the destination as <code>sprout_click</code>.
+          </p>
+          <pre className="mt-3 overflow-x-auto rounded-2xl bg-[var(--paper)] p-4 text-xs">{`fetch("/api/conversions", {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({
@@ -76,10 +81,11 @@ export default async function LinksPage() {
     valueCents: 1450
   })
 })`}</pre>
-        <p className="mt-3 text-sm">
-          Or try the sample goal page: <Link className="underline" href="/demo/shop">/demo/shop</Link>
-        </p>
-      </Card>
+          <p className="mt-3 text-sm">
+            Or try the sample goal page: <Link className="underline" href="/demo/shop">/demo/shop</Link>
+          </p>
+        </Card>
+      )}
     </div>
   );
 }

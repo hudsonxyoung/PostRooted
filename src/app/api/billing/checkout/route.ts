@@ -1,10 +1,11 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { isPlan, planPriceId, stripeClient } from "@/lib/billing";
 import { sql } from "@/lib/db";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
+    assertWritable(ctx);
     if (ctx.role !== "owner" && ctx.role !== "admin") {
       return Response.json({ error: "Only owners and admins can change the plan." }, { status: 403 });
     }

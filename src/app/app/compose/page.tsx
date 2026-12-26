@@ -14,7 +14,11 @@ export default async function ComposePage() {
       <h1 className="serif text-4xl">Compose</h1>
       <p className="text-[var(--muted)]">Describe the post, attach media, choose platforms, and pick a time. The publisher sends it when that time arrives.</p>
       <Card>
-        <ComposeForm connected={accounts.map((row) => row.platform)} />
+        {ctx.demo ? (
+          <p className="text-sm text-[var(--muted)]">The demo workspace is read-only, so new posts cannot be scheduled here.</p>
+        ) : (
+          <ComposeForm connected={accounts.map((row) => row.platform)} />
+        )}
       </Card>
     </div>
   );

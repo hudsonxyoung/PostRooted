@@ -35,7 +35,7 @@ export default async function AccountsPage() {
                   <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">{meta.review}</p>
                   <p className="mt-1 text-xs text-[var(--muted)]">Flip live with {meta.credentials.join(", ")}</p>
                 </div>
-                <AccountActions platform={platform} connected={Boolean(account)} />
+                {ctx.demo ? null : <AccountActions platform={platform} connected={Boolean(account)} />}
               </div>
             </Card>
           );
