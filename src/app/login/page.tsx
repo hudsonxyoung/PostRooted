@@ -30,18 +30,6 @@ export default function LoginPage() {
     router.refresh();
   }
 
-  async function openDemo() {
-    setPending(true);
-    const response = await fetch("/api/auth/demo", { method: "POST" });
-    setPending(false);
-    if (!response.ok) {
-      setError("Demo account is not ready yet.");
-      return;
-    }
-    router.push("/app");
-    router.refresh();
-  }
-
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
       <Link href="/"><Mark /></Link>
@@ -60,9 +48,11 @@ export default function LoginPage() {
           {error ? <p className="text-sm text-[var(--clay)]">{error}</p> : null}
           <Button type="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</Button>
         </form>
-        <button type="button" onClick={openDemo} className="mt-4 text-sm text-[var(--pine)]" disabled={pending}>
-          Open the Harbor & Pine demo
-        </button>
+        <form action="/api/auth/demo" method="post" className="mt-4">
+          <button type="submit" className="text-sm text-[var(--pine)]">
+            Open the Harbor & Pine demo
+          </button>
+        </form>
         <p className="mt-6 text-sm text-[var(--muted)]">
           New here? <Link href="/signup" className="text-[var(--ink)] underline">Create a business</Link>
         </p>

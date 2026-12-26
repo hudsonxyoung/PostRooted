@@ -31,7 +31,11 @@ export default async function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/signup">Create your business</Button>
-            <Button href="/login" tone="ghost">Open the Harbor & Pine demo</Button>
+            <form action="/api/auth/demo" method="post">
+              <button type="submit" className="inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]">
+                Open the Harbor & Pine demo
+              </button>
+            </form>
           </div>
         </div>
         <div className="rounded-[2rem] border border-[var(--line)] bg-[var(--card)] p-6">
