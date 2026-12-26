@@ -6,8 +6,12 @@ const state = globalThis as unknown as {
   sproutTick?: number;
 };
 
+function isProductionBuild(): boolean {
+  return process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
+}
+
 export function startScheduler(): void {
-  if (state.sproutScheduler) return;
+  if (isProductionBuild() || state.sproutScheduler) return;
   const tick = async () => {
     try {
       await ready();

@@ -76,6 +76,9 @@ export async function sqlOne<T = Record<string, unknown>>(
 export async function ready(): Promise<void> {
   cache.dbReady ??= (async () => {
     await sql("select 1");
+    const building =
+      process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
+    if (building) return;
     const { ensureSeed } = await import("./seed");
     await ensureSeed();
   })().catch((error: unknown) => {

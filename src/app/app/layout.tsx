@@ -6,7 +6,9 @@ import { publishDuePosts } from "@/lib/publisher";
 import { startScheduler } from "@/lib/scheduler";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  startScheduler();
+  const building =
+    process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
+  if (!building) startScheduler();
   let ctx;
   try {
     ctx = await requireBusiness();
@@ -14,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect("/login");
   }
   if (ctx.business.plan_status !== "active") redirect("/onboarding");
-  await publishDuePosts();
+  if (!building) await publishDuePosts();
   return (
     <AppShell business={ctx.business.name} user={ctx.user.name}>
       <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">
