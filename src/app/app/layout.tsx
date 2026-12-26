@@ -1,0 +1,27 @@
+import { redirect } from "next/navigation";
+import { AppShell } from "@/components/app-shell";
+import { Tick } from "@/components/tick";
+import { requireBusiness } from "@/lib/auth";
+import { publishDuePosts } from "@/lib/publisher";
+import { startScheduler } from "@/lib/scheduler";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  startScheduler();
+  let ctx;
+  try {
+    ctx = await requireBusiness();
+  } catch {
+    redirect("/login");
+  }
+  if (ctx.business.plan_status !== "active") redirect("/onboarding");
+  await publishDuePosts();
+  return (
+    <AppShell business={ctx.business.name} user={ctx.user.name}>
+      <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">
+        Sample-data mode is on for every platform until developer apps are approved. Posts still publish on the schedule, and analytics use realistic sample metrics.
+      </div>
+      <Tick />
+      {children}
+    </AppShell>
+  );
+}

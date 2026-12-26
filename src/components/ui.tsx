@@ -1,0 +1,54 @@
+import Link from "next/link";
+
+export function Mark() {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--pine)] text-sm text-white">S</span>
+      <span className="serif text-xl tracking-tight">Sprout</span>
+    </span>
+  );
+}
+
+export function Button({
+  children,
+  href,
+  type = "button",
+  tone = "pine",
+  onClick,
+  disabled,
+}: {
+  children: React.ReactNode;
+  href?: string;
+  type?: "button" | "submit";
+  tone?: "pine" | "ghost" | "clay";
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  const cls =
+    tone === "pine"
+      ? "bg-[var(--pine)] text-white hover:bg-[var(--pine-dark)]"
+      : tone === "clay"
+        ? "bg-[var(--clay)] text-white"
+        : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--paper)]";
+  const className = `inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50 ${cls}`;
+  if (href) return <Link href={href} className={className}>{children}</Link>;
+  return (
+    <button type={type} className={className} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+
+export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <section className={`rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-[0_1px_0_rgba(28,23,20,0.04)] ${className}`}>{children}</section>;
+}
+
+export function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <Card>
+      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">{label}</p>
+      <p className="serif mt-2 text-3xl">{value}</p>
+      {hint ? <p className="mt-1 text-sm text-[var(--muted)]">{hint}</p> : null}
+    </Card>
+  );
+}

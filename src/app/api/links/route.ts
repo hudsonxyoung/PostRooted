@@ -1,0 +1,46 @@
+import { AuthError, requireBusiness } from "@/lib/auth";
+import { sql, sqlOne } from "@/lib/db";
+import { id, shortCode } from "@/lib/ids";
+import { safeHttpUrl } from "@/lib/urls";
+
+export async function POST(request: Request) {
+  try {
+    const ctx = await requireBusiness();
+    const body = (await request.json().catch(() => null)) as {
+      label?: string;
+      destination?: string;
+      addToBio?: boolean;
+    } | null;
+    const label = body?.label?.trim() ?? "";
+    const destination = body?.destination ? safeHttpUrl(body.destination.trim()) : null;
+    if (label.length < 2 || !destination) {
+      return Response.json({ error: "Add a label and an http(s) destination." }, { status: 400 });
+    }
+    let code = shortCode();
+    for (let i = 0; i < 6; i += 1) {
+      const clash = await sqlOne("select id from short_links where code = $1", [code]);
+      if (!clash) break;
+      code = shortCode();
+    }
+    const linkId = id("lnk");
+    await sql(
+      `insert into short_links (id, business_id, code, destination_url, label, source)
+       values ($1,$2,$3,$4,$5,$6)`,
+      [linkId, ctx.business.id, code, destination, label, body?.addToBio ? "bio" : "manual"],
+    );
+    if (body?.addToBio) {
+      const max = await sqlOne<{ n: number }>(
+        "select coalesce(max(sort_order),0)::int as n from bio_links where business_id = $1",
+        [ctx.business.id],
+      );
+      await sql(
+        "insert into bio_links (id, business_id, link_id, label, sort_order) values ($1,$2,$3,$4,$5)",
+        [id("bio"), ctx.business.id, linkId, label, (max?.n ?? 0) + 1],
+      );
+    }
+    return Response.json({ ok: true, code });
+  } catch (error) {
+    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
+    return Response.json({ error: "Could not create the link." }, { status: 500 });
+  }
+}

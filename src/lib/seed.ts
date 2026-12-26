@@ -1,0 +1,371 @@
+import { hashPassword } from "./auth";
+import { sql, sqlOne } from "./db";
+import { mockMetrics } from "./adapters/mock";
+import type { PlatformId } from "./platforms";
+
+const DEMO_EMAIL = "maya@harborandpine.example";
+
+function svgCard(title: string, subtitle: string, from: string, to: string): Buffer {
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${from}"/>
+      <stop offset="1" stop-color="${to}"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#g)"/>
+  <circle cx="860" cy="180" r="160" fill="rgba(255,255,255,0.12)"/>
+  <circle cx="180" cy="900" r="220" fill="rgba(255,255,255,0.08)"/>
+  <text x="80" y="500" fill="#fffaf4" font-family="Georgia, serif" font-size="72">${escapeXml(title)}</text>
+  <text x="80" y="580" fill="#f3e6d4" font-family="Georgia, serif" font-size="36">${escapeXml(subtitle)}</text>
+</svg>`;
+  return Buffer.from(svg);
+}
+
+function escapeXml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function daysAgo(days: number, hour = 10): Date {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() - days);
+  date.setUTCHours(hour, 0, 0, 0);
+  return date;
+}
+
+function hoursFromNow(hours: number): Date {
+  return new Date(Date.now() + hours * 36e5);
+}
+
+async function refreshDemoPresentation(): Promise<void> {
+  await sql(
+    `update posts set caption = $1 where id = 'pst_soon' and caption like 'New year blend drops tomorrow%'`,
+    ["The new year blend is ready. Tasting notes and the preorder link go out with this post."],
+  );
+  const accounts = await sql<{ id: string; followers: number }>(
+    "select id, followers from social_accounts where business_id = 'biz_harbor'",
+  );
+  for (const account of accounts) {
+    const daily = 3 + (account.followers % 11);
+    for (let day = 28; day >= 0; day -= 1) {
+      const followers = Math.max(100, Math.round(account.followers - day * daily - (day % 4)));
+      await sql(
+        `update follower_snapshots set followers = $3
+         where social_account_id = $1 and captured_on = $2`,
+        [account.id, daysAgo(day).toISOString().slice(0, 10), followers],
+      );
+    }
+  }
+}
+
+export async function ensureSeed(): Promise<void> {
+  const existing = await sqlOne("select id from users where email = $1", [DEMO_EMAIL]);
+  if (existing) {
+    await refreshDemoPresentation();
+    return;
+  }
+
+  const password = hashPassword("harbor-demo");
+  await sql(
+    `insert into users (id, email, name, password_hash) values
+     ($1, $2, $3, $4),
+     ($5, $6, $7, $8)`,
+    [
+      "usr_maya",
+      DEMO_EMAIL,
+      "Maya Chen",
+      password,
+      "usr_luis",
+      "luis@harborandpine.example",
+      "Luis Ortega",
+      password,
+    ],
+  );
+
+  await sql(
+    `insert into businesses
+      (id, name, slug, website, timezone, plan, plan_status, conversion_key, report_token)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    [
+      "biz_harbor",
+      "Harbor & Pine Coffee",
+      "harbor-pine",
+      "https://example.com/harbor-pine",
+      "America/New_York",
+      "growth",
+      "active",
+      "hp_convert_demo_key",
+      "hp_report_demo_token",
+    ],
+  );
+
+  await sql(
+    `insert into memberships (business_id, user_id, role) values
+     ('biz_harbor', 'usr_maya', 'owner'),
+     ('biz_harbor', 'usr_luis', 'member')`,
+  );
+
+  const accounts: { id: string; platform: PlatformId; handle: string; name: string; followers: number }[] = [
+    { id: "acc_ig", platform: "instagram", handle: "harborandpine", name: "Harbor & Pine", followers: 12840 },
+    { id: "acc_fb", platform: "facebook", handle: "harborandpine", name: "Harbor & Pine Coffee", followers: 9620 },
+    { id: "acc_tt", platform: "tiktok", handle: "harborandpine", name: "Harbor & Pine", followers: 22110 },
+    { id: "acc_gb", platform: "google", handle: "Harbor & Pine Coffee", name: "Harbor & Pine Coffee", followers: 1840 },
+    { id: "acc_li", platform: "linkedin", handle: "harbor-pine-coffee", name: "Harbor & Pine Coffee", followers: 2160 },
+    { id: "acc_x", platform: "x", handle: "harborandpine", name: "Harbor & Pine", followers: 5430 },
+  ];
+
+  for (const account of accounts) {
+    await sql(
+      `insert into social_accounts
+        (id, business_id, platform, handle, display_name, mode, status, external_id, followers)
+       values ($1,'biz_harbor',$2,$3,$4,'mock','connected',$5,$6)`,
+      [account.id, account.platform, account.handle, account.name, `mock_${account.platform}`, account.followers],
+    );
+    for (let day = 28; day >= 0; day -= 1) {
+      const daily = 3 + (account.followers % 11);
+      const growth = Math.round(account.followers - day * daily - (day % 4));
+      const captured = daysAgo(day).toISOString().slice(0, 10);
+      await sql(
+        `insert into follower_snapshots (id, social_account_id, business_id, captured_on, followers)
+         values ($1,$2,'biz_harbor',$3,$4)`,
+        [`fol_${account.id}_${day}`, account.id, captured, Math.max(100, growth)],
+      );
+    }
+  }
+
+  const media = [
+    { id: "med_latte", title: "Maple latte", subtitle: "Back for the holidays", from: "#6b3a2a", to: "#c4784a" },
+    { id: "med_beans", title: "Single origin", subtitle: "Ethiopia Guji, roasted Friday", from: "#1f3d32", to: "#3f7a5c" },
+    { id: "med_hours", title: "Holiday hours", subtitle: "Open 7am – 4pm", from: "#243044", to: "#4d6d8c" },
+    { id: "med_pastry", title: "Cardamom bun", subtitle: "Out of the oven at 8", from: "#7a3e2e", to: "#d08a4c" },
+  ];
+  for (const item of media) {
+    await sql(
+      `insert into media_assets (id, business_id, filename, mime, bytes)
+       values ($1,'biz_harbor',$2,'image/svg+xml',$3)`,
+      [item.id, `${item.id}.svg`, svgCard(item.title, item.subtitle, item.from, item.to)],
+    );
+  }
+
+  const published: {
+    id: string;
+    caption: string;
+    media: string;
+    days: number;
+    platforms: PlatformId[];
+  }[] = [
+    {
+      id: "pst_latte",
+      caption: "Maple latte is back. Oat milk, a little sea salt, gone by noon if last year is any guide. Link in bio to order ahead.",
+      media: "med_latte",
+      days: 2,
+      platforms: ["instagram", "facebook", "tiktok", "x"],
+    },
+    {
+      id: "pst_beans",
+      caption: "Friday roast: Ethiopia Guji. Blueberry, cocoa, and a clean finish. Bags are on the bar and online.",
+      media: "med_beans",
+      days: 5,
+      platforms: ["instagram", "facebook", "linkedin"],
+    },
+    {
+      id: "pst_hours",
+      caption: "Holiday hours this week: 7am to 4pm. The pastry case is stocked, and the back room is open for laptop mornings.",
+      media: "med_hours",
+      days: 8,
+      platforms: ["facebook", "google", "x"],
+    },
+    {
+      id: "pst_pastry",
+      caption: "Cardamom buns at 8. We made an extra tray because yesterday sold out before the school run.",
+      media: "med_pastry",
+      days: 11,
+      platforms: ["instagram", "tiktok", "facebook"],
+    },
+    {
+      id: "pst_wholesale",
+      caption: "Cafes and offices: our wholesale list for January is open. Tell us your volume and we will send the roast schedule.",
+      media: "med_beans",
+      days: 16,
+      platforms: ["linkedin", "x", "facebook"],
+    },
+    {
+      id: "pst_review",
+      caption: "Thank you for the notes on Google this month. If the corner table was yours, we saved you a seat.",
+      media: "med_latte",
+      days: 21,
+      platforms: ["google", "instagram", "facebook"],
+    },
+  ];
+
+  for (const post of published) {
+    const publishedAt = daysAgo(post.days, 14);
+    await sql(
+      `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, scheduled_at, status, published_at)
+       values ($1,'biz_harbor','usr_maya',$2,$3,$4,'image',$5,'published',$5)`,
+      [post.id, post.caption, "Seeded demo post", post.media, publishedAt.toISOString()],
+    );
+    for (const platform of post.platforms) {
+      const account = accounts.find((item) => item.platform === platform)!;
+      const targetId = `tgt_${post.id}_${platform}`;
+      const remoteId = `mock_${platform}_${post.id}`;
+      await sql(
+        `insert into post_targets
+          (id, post_id, business_id, platform, social_account_id, status, remote_id, remote_url, published_at)
+         values ($1,$2,'biz_harbor',$3,$4,'published',$5,$6,$7)`,
+        [
+          targetId,
+          post.id,
+          platform,
+          account.id,
+          remoteId,
+          `https://example.com/${platform}/${account.handle}/${post.id}`,
+          publishedAt.toISOString(),
+        ],
+      );
+      const metrics = mockMetrics(remoteId, platform, post.days * 24);
+      await sql(
+        `insert into post_metrics
+          (id, post_target_id, business_id, likes, comments, shares, saves, reach, impressions, views, interactions)
+         values ($1,$2,'biz_harbor',$3,$4,$5,$6,$7,$8,$9,$10)`,
+        [
+          `met_${targetId}`,
+          targetId,
+          metrics.likes,
+          metrics.comments,
+          metrics.shares,
+          metrics.saves,
+          metrics.reach,
+          metrics.impressions,
+          metrics.views,
+          metrics.interactions,
+        ],
+      );
+    }
+  }
+
+  const scheduled = [
+    {
+      id: "pst_soon",
+      caption: "The new year blend is ready. Tasting notes and the preorder link go out with this post.",
+      hours: 0.03,
+      platforms: ["instagram", "facebook", "x"] as PlatformId[],
+      media: "med_beans",
+    },
+    {
+      id: "pst_nye",
+      caption: "We close at 2pm on New Year's Eve. Last call for holiday tins is noon.",
+      hours: 26,
+      platforms: ["instagram", "facebook", "google", "x"] as PlatformId[],
+      media: "med_hours",
+    },
+    {
+      id: "pst_class",
+      caption: "Saturday cupping class: six coffees, no jargon required. Eight seats left.",
+      hours: 74,
+      platforms: ["instagram", "linkedin", "facebook"] as PlatformId[],
+      media: "med_latte",
+    },
+  ];
+
+  for (const post of scheduled) {
+    const when = hoursFromNow(post.hours);
+    await sql(
+      `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, scheduled_at, status)
+       values ($1,'biz_harbor','usr_luis',$2,$3,$4,'image',$5,'scheduled')`,
+      [post.id, post.caption, "Queued for the demo calendar", post.media, when.toISOString()],
+    );
+    for (const platform of post.platforms) {
+      const account = accounts.find((item) => item.platform === platform)!;
+      await sql(
+        `insert into post_targets (id, post_id, business_id, platform, social_account_id, status)
+         values ($1,$2,'biz_harbor',$3,$4,'scheduled')`,
+        [`tgt_${post.id}_${platform}`, post.id, platform, account.id],
+      );
+    }
+  }
+
+  await sql(
+    `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, status)
+     values ('pst_draft','biz_harbor','usr_maya',$1,$2,'med_pastry','image','draft')`,
+    ["Draft: staff pick for January, waiting on the photo from Luis.", "Hold until the bag design is final"],
+  );
+  await sql(
+    `insert into post_targets (id, post_id, business_id, platform, social_account_id, status)
+     values ('tgt_draft_ig','pst_draft','biz_harbor','instagram','acc_ig','draft')`,
+  );
+
+  await sql(
+    `insert into short_links (id, business_id, code, destination_url, label, post_id, source) values
+     ('lnk_order','biz_harbor','hporder','/demo/shop','Order ahead','pst_latte','post'),
+     ('lnk_beans','biz_harbor','hpbeans','/demo/shop','Shop beans','pst_beans','post'),
+     ('lnk_menu','biz_harbor','hpmenu','/demo/shop','Holiday menu',null,'bio'),
+     ('lnk_class','biz_harbor','hpclass','/demo/shop','Cupping class',null,'bio'),
+     ('lnk_jobs','biz_harbor','hpjobs','/demo/shop','Now hiring',null,'bio')`,
+  );
+
+  await sql(
+    `insert into bio_pages (business_id, headline, bio, accent)
+     values ('biz_harbor','Harbor & Pine Coffee','Neighborhood coffee, holiday tins, and a quiet table by the window.','#1f6b4a')`,
+  );
+  await sql(
+    `insert into bio_links (id, business_id, link_id, label, sort_order) values
+     ('bio_1','biz_harbor','lnk_order','Order ahead',1),
+     ('bio_2','biz_harbor','lnk_menu','Holiday menu',2),
+     ('bio_3','biz_harbor','lnk_class','Book a cupping',3),
+     ('bio_4','biz_harbor','lnk_jobs','Work with us',4)`,
+  );
+
+  const clickPlan: { link: string; source: string; post: string | null; count: number }[] = [
+    { link: "lnk_order", source: "post", post: "pst_latte", count: 86 },
+    { link: "lnk_beans", source: "post", post: "pst_beans", count: 54 },
+    { link: "lnk_menu", source: "bio", post: null, count: 41 },
+    { link: "lnk_class", source: "bio", post: null, count: 27 },
+    { link: "lnk_order", source: "bio", post: null, count: 33 },
+    { link: "lnk_jobs", source: "bio", post: null, count: 12 },
+  ];
+  let clickN = 0;
+  for (const plan of clickPlan) {
+    for (let i = 0; i < plan.count; i += 1) {
+      clickN += 1;
+      const when = daysAgo(i % 12, 9 + (i % 8));
+      await sql(
+        `insert into link_clicks (id, link_id, business_id, source, post_id, clicked_at, user_agent, referrer)
+         values ($1,$2,'biz_harbor',$3,$4,$5,$6,$7)`,
+        [
+          `clk_${clickN}`,
+          plan.link,
+          plan.source,
+          plan.post,
+          when.toISOString(),
+          "Mozilla/5.0 demo",
+          plan.source === "bio" ? "https://sprout.local/b/harbor-pine" : "https://instagram.com",
+        ],
+      );
+    }
+  }
+
+  const goals = [
+    { goal: "order", link: "lnk_order", count: 19, value: 1450 },
+    { goal: "order", link: "lnk_beans", count: 11, value: 2200 },
+    { goal: "class_signup", link: "lnk_class", count: 7, value: 4500 },
+    { goal: "menu_view", link: "lnk_menu", count: 14, value: 0 },
+  ];
+  let convN = 0;
+  for (const goal of goals) {
+    for (let i = 0; i < goal.count; i += 1) {
+      convN += 1;
+      await sql(
+        `insert into conversions (id, business_id, link_id, goal, value_cents, source, created_at)
+         values ($1,'biz_harbor',$2,$3,$4,'pixel',$5)`,
+        [`cnv_${convN}`, goal.link, goal.goal, goal.value, daysAgo(i % 10, 16).toISOString()],
+      );
+    }
+  }
+}
+
+export const DEMO_LOGIN = {
+  email: DEMO_EMAIL,
+  password: "harbor-demo",
+};
