@@ -1,6 +1,7 @@
 import { hashPassword } from "./auth";
 import { sql, sqlOne } from "./db";
 import { mockMetrics } from "./adapters/mock";
+import { token } from "./ids";
 import type { PlatformId } from "./platforms";
 
 const DEMO_EMAIL = "maya@harborandpine.example";
@@ -38,7 +39,28 @@ function hoursFromNow(hours: number): Date {
   return new Date(Date.now() + hours * 36e5);
 }
 
+async function rotateLegacyDemoSecrets(): Promise<void> {
+  const users = await sql<{ id: string }>(
+    "select id from users where id in ('usr_maya', 'usr_luis') and credentials_rotated_at is null",
+  );
+  for (const user of users) {
+    await sql("update users set password_hash = $2, credentials_rotated_at = now() where id = $1", [
+      user.id,
+      hashPassword(token(24)),
+    ]);
+  }
+  const business = await sqlOne<{ id: string }>(
+    "select id from businesses where id = 'biz_harbor' and secrets_rotated_at is null",
+  );
+  if (!business) return;
+  await sql(
+    "update businesses set conversion_key = $2, report_token = $3, secrets_rotated_at = now() where id = $1",
+    ["biz_harbor", token(18), token(18)],
+  );
+}
+
 async function refreshDemoPresentation(): Promise<void> {
+  await rotateLegacyDemoSecrets();
   await sql(
     `update posts set caption = $1 where id = 'pst_soon' and caption like 'New year blend drops tomorrow%'`,
     ["The new year blend is ready. Tasting notes and the preorder link go out with this post."],
@@ -66,27 +88,26 @@ export async function ensureSeed(): Promise<void> {
     return;
   }
 
-  const password = hashPassword("harbor-demo");
   await sql(
-    `insert into users (id, email, name, password_hash) values
-     ($1, $2, $3, $4),
-     ($5, $6, $7, $8)`,
+    `insert into users (id, email, name, password_hash, credentials_rotated_at) values
+     ($1, $2, $3, $4, now()),
+     ($5, $6, $7, $8, now())`,
     [
       "usr_maya",
       DEMO_EMAIL,
       "Maya Chen",
-      password,
+      hashPassword(token(24)),
       "usr_luis",
       "luis@harborandpine.example",
       "Luis Ortega",
-      password,
+      hashPassword(token(24)),
     ],
   );
 
   await sql(
     `insert into businesses
-      (id, name, slug, website, timezone, plan, plan_status, conversion_key, report_token)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      (id, name, slug, website, timezone, plan, plan_status, conversion_key, report_token, secrets_rotated_at)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now())`,
     [
       "biz_harbor",
       "Harbor & Pine Coffee",
@@ -95,8 +116,8 @@ export async function ensureSeed(): Promise<void> {
       "America/New_York",
       "growth",
       "active",
-      "hp_convert_demo_key",
-      "hp_report_demo_token",
+      token(18),
+      token(18),
     ],
   );
 
@@ -367,5 +388,4 @@ export async function ensureSeed(): Promise<void> {
 
 export const DEMO_LOGIN = {
   email: DEMO_EMAIL,
-  password: "harbor-demo",
 };

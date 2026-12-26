@@ -48,10 +48,16 @@ export async function GET() {
        order by m.created_at`,
       [ctx.business.id],
     );
-    const invites = await sql(
-      `select email, role, token, accepted_at from invites where business_id = $1 order by created_at desc`,
-      [ctx.business.id],
-    );
+    const canManageInvites = ctx.role === "owner" || ctx.role === "admin";
+    const invites = canManageInvites
+      ? await sql(
+          `select email, role, token, accepted_at from invites where business_id = $1 order by created_at desc`,
+          [ctx.business.id],
+        )
+      : await sql(
+          `select email, role, accepted_at from invites where business_id = $1 order by created_at desc`,
+          [ctx.business.id],
+        );
     return Response.json({ members, invites });
   } catch (error) {
     if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });

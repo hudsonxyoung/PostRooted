@@ -15,9 +15,15 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   );
   if (!media) return new Response("Not found", { status: 404 });
   const bytes = Buffer.from(media.bytes);
+  const mime = media.mime.toLowerCase();
+  const inlineImage = mime === "image/jpeg" || mime === "image/png" || mime === "image/gif" || mime === "image/webp";
+  const inlineVideo = mime === "video/mp4" || mime === "video/webm";
   return new Response(bytes, {
     headers: {
-      "content-type": media.mime,
+      "content-type": inlineImage || inlineVideo ? mime : "application/octet-stream",
+      "content-disposition": inlineImage || inlineVideo ? "inline" : "attachment",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'; sandbox",
       "cache-control": "private, max-age=3600",
     },
   });

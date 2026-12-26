@@ -11,10 +11,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL, then use **Open the Harbor & Pine demo** or sign in with:
-
-- Email: `maya@harborandpine.example`
-- Password: `harbor-demo`
+Open the local URL, then use **Open the Harbor & Pine demo**. That signs in as Maya Chen and opens the sample workspace.
 
 The demo business is on the Growth plan, with six sample accounts, past posts, a queue, tracked links, a bio page at `/b/harbor-pine`, and seeded clicks and conversions.
 

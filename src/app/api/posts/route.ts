@@ -36,13 +36,13 @@ export async function POST(request: Request) {
       if (file.size > 12 * 1024 * 1024) {
         return Response.json({ error: "Media must be 12 MB or smaller." }, { status: 400 });
       }
-      const mime = file.type || "application/octet-stream";
-      if (!mime.startsWith("image/") && !mime.startsWith("video/")) {
-        return Response.json({ error: "Upload an image or a video." }, { status: 400 });
+      const bytes = Buffer.from(await file.arrayBuffer());
+      const mime = sniffMediaMime(bytes);
+      if (!mime) {
+        return Response.json({ error: "Upload a JPEG, PNG, GIF, WebP, MP4, or WebM file." }, { status: 400 });
       }
       mediaId = id("med");
       mediaKind = mime.startsWith("video/") ? "video" : "image";
-      const bytes = Buffer.from(await file.arrayBuffer());
       await sql(
         "insert into media_assets (id, business_id, filename, mime, bytes) values ($1,$2,$3,$4,$5)",
         [mediaId, ctx.business.id, file.name.slice(0, 180), mime, bytes],
@@ -109,6 +109,29 @@ export async function GET() {
     if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
     return Response.json({ error: "Could not load posts." }, { status: 500 });
   }
+}
+
+function sniffMediaMime(bytes: Buffer): string | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return "image/png";
+  }
+  if (bytes.length >= 6) {
+    const header = bytes.subarray(0, 6).toString("ascii");
+    if (header === "GIF87a" || header === "GIF89a") return "image/gif";
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes.subarray(0, 4).toString("ascii") === "RIFF" &&
+    bytes.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return "image/webp";
+  }
+  if (bytes.length >= 12 && bytes.subarray(4, 8).toString("ascii") === "ftyp") return "video/mp4";
+  if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+    return "video/webm";
+  }
+  return null;
 }
 
 export type { PlatformId };

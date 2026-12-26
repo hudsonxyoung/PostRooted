@@ -12,8 +12,11 @@ export default async function TeamPage() {
      order by m.created_at`,
     [ctx.business.id],
   );
-  const invites = await sql<{ email: string; role: string; token: string; accepted_at: string | null }>(
-    "select email, role, token, accepted_at from invites where business_id = $1 order by created_at desc",
+  const canManageInvites = ctx.role === "owner" || ctx.role === "admin";
+  const invites = await sql<{ email: string; role: string; token: string | null; accepted_at: string | null }>(
+    canManageInvites
+      ? "select email, role, token, accepted_at from invites where business_id = $1 order by created_at desc"
+      : "select email, role, null::text as token, accepted_at from invites where business_id = $1 order by created_at desc",
     [ctx.business.id],
   );
 
@@ -36,10 +39,14 @@ export default async function TeamPage() {
       </Card>
       <Card>
         <h2 className="serif text-2xl">Invite a teammate</h2>
-        <div className="mt-4"><TeamForm /></div>
+        {canManageInvites ? <div className="mt-4"><TeamForm /></div> : (
+          <p className="mt-4 text-sm text-[var(--muted)]">Owners and admins can invite teammates.</p>
+        )}
         <ul className="mt-4 space-y-2 text-sm text-[var(--muted)]">
           {invites.map((invite) => (
-            <li key={invite.token}>{invite.email} · {invite.role} · {invite.accepted_at ? "accepted" : `/invite/${invite.token}`}</li>
+            <li key={`${invite.email}-${invite.role}-${invite.accepted_at ?? "pending"}`}>
+              {invite.email} · {invite.role} · {invite.accepted_at ? "accepted" : invite.token ? `/invite/${invite.token}` : "pending"}
+            </li>
           ))}
         </ul>
       </Card>
