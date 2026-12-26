@@ -9,6 +9,17 @@ export default async function OnboardingPage() {
     const ctx = await requireBusiness();
     if (ctx.business.plan_status === "active") redirect("/app");
     businessName = ctx.business.name;
+    if (ctx.role !== "owner" && ctx.role !== "admin") {
+      return (
+        <main className="mx-auto max-w-5xl px-6 py-10">
+          <Mark />
+          <h1 className="serif mt-8 text-4xl">Choose a plan for {businessName}</h1>
+          <p className="mt-3 max-w-2xl text-[var(--muted)]">
+            An owner or admin needs to choose a plan before this workspace can open.
+          </p>
+        </main>
+      );
+    }
   } catch {
     redirect("/login");
   }

@@ -16,7 +16,11 @@ export default async function BillingPage() {
             : "Stripe keys are not set, so choosing a plan activates it in test demo mode."}
         </p>
       </div>
-      <PlanPicker current={ctx.business.plan} />
+      {ctx.role === "owner" || ctx.role === "admin" ? (
+        <PlanPicker current={ctx.business.plan} />
+      ) : (
+        <p className="text-sm text-[var(--muted)]">Owners and admins can change the plan.</p>
+      )}
     </div>
   );
 }

@@ -5,6 +5,9 @@ import { sql } from "@/lib/db";
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
+    if (ctx.role !== "owner" && ctx.role !== "admin") {
+      return Response.json({ error: "Only owners and admins can change the plan." }, { status: 403 });
+    }
     const body = (await request.json().catch(() => null)) as { plan?: string } | null;
     const plan = body?.plan ?? "";
     if (!isPlan(plan)) return Response.json({ error: "Choose Starter, Growth, or Pro." }, { status: 400 });
