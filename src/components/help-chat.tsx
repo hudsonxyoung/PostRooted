@@ -9,7 +9,7 @@ export function HelpChat() {
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", text: "Ask about PostRooted features, platforms, pricing, the demo, or privacy." },
+    { role: "assistant", text: "I'm Ashlyn, PostRooted's assistant. Ask about features, platforms, pricing, the demo, or how PostRooted would help a shop like yours." },
   ]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -35,9 +35,9 @@ export function HelpChat() {
   return (
     <div className="fixed bottom-4 right-4 z-20">
       {open ? (
-        <section className="mb-3 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col rounded-3xl border border-[var(--line)] bg-[var(--card)] shadow-lg" aria-label="PostRooted help">
+        <section className="mb-3 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col rounded-3xl border border-[var(--line)] bg-[var(--card)] shadow-lg" aria-label="Ashlyn, PostRooted assistant">
           <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
-            <h2 className="text-sm font-medium">PostRooted help</h2>
+            <h2 className="text-sm font-medium">Ashlyn · PostRooted assistant</h2>
             <button type="button" className="text-sm text-[var(--muted)]" onClick={() => setOpen(false)}>Close</button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
@@ -67,7 +67,7 @@ export function HelpChat() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
       >
-        Help
+        Ask Ashlyn
       </button>
     </div>
   );

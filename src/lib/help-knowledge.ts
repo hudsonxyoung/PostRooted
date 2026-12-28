@@ -1,7 +1,7 @@
 import { PLAN_LIMITS, PLATFORM_META, PLATFORMS } from "@/lib/platforms";
 
 export const HELP_FALLBACK =
-  "I can help with PostRooted plans, publishing, analytics, links, email campaigns, and how a shop or studio would use them. Try asking about a bakery, restaurant, or salon, or open the read-only demo. You can also start at /signup or read /privacy.";
+  "I'm Ashlyn, PostRooted's assistant. I can help with plans, publishing, analytics, links, email campaigns, and how a shop or studio would use them. Try asking about a bakery, restaurant, or salon, or open the read-only demo. You can also start at /signup or read /privacy.";
 
 export function helpKnowledge(): string {
   const plans = Object.values(PLAN_LIMITS)
