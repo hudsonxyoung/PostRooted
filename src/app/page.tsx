@@ -34,7 +34,7 @@ export default async function HomePage() {
             <Button href="/signup">Create your business</Button>
             <form action="/api/auth/demo" method="post">
               <button type="submit" className="inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]">
-                Open the Harbor & Pine demo
+                Open Demo
               </button>
             </form>
           </div>
