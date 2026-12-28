@@ -1,5 +1,13 @@
 import { SiteFooter } from "@/components/site-footer";
 import { Mark } from "@/components/ui";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/privacy",
+  "PostRooted Privacy Policy",
+  "How PostRooted stores account details, scheduled posts, contacts, and analytics for each business workspace.",
+);
 
 export default function PrivacyPage() {
   return (

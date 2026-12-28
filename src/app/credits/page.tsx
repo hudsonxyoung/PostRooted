@@ -1,6 +1,14 @@
 import { SiteFooter } from "@/components/site-footer";
 import { Mark } from "@/components/ui";
 import { SAMPLE_LIBRARY } from "@/lib/sample-library";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/credits",
+  "PostRooted Photo and Video Credits",
+  "Credits for the free-license Pexels photos and video used in the PostRooted demo and marketing pages.",
+);
 
 const SOURCES: Record<string, string> = {
   coffee: "https://www.pexels.com/photo/312418/",

@@ -1,6 +1,13 @@
 import { SiteFooter } from "@/components/site-footer";
 import { Mark } from "@/components/ui";
 import { ready, sqlOne } from "@/lib/db";
+import { NOINDEX } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "PostRooted data deletion status",
+  ...NOINDEX,
+};
 
 export const dynamic = "force-dynamic";
 

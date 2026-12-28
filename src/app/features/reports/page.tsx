@@ -3,6 +3,14 @@ import { MarketingHeader } from "@/components/marketing-header";
 import { ReportsPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
 import { loadMarketingSample } from "@/lib/marketing";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/features/reports",
+  "PostRooted Reports | Weekly CSV and PDF Summaries",
+  "Export a weekly PostRooted report as CSV or PDF, with a shareable link on Growth and Pro.",
+);
 
 export const dynamic = "force-dynamic";
 

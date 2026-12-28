@@ -6,6 +6,7 @@ import { DemoButton, MarketingHeader } from "@/components/marketing-header";
 import { PlatformMarks } from "@/components/platform-marks";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui";
+import { HomeJsonLd } from "@/components/json-ld";
 import { loadMarketingSample } from "@/lib/marketing";
 import { PLAN_LIMITS } from "@/lib/platforms";
 import { formatNumber } from "@/lib/queries";
@@ -17,6 +18,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
+      <HomeJsonLd />
       <MarketingHeader />
       <main>
         <section className="mx-auto max-w-6xl px-6 pb-20 pt-10 lg:pt-16">

@@ -129,7 +129,7 @@ function ShowcaseVisual({
               ["/samples/bakery.jpg", "4:15 PM", "Holiday hours"],
             ].map(([photo, time, caption]) => (
               <article key={caption} className="overflow-hidden rounded-2xl border border-[var(--line)]">
-                <img src={photo} alt="" className="h-16 w-full object-cover" />
+                <img src={photo} alt={caption} className="h-16 w-full object-cover" />
                 <p className="px-2 pt-2 text-[10px] text-[var(--muted)]">{time}</p>
                 <p className="truncate px-2 pb-2 text-xs">{caption}</p>
               </article>
@@ -164,7 +164,7 @@ function ShowcaseVisual({
         <div className="relative mt-4 max-w-sm rounded-3xl border border-[var(--line)] bg-white p-4 shadow-lg">
           <p className="text-xs text-[var(--muted)]">Top post · sample reach {reach}</p>
           <div className="mt-2 flex gap-3">
-            <img src="/samples/coffee.jpg" alt="" className="h-16 w-16 rounded-xl object-cover" />
+            <img src="/samples/coffee.jpg" alt="Maple latte top post" className="h-16 w-16 rounded-xl object-cover" />
             <div>
               <p className="text-sm">Maple latte is back</p>
               <p className="text-xs text-[var(--muted)]">Highest interactions this week</p>

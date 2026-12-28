@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Tick } from "@/components/tick";
 import { requireBusiness } from "@/lib/auth";
+import { NOINDEX } from "@/lib/seo";
 import { publishDuePosts } from "@/lib/publisher";
 import { startScheduler } from "@/lib/scheduler";
+
+export const metadata: Metadata = {
+  title: "PostRooted workspace",
+  ...NOINDEX,
+};
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const building =
