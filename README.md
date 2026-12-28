@@ -25,27 +25,27 @@ Webhook endpoint: `/api/billing/webhook`.
 
 ## Going live on a platform
 
-Leave `SOCIAL_MODE` unset or set it to `mock` for the demo. To use a real network, finish that platform's app review, store the credentials as environment secrets, set `APP_PUBLIC_URL` to the public origin, and set the platform mode to `live`. Connecting an account then starts OAuth. If the keys are missing, Accounts shows that the platform is not configured.
+Leave `SOCIAL_MODE` unset or set it to `mock` for the demo. To use a real network, finish that platform's app review, store the credentials as environment secrets, and set the platform mode to `live`. Connecting an account then starts OAuth. If the keys are missing, Accounts shows that the platform is not configured.
 
-Replace `APP_PUBLIC_URL` with the deployed origin. The callback URLs to paste into each developer console are:
+The published app defaults `APP_PUBLIC_URL` to `https://postrooted.apps.grok.bot`. Set `APP_PUBLIC_URL` only when the public origin is different. The callback URLs to paste into each developer console are:
 
 | Platform | Redirect / callback URL |
 | --- | --- |
-| Facebook | `APP_PUBLIC_URL/api/oauth/facebook/callback` |
-| Instagram | `APP_PUBLIC_URL/api/oauth/instagram/callback` |
-| TikTok | `APP_PUBLIC_URL/api/oauth/tiktok/callback` |
-| Google Business Profile | `APP_PUBLIC_URL/api/oauth/google/callback` |
-| LinkedIn | `APP_PUBLIC_URL/api/oauth/linkedin/callback` |
-| X | `APP_PUBLIC_URL/api/oauth/x/callback` |
+| Facebook | `https://postrooted.apps.grok.bot/api/oauth/facebook/callback` |
+| Instagram | `https://postrooted.apps.grok.bot/api/oauth/instagram/callback` |
+| TikTok | `https://postrooted.apps.grok.bot/api/oauth/tiktok/callback` |
+| Google Business Profile | `https://postrooted.apps.grok.bot/api/oauth/google/callback` |
+| LinkedIn | `https://postrooted.apps.grok.bot/api/oauth/linkedin/callback` |
+| X | `https://postrooted.apps.grok.bot/api/oauth/x/callback` |
 
 Meta also needs:
 
-- Privacy Policy: `APP_PUBLIC_URL/privacy`
-- Terms of Service: `APP_PUBLIC_URL/terms`
-- Data deletion instructions: `APP_PUBLIC_URL/data-deletion`
-- Data deletion callback: `APP_PUBLIC_URL/api/meta/data-deletion`
+- Privacy Policy: `https://postrooted.apps.grok.bot/privacy`
+- Terms of Service: `https://postrooted.apps.grok.bot/terms`
+- Data deletion instructions: `https://postrooted.apps.grok.bot/data-deletion`
+- Data deletion callback: `https://postrooted.apps.grok.bot/api/meta/data-deletion`
 
-Live publishing fetches media from a signed URL under `APP_PUBLIC_URL/api/media/signed/`.
+Live publishing fetches media from a signed URL under `https://postrooted.apps.grok.bot/api/media/signed/`.
 
 | Platform | Mode flag | Credentials | Review needed |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Live publishing fetches media from a signed URL under `APP_PUBLIC_URL/api/media/
 | LinkedIn | `LINKEDIN_MODE=live` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Community Management API approval |
 | X | `X_MODE=live` | `X_CLIENT_ID`, `X_CLIENT_SECRET` | X developer access for posting and metrics |
 
-Live publishing also needs a public media URL. Set `APP_PUBLIC_URL` to the deployed origin once media can be fetched by the networks.
+Live publishing also needs a public media URL. The published default origin is `https://postrooted.apps.grok.bot`.
 
 ## Data
 

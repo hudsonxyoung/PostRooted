@@ -14,7 +14,7 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="serif text-4xl">Settings</h1>
-        <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. Set APP_PUBLIC_URL to the public origin before going live.</p>
+        <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. The published default origin is https://postrooted.apps.grok.bot.</p>
       </div>
       <Card>
         <h2 className="serif text-2xl">Public URL</h2>

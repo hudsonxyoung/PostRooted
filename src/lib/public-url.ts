@@ -1,5 +1,8 @@
 export function appPublicUrl(): string {
-  return (process.env.APP_PUBLIC_URL ?? "").trim().replace(/\/$/, "");
+  const configured = (process.env.APP_PUBLIC_URL ?? "").trim().replace(/\/$/, "");
+  if (configured) return configured;
+  if ((process.env.CURSOR_APP_ID ?? "").trim()) return "https://postrooted.apps.grok.bot";
+  return "";
 }
 
 export function callbackUrl(platform: string): string {
