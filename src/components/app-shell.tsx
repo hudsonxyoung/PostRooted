@@ -14,6 +14,7 @@ const NAV = [
   ["/app/accounts", "Accounts"],
   ["/app/team", "Team"],
   ["/app/billing", "Billing"],
+  ["/app/settings", "Settings"],
 ];
 
 export function AppShell({

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { SiteFooter } from "@/components/site-footer";
 import { Button, Card, Mark } from "@/components/ui";
 
 export default function LoginPage() {
@@ -57,6 +58,7 @@ export default function LoginPage() {
           New here? <Link href="/signup" className="text-[var(--ink)] underline">Create a business</Link>
         </p>
       </Card>
+      <SiteFooter />
     </main>
   );
 }

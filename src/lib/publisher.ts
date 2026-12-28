@@ -1,8 +1,11 @@
 import { getAdapter } from "./adapters";
 import { mockMetrics } from "./adapters/mock";
+import { signMedia } from "./crypto-store";
 import { sql, sqlOne } from "./db";
 import { id } from "./ids";
+import { usableAccessToken } from "./oauth";
 import { isPlatform, type PlatformId } from "./platforms";
+import { appPublicUrl } from "./public-url";
 
 type DuePost = {
   id: string;
@@ -18,15 +21,16 @@ type TargetRow = {
   social_account_id: string | null;
   handle: string | null;
   external_id: string | null;
-  access_token: string | null;
   followers: number | null;
 };
 
-function publicMediaUrl(mediaId: string | null): string | null {
+async function publicMediaUrl(mediaId: string | null): Promise<string | null> {
   if (!mediaId) return null;
-  const base = process.env.APP_PUBLIC_URL?.trim();
+  const base = appPublicUrl();
   if (!base) return null;
-  return `${base.replace(/\/$/, "")}/api/media/${mediaId}`;
+  const expiresAt = Math.floor(Date.now() / 1000) + 60 * 60;
+  const signature = await signMedia(mediaId, expiresAt);
+  return `${base}/api/media/signed/${mediaId}?exp=${expiresAt}&sig=${encodeURIComponent(signature)}`;
 }
 
 export async function publishDuePosts(limit = 10): Promise<number> {
@@ -58,7 +62,7 @@ async function publishOne(post: DuePost): Promise<void> {
     : null;
   const bytes = media ? Buffer.from(media.bytes) : null;
   const targets = await sql<TargetRow>(
-    `select t.id, t.platform, t.social_account_id, a.handle, a.external_id, a.access_token, a.followers
+    `select t.id, t.platform, t.social_account_id, a.handle, a.external_id, a.followers
      from post_targets t
      left join social_accounts a on a.id = t.social_account_id
      where t.post_id = $1 and t.business_id = $2`,
@@ -78,14 +82,15 @@ async function publishOne(post: DuePost): Promise<void> {
     const platform = target.platform as PlatformId;
     try {
       const adapter = getAdapter(platform);
+      const accessToken = target.social_account_id ? await usableAccessToken(target.social_account_id) : null;
       const result = await adapter.publish({
         platform,
         caption: post.caption,
-        mediaUrl: publicMediaUrl(post.media_id),
+        mediaUrl: await publicMediaUrl(post.media_id),
         mediaKind: post.media_kind === "video" || post.media_kind === "image" ? post.media_kind : "none",
         mediaBytes: bytes,
         mediaMime: media?.mime ?? null,
-        accessToken: target.access_token,
+        accessToken,
         externalId: target.external_id,
         handle: target.handle ?? platform,
       });
@@ -98,7 +103,7 @@ async function publishOne(post: DuePost): Promise<void> {
       const metrics =
         adapter.mode === "mock"
           ? mockMetrics(result.remoteId, platform, 1)
-          : await adapter.fetchPostMetrics(result.remoteId, target.access_token).catch(() => mockMetrics(result.remoteId, platform, 1));
+          : await adapter.fetchPostMetrics(result.remoteId, accessToken).catch(() => mockMetrics(result.remoteId, platform, 1));
       await sql(
         `insert into post_metrics
           (id, post_target_id, business_id, likes, comments, shares, saves, reach, impressions, views, interactions)

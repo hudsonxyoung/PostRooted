@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteFooter } from "@/components/site-footer";
 import { Button, Mark } from "@/components/ui";
 import { ready } from "@/lib/db";
 import { businessTotals, formatNumber, funnel } from "@/lib/queries";
@@ -60,6 +61,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </main>
   );
 }

@@ -3,7 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function AccountActions({ platform, connected }: { platform: string; connected: boolean }) {
+export function AccountActions({
+  platform,
+  connected,
+  live,
+  configured,
+}: {
+  platform: string;
+  connected: boolean;
+  live: boolean;
+  configured: boolean;
+}) {
   const router = useRouter();
   const [error, setError] = useState("");
 
@@ -17,6 +27,10 @@ export function AccountActions({ platform, connected }: { platform: string; conn
     const data = await response.json();
     if (!response.ok) {
       setError(data.error ?? "Could not connect.");
+      return;
+    }
+    if (data.url) {
+      window.location.href = data.url;
       return;
     }
     router.refresh();
@@ -36,7 +50,9 @@ export function AccountActions({ platform, connected }: { platform: string; conn
       {connected ? (
         <button type="button" onClick={disconnect} className="text-sm text-[var(--muted)]">Disconnect</button>
       ) : (
-        <button type="button" onClick={connect} className="rounded-full bg-[var(--pine)] px-3 py-1.5 text-sm text-white">Connect sample account</button>
+        <button type="button" onClick={connect} className="rounded-full bg-[var(--pine)] px-3 py-1.5 text-sm text-white">
+          {live ? (configured ? "Connect account" : "Not configured") : "Connect sample account"}
+        </button>
       )}
       {error ? <p className="mt-1 text-xs text-[var(--clay)]">{error}</p> : null}
     </div>

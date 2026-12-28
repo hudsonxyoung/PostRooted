@@ -1,7 +1,7 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
-import { effectiveMode, isPlatform, PLAN_LIMITS, PLATFORM_META } from "@/lib/platforms";
+import { credentialsPresent, isPlatform, PLAN_LIMITS, PLATFORM_META, requestedMode } from "@/lib/platforms";
 
 const SAMPLE_HANDLES: Record<string, string> = {
   instagram: "yourbrand",
@@ -23,12 +23,14 @@ export async function POST(request: Request) {
     const platform = body?.platform ?? "";
     if (!isPlatform(platform)) return Response.json({ error: "Unknown platform." }, { status: 400 });
 
-    const mode = effectiveMode(platform);
-    if (mode === "live") {
-      return Response.json({
-        error: `${PLATFORM_META[platform].name} is set to live. Finish OAuth once the developer app is approved.`,
-        mode,
-      }, { status: 409 });
+    if (requestedMode(platform) === "live") {
+      if (!credentialsPresent(platform)) {
+        return Response.json({
+          error: `${PLATFORM_META[platform].name} is not configured. Add its developer app keys before connecting a live account.`,
+          notConfigured: true,
+        }, { status: 409 });
+      }
+      return Response.json({ ok: true, oauth: true, url: `/api/oauth/${platform}/start` });
     }
 
     const existing = await sqlOne("select id from social_accounts where business_id = $1 and platform = $2", [

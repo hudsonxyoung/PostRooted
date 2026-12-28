@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { SiteFooter } from "@/components/site-footer";
 import { Button, Card, Mark } from "@/components/ui";
 
 export default function SignupPage() {
@@ -50,6 +51,7 @@ export default function SignupPage() {
           <Button type="submit" disabled={pending}>{pending ? "Creating…" : "Continue"}</Button>
         </form>
       </Card>
+      <SiteFooter />
     </main>
   );
 }
