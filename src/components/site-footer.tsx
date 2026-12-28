@@ -18,6 +18,7 @@ export function SiteFooter() {
             <Link href="/features/reports">Reports</Link>
             <Link href="/features/team">Team</Link>
             <Link href="/features/email">Email campaigns</Link>
+            <Link href="/integrations">Integrations</Link>
           </div>
         </div>
         <div>
