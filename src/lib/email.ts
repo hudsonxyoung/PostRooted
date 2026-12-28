@@ -244,8 +244,8 @@ export async function processEmailQueue(): Promise<void> {
       reply_to: string | null;
       html: string;
     }>("select subject, preheader, from_name, reply_to, html from email_campaigns where id = $1", [send.campaign_id]);
-    const business = await sqlOne<{ name: string; brand_color: string; physical_address: string | null }>(
-      "select name, brand_color, physical_address from businesses where id = $1",
+    const business = await sqlOne<{ name: string; brand_color: string; physical_address: string | null; is_demo: boolean }>(
+      "select name, brand_color, physical_address, is_demo from businesses where id = $1",
       [send.business_id],
     );
     if (!campaign || !business?.physical_address) {
@@ -294,7 +294,7 @@ export async function processEmailQueue(): Promise<void> {
           { name: "campaign_id", value: send.campaign_id },
           { name: "send_id", value: send.id },
         ],
-      });
+      }, Boolean(business.is_demo));
       await sql(
         "update email_sends set status = 'sent', provider_id = $2, sent_at = now(), attempts = attempts + 1, error = null where id = $1",
         [send.id, result.id],
@@ -304,7 +304,7 @@ export async function processEmailQueue(): Promise<void> {
         "insert into email_events (id, business_id, campaign_id, send_id, kind) values ($1, $2, $3, $4, 'sent')",
         [id("evt"), send.business_id, send.campaign_id, send.id],
       );
-      if (!process.env.RESEND_API_KEY?.trim()) {
+      if (business.is_demo || !process.env.RESEND_API_KEY?.trim()) {
         await sql("update email_sends set status = 'delivered', delivered_at = now() where id = $1", [send.id]);
         await sql(
           "insert into email_events (id, business_id, campaign_id, send_id, kind) values ($1, $2, $3, $4, 'delivered')",

@@ -1,4 +1,4 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, AuthError, demoAddressAllowed, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { normalizeEmail, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     const seen = new Set<string>();
     for (const row of rows.slice(1)) {
       const email = normalizeEmail(row[emailCol] ?? "");
-      if (!validEmail(email) || seen.has(email)) {
+      if (!validEmail(email) || seen.has(email) || (ctx.demo && !demoAddressAllowed(email))) {
         skipped += 1;
         continue;
       }

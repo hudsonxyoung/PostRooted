@@ -39,8 +39,8 @@ async function resend(path: string, init?: RequestInit): Promise<Response> {
   });
 }
 
-export async function sendProviderEmail(message: OutboundEmail): Promise<{ id: string }> {
-  if (emailMode() === "mock") {
+export async function sendProviderEmail(message: OutboundEmail, forceMock = false): Promise<{ id: string }> {
+  if (forceMock || emailMode() === "mock") {
     const id = `mock_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     console.info("email mock send", { id, to: message.to, subject: message.subject });
     return { id };

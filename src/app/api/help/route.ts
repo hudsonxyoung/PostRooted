@@ -32,7 +32,8 @@ export async function POST(request: Request) {
   }
 
   const user = await currentUser();
-  const clientKey = user ? `user:${user.id}` : "anon";
+  const demoUser = user?.email.endsWith("@demo.invalid") ?? false;
+  const clientKey = demoUser ? "demo:shared" : user ? `user:${user.id}` : "anon";
   if (!(await allow(clientKey, USER_LIMIT))) {
     return Response.json({ error: "Too many questions. Try again in a few minutes." }, { status: 429 });
   }

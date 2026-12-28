@@ -63,8 +63,8 @@ export async function POST(request: Request) {
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
       },
       tags: [{ name: "kind", value: "test" }],
-    });
-    return Response.json({ ok: true, mode: process.env.RESEND_API_KEY?.trim() ? "live" : "mock" });
+    }, ctx.demo);
+    return Response.json({ ok: true, mode: ctx.demo || !process.env.RESEND_API_KEY?.trim() ? "mock" : "live" });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
     return Response.json({ error: error instanceof Error ? error.message : "Could not send the test." }, { status });

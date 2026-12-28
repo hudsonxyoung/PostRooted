@@ -1,4 +1,4 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, AuthError, demoAddressAllowed, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { normalizeEmail, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
@@ -17,6 +17,9 @@ export async function POST(request: Request) {
     } | null;
     const email = normalizeEmail(body?.email ?? "");
     if (!validEmail(email)) return Response.json({ error: "Enter a valid email." }, { status: 400 });
+    if (ctx.demo && !demoAddressAllowed(email)) {
+      return Response.json({ error: "Demo contacts must use an example address, such as name@example.com." }, { status: 400 });
+    }
     if (!body?.consent) return Response.json({ error: "Confirm this contact opted in." }, { status: 400 });
     const suppressed = await sqlOne("select id from email_suppressions where business_id = $1 and email = $2", [
       ctx.business.id,

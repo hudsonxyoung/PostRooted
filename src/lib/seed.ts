@@ -117,6 +117,13 @@ export async function ensureDemoWorkspace(): Promise<void> {
       `delete from posts where business_id = $1 and author_id <> $2 and author_id in (select id from users where is_demo = true)`,
       [DEMO_BUSINESS_ID, DEMO_AUTHOR_ID],
     );
+    await sql(
+      `delete from media_assets
+       where business_id = $1
+         and id not in ('med_latte', 'med_beans', 'med_hours', 'med_pastry')
+         and id not in (select media_id from posts where business_id = $1 and media_id is not null)`,
+      [DEMO_BUSINESS_ID],
+    );
     await pruneDemoVisitors();
     await sql("update businesses set demo_reset_at = now(), is_demo = true where id = $1", [DEMO_BUSINESS_ID]);
   }

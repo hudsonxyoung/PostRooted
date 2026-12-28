@@ -135,7 +135,13 @@ export async function requireBusiness(): Promise<BusinessContext> {
 }
 
 export function assertWritable(ctx: BusinessContext): void {
-  void ctx;
+  if (!ctx.business.id) {
+    throw new AuthError("No business is linked to this account.");
+  }
+}
+
+export function demoAddressAllowed(email: string): boolean {
+  return email.endsWith(".example") || email.endsWith("@example.com") || email.endsWith(".invalid");
 }
 
 export function assertOwnerControls(ctx: BusinessContext): void {
