@@ -1,6 +1,7 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id, shortCode } from "@/lib/ids";
+import { limitsFor } from "@/lib/plan-guard";
 import { safeHttpUrl } from "@/lib/urls";
 
 export async function POST(request: Request) {
@@ -16,6 +17,16 @@ export async function POST(request: Request) {
     const destination = body?.destination ? safeHttpUrl(body.destination.trim()) : null;
     if (label.length < 2 || !destination) {
       return Response.json({ error: "Add a label and an http(s) destination." }, { status: 400 });
+    }
+    const limits = limitsFor(ctx);
+    if (body?.addToBio && !limits.bio) {
+      return Response.json({ error: "The bio page is included on Growth and Pro. Upgrade on Billing." }, { status: 402 });
+    }
+    if (limits.links != null) {
+      const count = await sqlOne<{ n: number }>("select count(*)::int as n from short_links where business_id = $1", [ctx.business.id]);
+      if ((count?.n ?? 0) >= limits.links) {
+        return Response.json({ error: `The ${limits.label} plan includes ${limits.links} tracked links. Upgrade on Billing for more.` }, { status: 402 });
+      }
     }
     let code = shortCode();
     for (let i = 0; i < 6; i += 1) {

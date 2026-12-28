@@ -114,29 +114,123 @@ export function effectiveMode(platform: PlatformId): "mock" | "live" {
   return "mock";
 }
 
-export const PLAN_LIMITS: Record<
-  string,
-  { accounts: number; emails: number; label: string; price: number; blurb: string }
-> = {
+export type PlanId = "starter" | "growth" | "pro";
+
+export type PlanLimits = {
+  accounts: number;
+  accountsPerPlatform: number;
+  seats: number;
+  postsPerMonth: number | null;
+  storageBytes: number;
+  cloudImports: boolean;
+  analyticsDays: number | null;
+  accountComparison: boolean;
+  goals: number | null;
+  attribution: "goal" | "post" | "full";
+  conversionImport: boolean;
+  links: number | null;
+  bio: boolean;
+  emails: number;
+  contacts: number;
+  senderDomain: boolean;
+  shareReports: boolean;
+  whiteLabel: boolean;
+  scheduledReports: boolean;
+  approvals: boolean;
+  ashlynAi: boolean;
+  support: string;
+  label: string;
+  price: number;
+  blurb: string;
+};
+
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
   starter: {
     accounts: 3,
+    accountsPerPlatform: 1,
+    seats: 1,
+    postsPerMonth: 30,
+    storageBytes: 500 * 1024 * 1024,
+    cloudImports: false,
+    analyticsDays: 30,
+    accountComparison: false,
+    goals: 1,
+    attribution: "goal",
+    conversionImport: false,
+    links: 10,
+    bio: false,
     emails: 2000,
+    contacts: 500,
+    senderDomain: false,
+    shareReports: false,
+    whiteLabel: false,
+    scheduledReports: false,
+    approvals: false,
+    ashlynAi: false,
+    support: "Email",
     label: "Starter",
     price: 29,
-    blurb: "Three connected accounts, scheduling, weekly reports, and 2,000 campaign emails a month.",
+    blurb: "Three accounts, 30 scheduled posts a month, 30-day analytics, and 2,000 campaign emails.",
   },
   growth: {
     accounts: 6,
+    accountsPerPlatform: 1,
+    seats: 3,
+    postsPerMonth: 150,
+    storageBytes: 5 * 1024 * 1024 * 1024,
+    cloudImports: true,
+    analyticsDays: 365,
+    accountComparison: true,
+    goals: 5,
+    attribution: "post",
+    conversionImport: true,
+    links: 100,
+    bio: true,
     emails: 15000,
+    contacts: 5000,
+    senderDomain: true,
+    shareReports: true,
+    whiteLabel: false,
+    scheduledReports: false,
+    approvals: false,
+    ashlynAi: true,
+    support: "Email",
     label: "Growth",
     price: 79,
-    blurb: "All six platforms, link tracking, bio page, conversion funnel, and 15,000 campaign emails a month.",
+    blurb: "All six platforms, cloud imports, a year of analytics, bio page, conversions, and 15,000 campaign emails.",
   },
   pro: {
-    accounts: 6,
+    accounts: 12,
+    accountsPerPlatform: 3,
+    seats: 10,
+    postsPerMonth: null,
+    storageBytes: 25 * 1024 * 1024 * 1024,
+    cloudImports: true,
+    analyticsDays: null,
+    accountComparison: true,
+    goals: null,
+    attribution: "full",
+    conversionImport: true,
+    links: null,
+    bio: true,
     emails: 50000,
+    contacts: 25000,
+    senderDomain: true,
+    shareReports: true,
+    whiteLabel: true,
+    scheduledReports: true,
+    approvals: true,
+    ashlynAi: true,
+    support: "Priority email",
     label: "Pro",
     price: 149,
-    blurb: "Everything in Growth, plus extra team seats, shareable client reports, and 50,000 campaign emails a month.",
+    blurb: "Multiple accounts per platform, 10 seats, approvals, white-label reports, and 50,000 campaign emails.",
   },
 };
+
+export function planLimits(plan: string | null | undefined, demo = false): PlanLimits {
+  if (demo) return PLAN_LIMITS.pro;
+  if (plan === "growth" || plan === "pro" || plan === "starter") return PLAN_LIMITS[plan];
+  return PLAN_LIMITS.starter;
+}
+

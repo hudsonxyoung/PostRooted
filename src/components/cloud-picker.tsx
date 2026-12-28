@@ -38,10 +38,12 @@ const SOURCES = [
 export function CloudPicker({
   demo,
   accept = "both",
+  cloudLocked = false,
   onImported,
 }: {
   demo: boolean;
   accept?: "image" | "video" | "both";
+  cloudLocked?: boolean;
   onImported: (ids: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -104,6 +106,10 @@ export function CloudPicker({
     }
     if (demo) {
       setMockOpen(true);
+      return;
+    }
+    if (cloudLocked) {
+      setNotice("Google Photos, Drive, and Dropbox imports are included on Growth and Pro. Upgrade on Billing.");
       return;
     }
     const provider = status?.providers[source];

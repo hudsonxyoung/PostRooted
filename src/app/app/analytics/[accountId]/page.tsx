@@ -7,6 +7,7 @@ import { requireBusiness } from "@/lib/auth";
 import { sqlOne } from "@/lib/db";
 import { formatNumber, formatPct } from "@/lib/queries";
 import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
+import { limitsFor } from "@/lib/plan-guard";
 
 export default async function AccountAnalyticsPage({
   params,
@@ -17,7 +18,7 @@ export default async function AccountAnalyticsPage({
 }) {
   const ctx = await requireBusiness();
   const { accountId } = await params;
-  const days = rangeDays((await searchParams).range);
+  const days = rangeDays((await searchParams).range, limitsFor(ctx).analyticsDays);
   const account = await sqlOne<{ id: string; platform: PlatformId; handle: string }>(
     "select id, platform, handle from social_accounts where id = $1 and business_id = $2",
     [accountId, ctx.business.id],

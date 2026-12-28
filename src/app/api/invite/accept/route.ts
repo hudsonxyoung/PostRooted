@@ -1,6 +1,7 @@
 import { createSession, hashPassword, setSessionCookie, currentUser } from "@/lib/auth";
 import { ready, sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { planLimits } from "@/lib/platforms";
 
 export async function POST(request: Request) {
   await ready();
@@ -25,6 +26,14 @@ export async function POST(request: Request) {
   ]);
   if (demoBusiness?.is_demo) {
     return Response.json({ error: "The demo workspace does not accept teammates." }, { status: 403 });
+  }
+  const planRow = await sqlOne<{ plan: string | null }>("select plan from businesses where id = $1", [invite.business_id]);
+  const seats = await sqlOne<{ n: number }>(
+    "select count(*)::int as n from memberships where business_id = $1 and role <> 'demo'",
+    [invite.business_id],
+  );
+  if ((seats?.n ?? 0) >= planLimits(planRow?.plan).seats) {
+    return Response.json({ error: "This workspace has no seats left on its current plan." }, { status: 402 });
   }
 
   const signedIn = await currentUser();

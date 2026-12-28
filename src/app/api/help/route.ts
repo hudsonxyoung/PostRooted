@@ -2,6 +2,7 @@ import { currentUser } from "@/lib/auth";
 import { ready, sql, sqlOne } from "@/lib/db";
 import { cannedAnswer, HELP_FALLBACK, helpKnowledge } from "@/lib/help-knowledge";
 import { id } from "@/lib/ids";
+import { planLimits } from "@/lib/platforms";
 
 const USER_LIMIT = 20;
 const GLOBAL_AI_LIMIT = 120;
@@ -18,7 +19,7 @@ async function allow(key: string, limit: number): Promise<boolean> {
 }
 
 function onTopic(question: string): boolean {
-  return /postrooted|price|pricing|plan|cost|starter|growth|pro|demo|platform|instagram|facebook|tiktok|linkedin|google|privacy|terms|schedule|publish|analytic|report|team|signup|sign up|start|feature|bio|link|csv|pdf|account|email|campaign|contact|unsubscribe|help|bakery|baker|restaurant|cafe|coffee|salon|spa|barber|shop|studio|business|menu|appointment/i.test(
+  return /postrooted|price|pricing|plan|cost|starter|growth|pro|demo|platform|instagram|facebook|tiktok|linkedin|google|privacy|terms|schedule|publish|analytic|report|team|signup|sign up|start|feature|bio|link|csv|pdf|account|email|campaign|contact|unsubscribe|help|bakery|baker|restaurant|cafe|coffee|salon|spa|barber|shop|studio|business|menu|appointment|seat|storage|import|approval|ashlyn/i.test(
     question,
   );
 }
@@ -43,6 +44,13 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim() ?? "";
   if (!apiKey || !user) {
+    return Response.json({ answer: cannedAnswer(question), source: "faq" });
+  }
+  const membership = await sqlOne<{ plan: string | null; is_demo: boolean }>(
+    `select b.plan, b.is_demo from memberships m join businesses b on b.id = m.business_id where m.user_id = $1 limit 1`,
+    [user.id],
+  );
+  if (membership && !planLimits(membership.plan, membership.is_demo).ashlynAi) {
     return Response.json({ answer: cannedAnswer(question), source: "faq" });
   }
   if (!(await allow("ai:global", GLOBAL_AI_LIMIT))) {

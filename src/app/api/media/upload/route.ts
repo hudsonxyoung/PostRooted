@@ -1,11 +1,16 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { limitsFor, storageUsed } from "@/lib/plan-guard";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const limits = limitsFor(ctx);
+    if ((await storageUsed(ctx.business.id)) >= limits.storageBytes) {
+      return Response.json({ error: `This plan's media storage is full. Upgrade on Billing for more space.` }, { status: 402 });
+    }
     const body = (await request.json()) as { filename?: string; source?: string };
     const filename = String(body.filename ?? "upload").slice(0, 180);
     const source = body.source === "icloud" ? "icloud" : "upload";

@@ -3,6 +3,7 @@ import { sql, sqlOne } from "@/lib/db";
 import { id, shortCode } from "@/lib/ids";
 import { isPlatform, type PlatformId } from "@/lib/platforms";
 import { sniffMediaMime } from "@/lib/media-store";
+import { limitsFor, postsThisMonth } from "@/lib/plan-guard";
 import { safeHttpUrl } from "@/lib/urls";
 
 export async function POST(request: Request) {
@@ -21,6 +22,10 @@ export async function POST(request: Request) {
     const file = form.get("media");
     if (caption.length < 2) return Response.json({ error: "Add a caption." }, { status: 400 });
     if (platforms.length === 0) return Response.json({ error: "Choose at least one platform." }, { status: 400 });
+    const limits = limitsFor(ctx);
+    if (limits.postsPerMonth != null && (await postsThisMonth(ctx.business.id)) >= limits.postsPerMonth) {
+      return Response.json({ error: `This plan includes ${limits.postsPerMonth} scheduled posts a month. Upgrade on Billing for more.` }, { status: 402 });
+    }
 
     const accounts = await sql<{ id: string; platform: string }>(
       "select id, platform from social_accounts where business_id = $1 and status = 'connected'",
@@ -107,7 +112,7 @@ export async function POST(request: Request) {
         Number(form.get("trimStart") ?? 0) || 0,
         Number(form.get("trimEnd") ?? 0) || null,
         scheduledAt.toISOString(),
-        "scheduled",
+        limits.approvals && ctx.role === "member" ? "pending_approval" : "scheduled",
       ],
     );
     for (const platform of platforms) {

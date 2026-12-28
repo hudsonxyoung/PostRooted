@@ -4,6 +4,7 @@ import { ComposeForm } from "@/components/compose-form";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { SAMPLE_LIBRARY } from "@/lib/sample-library";
+import { limitsFor } from "@/lib/plan-guard";
 
 export default async function VideoComposePage() {
   const ctx = await requireBusiness();
@@ -21,6 +22,7 @@ export default async function VideoComposePage() {
           connected={accounts.map((row) => row.platform)}
           samples={SAMPLE_LIBRARY.filter((item) => item.kind === "video" || item.id === "coffee" || item.id === "cafe")}
           demo={ctx.demo}
+          cloudLocked={!limitsFor(ctx).cloudImports}
           video
         />
       </Card>

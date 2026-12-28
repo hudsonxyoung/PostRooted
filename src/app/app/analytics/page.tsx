@@ -7,6 +7,8 @@ import { sql } from "@/lib/db";
 import { businessEmailStats } from "@/lib/email";
 import { businessTotals, followerSeries, formatMoney, formatNumber, formatPct, funnel } from "@/lib/queries";
 import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
+import { limitsFor } from "@/lib/plan-guard";
+import { PlanLock } from "@/components/plan-lock";
 
 const SPARK_WIDTH = 320;
 const SPARK_HEIGHT = 56;
@@ -62,7 +64,8 @@ function FollowerSparkline({ values }: { values: number[] }) {
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; platform?: string }> }) {
   const ctx = await requireBusiness();
   const params = await searchParams;
-  const days = rangeDays(params.range);
+  const limits = limitsFor(ctx);
+  const days = rangeDays(params.range, limits.analyticsDays);
   const platformFilter = params.platform ?? "";
   const totals = await businessTotals(ctx.business.id, days);
   const pipe = await funnel(ctx.business.id, days);
@@ -113,9 +116,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <h1 className="serif text-4xl">Analytics</h1>
         <p className="mt-1 text-[var(--muted)]">Engagement, followers, and the path from impression to conversion.</p>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          {[7, 30, 90].map((value) => (
+          {[7, 30, 90, 365, 3650].filter((value) => limits.analyticsDays == null || value <= limits.analyticsDays).map((value) => (
             <Link key={value} href={`/app/analytics?range=${value}${platformFilter ? `&platform=${platformFilter}` : ""}`} className={`rounded-full px-3 py-1 ${days === value ? "bg-[var(--pine)] text-white" : "border border-[var(--line)]"}`}>
-              Last {value} days
+              {value === 3650 ? "All history" : value === 365 ? "Last year" : `Last ${value} days`}
             </Link>
           ))}
           <Link href={`/app/analytics?range=${days}`} className="rounded-full border border-[var(--line)] px-3 py-1">All platforms</Link>
@@ -207,6 +210,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         ))}
       </div>
 
+      {limits.accountComparison ? (
       <Card>
         <h2 className="serif text-2xl">Compare accounts</h2>
         <div className="mt-4 overflow-x-auto">
@@ -234,6 +238,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </table>
         </div>
       </Card>
+      ) : (
+        <PlanLock feature="Account comparison" plan={limits.label} />
+      )}
 
       <Card>
         <h2 className="serif text-2xl">Per post</h2>

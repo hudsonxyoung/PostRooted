@@ -5,7 +5,7 @@ export const HELP_FALLBACK =
 
 export function helpKnowledge(): string {
   const plans = Object.values(PLAN_LIMITS)
-    .map((plan) => `${plan.label}: $${plan.price}/month placeholder, ${plan.accounts} accounts, ${plan.emails} campaign emails a month. ${plan.blurb}`)
+    .map((plan) => `${plan.label}: $${plan.price}/month, ${plan.accounts} accounts, ${plan.seats} seats, ${plan.postsPerMonth ?? "unlimited"} posts a month, ${plan.emails} campaign emails, ${plan.contacts} contacts, analytics ${plan.analyticsDays == null ? "unlimited" : `${plan.analyticsDays} days`}, cloud imports ${plan.cloudImports ? "yes" : "device upload only"}, bio ${plan.bio ? "yes" : "no"}, approvals ${plan.approvals ? "yes" : "no"}. ${plan.blurb}`)
     .join(" ");
   const platforms = PLATFORMS.map((platform) => PLATFORM_META[platform].name).join(", ");
   return [
@@ -19,7 +19,7 @@ export function helpKnowledge(): string {
     "Team: owners and admins invite teammates. Members see only their business.",
     `Plans: ${plans} There is no annual price in the current config. Prices are placeholders until billing is configured.`,
     "Without Stripe keys, choosing a plan activates it immediately.",
-    "Open Demo starts a read-only Harbor & Pine sample workspace, a coffee shop example. It cannot change plans, teammates, accounts, or real businesses.",
+    "Open Demo starts a Harbor & Pine sample workspace on the Pro plan so every feature is visible. It cannot change plans, teammates, or real platform accounts.",
     "Getting started: create a business at /signup, choose a plan, then connect accounts.",
     "Live social publishing stays in sample-data mode until each platform's developer app is approved and its keys are added.",
     "Privacy: PostRooted stores account details, business profile, scheduled posts, encrypted connected-account tokens, email contacts a business imports, and analytics needed to run the service. It does not sell personal data. Details are on /privacy, /terms, and /data-deletion.",
@@ -46,7 +46,7 @@ const CANNED: { keys: string[]; answer: string }[] = [
   },
   {
     keys: ["price", "pricing", "plan", "starter", "growth", "pro", "cost"],
-    answer: `Starter is $${PLAN_LIMITS.starter.price}/month with ${PLAN_LIMITS.starter.emails.toLocaleString()} campaign emails, Growth is $${PLAN_LIMITS.growth.price}/month with ${PLAN_LIMITS.growth.emails.toLocaleString()}, and Pro is $${PLAN_LIMITS.pro.price}/month with ${PLAN_LIMITS.pro.emails.toLocaleString()}. These are placeholder monthly prices. Compare them at /pricing.`,
+    answer: `Starter is $${PLAN_LIMITS.starter.price}/month: 3 accounts, 1 seat, 30 posts, 30-day analytics, device uploads, 10 links, 1 conversion goal, and ${PLAN_LIMITS.starter.emails.toLocaleString()} emails. Growth is $${PLAN_LIMITS.growth.price}/month and is the most popular plan: 6 accounts, 3 seats, 150 posts, 1 year of analytics, cloud imports, bio page, conversions, and ${PLAN_LIMITS.growth.emails.toLocaleString()} emails. Pro is $${PLAN_LIMITS.pro.price}/month: 12 accounts with more than one per platform, 10 seats, unlimited posts and history, approvals, white-label reports, and ${PLAN_LIMITS.pro.emails.toLocaleString()} emails. Compare them at /pricing.`,
   },
   {
     keys: ["platform", "instagram", "facebook", "tiktok", "linkedin", "google"],

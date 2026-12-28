@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui";
 
-export function LinkForm() {
+export function LinkForm({ allowBio = true }: { allowBio?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState("");
 
@@ -33,7 +33,7 @@ export function LinkForm() {
     <form className="grid gap-3 md:grid-cols-[1fr_1fr_auto_auto]" onSubmit={onSubmit}>
       <input name="label" required placeholder="Label" className="rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm" />
       <input name="destination" required type="url" placeholder="https://" className="rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm" />
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="addToBio" /> Add to bio</label>
+      {allowBio ? <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="addToBio" /> Add to bio</label> : <span />}
       <Button type="submit">Create link</Button>
       {error ? <p className="text-sm text-[var(--clay)] md:col-span-4">{error}</p> : null}
     </form>

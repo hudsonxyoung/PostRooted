@@ -6,13 +6,17 @@ import { useState } from "react";
 export function AccountActions({
   platform,
   connected,
+  canAdd,
   live,
   configured,
+  accountId,
 }: {
   platform: string;
   connected: boolean;
+  canAdd: boolean;
   live: boolean;
   configured: boolean;
+  accountId?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -40,20 +44,23 @@ export function AccountActions({
     await fetch("/api/accounts", {
       method: "DELETE",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ platform }),
+      body: JSON.stringify({ platform, accountId }),
     });
     router.refresh();
   }
 
   return (
     <div className="text-right">
-      {connected ? (
-        <button type="button" onClick={disconnect} className="text-sm text-[var(--muted)]">Disconnect</button>
-      ) : (
-        <button type="button" onClick={connect} className="rounded-full bg-[var(--pine)] px-3 py-1.5 text-sm text-white">
-          {live ? (configured ? "Connect account" : "Not configured") : "Connect sample account"}
-        </button>
-      )}
+      <div className="flex flex-col items-end gap-2">
+        {canAdd ? (
+          <button type="button" onClick={connect} className="rounded-full bg-[var(--pine)] px-3 py-1.5 text-sm text-white">
+            {connected ? "Connect another" : live ? (configured ? "Connect account" : "Not configured") : "Connect sample account"}
+          </button>
+        ) : null}
+        {connected ? (
+          <button type="button" onClick={disconnect} className="text-sm text-[var(--muted)]">Disconnect</button>
+        ) : null}
+      </div>
       {error ? <p className="mt-1 text-xs text-[var(--clay)]">{error}</p> : null}
     </div>
   );

@@ -5,6 +5,7 @@ import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { businessEmailStats } from "@/lib/email";
 import { businessTotals, funnel, formatMoney, formatNumber, formatPct } from "@/lib/queries";
 import { sql } from "@/lib/db";
+import { limitsFor } from "@/lib/plan-guard";
 
 export async function GET() {
   try {
@@ -36,7 +37,7 @@ export async function GET() {
       page.drawText(text.slice(0, 90), { x: 48, y, size, font: useBold ? bold : font, color: ink });
       y -= size + 8;
     };
-    line("PostRooted weekly report", 22, true);
+    line(limitsFor(ctx).whiteLabel ? `${ctx.business.name} weekly report` : "PostRooted weekly report", 22, true);
     line(ctx.business.name, 14, true);
     line(`Last 7 days`, 11);
     y -= 8;

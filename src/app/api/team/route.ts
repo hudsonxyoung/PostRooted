@@ -1,6 +1,8 @@
 import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { id, token } from "@/lib/ids";
+import { limitsFor } from "@/lib/plan-guard";
+import { sqlOne } from "@/lib/db";
 
 export async function POST(request: Request) {
   try {
@@ -13,6 +15,18 @@ export async function POST(request: Request) {
     const email = body?.email?.trim().toLowerCase() ?? "";
     const role = body?.role === "admin" ? "admin" : "member";
     if (!email.includes("@")) return Response.json({ error: "Enter a valid email." }, { status: 400 });
+    const limits = limitsFor(ctx);
+    const seats = await sqlOne<{ n: number }>(
+      "select count(*)::int as n from memberships where business_id = $1 and role <> 'demo'",
+      [ctx.business.id],
+    );
+    const pending = await sqlOne<{ n: number }>(
+      "select count(*)::int as n from invites where business_id = $1 and accepted_at is null",
+      [ctx.business.id],
+    );
+    if ((seats?.n ?? 0) + (pending?.n ?? 0) >= limits.seats) {
+      return Response.json({ error: `The ${limits.label} plan includes ${limits.seats} seat${limits.seats === 1 ? "" : "s"}. Upgrade on Billing to invite teammates.` }, { status: 402 });
+    }
     const inviteToken = token(16);
     await sql(
       `insert into invites (id, business_id, email, role, token, invited_by)

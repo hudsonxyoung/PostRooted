@@ -12,7 +12,7 @@ type MediaRow = {
   duration_ms: number | null;
 };
 
-export function MediaLibrary({ demo }: { demo: boolean }) {
+export function MediaLibrary({ demo, cloudLocked = false }: { demo: boolean; cloudLocked?: boolean }) {
   const [media, setMedia] = useState<MediaRow[]>([]);
 
   async function reload() {
@@ -27,7 +27,7 @@ export function MediaLibrary({ demo }: { demo: boolean }) {
 
   return (
     <div className="space-y-4">
-      <CloudPicker demo={demo} onImported={() => void reload()} />
+      <CloudPicker demo={demo} cloudLocked={cloudLocked} onImported={() => void reload()} />
       <div className="grid gap-3 sm:grid-cols-3">
         {media.map((item) => (
           <div key={item.id} className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white">

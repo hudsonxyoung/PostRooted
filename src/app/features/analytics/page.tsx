@@ -16,7 +16,7 @@ export default async function AnalyticsFeaturePage() {
         <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Analytics</p>
         <h1 className="serif mt-3 max-w-3xl text-5xl leading-tight">Engagement, followers, and the path from impression to conversion.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          These figures come from the Harbor & Pine sample workspace. They are product examples, not customer results. Analytics keeps the workspace totals and adds a summary for each connected account, plus a conversions view for goals, value, and attribution.
+          These figures come from the Harbor & Pine sample workspace. They are product examples, not customer results. Starter keeps 30 days of history. Growth keeps a year and adds account comparison. Pro keeps unlimited history and full conversion attribution.
         </p>
         <div className="mt-10"><AnalyticsPreview sample={sample} /></div>
         <img src="/samples/cafe.jpg" alt="Coffee shop example used in the sample workspace" loading="lazy" className="mt-6 h-48 w-full rounded-3xl object-cover" />

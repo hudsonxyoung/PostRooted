@@ -3,7 +3,7 @@ import { sql, sqlOne } from "./db";
 import { escapeHtml, safeBrandColor, sanitizeEmailHtml } from "./email-html";
 import { sendProviderEmail, sharedFromAddress } from "./email-provider";
 import { id } from "./ids";
-import { PLAN_LIMITS } from "./platforms";
+import { planLimits } from "./platforms";
 import { appPublicUrl } from "./public-url";
 
 export const EMAIL_TEMPLATES: Record<string, { name: string; html: string }> = {
@@ -36,7 +36,7 @@ function monthKey(date = new Date()): string {
 }
 
 export function emailCap(plan: string | null): number {
-  return PLAN_LIMITS[plan ?? ""]?.emails ?? PLAN_LIMITS.starter.emails;
+  return planLimits(plan).emails;
 }
 
 export async function emailUsage(businessId: string): Promise<number> {

@@ -2,6 +2,7 @@ import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { downloadImportItem, updateJob, type ImportItem } from "@/lib/cloud-download";
 import { sql } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { limitsFor, storageUsed } from "@/lib/plan-guard";
 import { saveMedia } from "@/lib/media-store";
 import { SAMPLE_LIBRARY } from "@/lib/sample-library";
 import { readFile } from "node:fs/promises";
@@ -10,6 +11,13 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const limits = limitsFor(ctx);
+    if (!ctx.demo && !limits.cloudImports) {
+      return Response.json({ error: "Google Photos, Drive, and Dropbox imports are included on Growth and Pro. Starter can upload from this device." }, { status: 402 });
+    }
+    if ((await storageUsed(ctx.business.id)) >= limits.storageBytes) {
+      return Response.json({ error: "This plan's media storage is full. Upgrade on Billing for more space." }, { status: 402 });
+    }
     const body = (await request.json()) as { items?: ImportItem[] };
     const items = (body.items ?? []).slice(0, 12);
     if (items.length === 0) return Response.json({ error: "Choose at least one photo or video." }, { status: 400 });

@@ -25,7 +25,7 @@ Unsubscribe links, open and click tracking, and the provider webhook must be rea
 
 ## Plans and Stripe
 
-Starter, Growth, and Pro are placeholder tiers. If `STRIPE_SECRET_KEY` and the matching `STRIPE_PRICE_*` values are set, checkout creates a Stripe subscription session. Without those keys, choosing a plan activates it immediately so the rest of the product can be tried.
+Starter is $29, Growth is $79, and Pro is $149 a month. Growth is marked most popular. Limits for accounts, seats, posts, storage, cloud imports, analytics history, conversions, links, email, reports, and approvals are enforced in the app. The Harbor demo stays on Pro. If `STRIPE_SECRET_KEY` and the matching `STRIPE_PRICE_*` values are set, checkout creates a Stripe subscription session. Without those keys, choosing a plan activates it immediately so the rest of the product can be tried.
 
 Webhook endpoint: `/api/billing/webhook`.
 

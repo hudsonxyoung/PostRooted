@@ -5,8 +5,13 @@ import { ready, sql, sqlOne } from "@/lib/db";
 export default async function BioPage({ params }: { params: Promise<{ slug: string }> }) {
   await ready();
   const { slug } = await params;
-  const business = await sqlOne<{ id: string; name: string }>("select id, name from businesses where slug = $1", [slug]);
+  const business = await sqlOne<{ id: string; name: string; plan: string | null; is_demo: boolean }>(
+    "select id, name, plan, is_demo from businesses where slug = $1",
+    [slug],
+  );
   if (!business) notFound();
+  const { planLimits } = await import("@/lib/platforms");
+  if (!planLimits(business.plan, business.is_demo).bio) notFound();
   const page = await sqlOne<{ headline: string; bio: string; accent: string }>(
     "select headline, bio, accent from bio_pages where business_id = $1",
     [business.id],

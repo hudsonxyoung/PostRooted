@@ -4,6 +4,7 @@ import { ComposeForm } from "@/components/compose-form";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { SAMPLE_LIBRARY } from "@/lib/sample-library";
+import { limitsFor } from "@/lib/plan-guard";
 
 export default async function ComposePage() {
   const ctx = await requireBusiness();
@@ -21,7 +22,7 @@ export default async function ComposePage() {
         <Link href="/app/compose/video" className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm">Compose video</Link>
       </div>
       <Card>
-        <ComposeForm connected={accounts.map((row) => row.platform)} samples={SAMPLE_LIBRARY.filter((item) => item.kind === "image")} demo={ctx.demo} />
+        <ComposeForm connected={accounts.map((row) => row.platform)} samples={SAMPLE_LIBRARY.filter((item) => item.kind === "image")} demo={ctx.demo} cloudLocked={!limitsFor(ctx).cloudImports} />
       </Card>
     </div>
   );

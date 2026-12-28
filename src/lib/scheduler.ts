@@ -1,6 +1,7 @@
 import { ready } from "./db";
 import { processEmailQueue } from "./email";
 import { publishDuePosts, refreshMockMetrics } from "./publisher";
+import { deliverScheduledReports } from "./report-delivery";
 
 const state = globalThis as unknown as {
   sproutScheduler?: ReturnType<typeof setInterval>;
@@ -22,6 +23,7 @@ export function startScheduler(): void {
       if (!state.sproutTick || now - state.sproutTick > 10 * 60 * 1000) {
         state.sproutTick = now;
         await refreshMockMetrics();
+        await deliverScheduledReports();
       }
     } catch (error) {
       console.error("scheduler tick failed", error instanceof Error ? error.message : "unknown");
