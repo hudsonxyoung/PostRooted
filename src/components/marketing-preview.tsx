@@ -107,7 +107,7 @@ export function LinksPreview({ sample }: { sample: Sample }) {
 
 export function ReportsPreview({ sample }: { sample: Sample }) {
   return (
-    <div className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-5">
+    <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="serif text-2xl">Weekly report</p>
         <div className="flex gap-2 text-xs">
@@ -118,8 +118,8 @@ export function ReportsPreview({ sample }: { sample: Sample }) {
       <ul className="mt-4 space-y-2 text-sm">
         {sample.topPosts.map((post) => (
           <li key={post.caption} className="flex justify-between gap-3">
-            <span className="truncate">{post.caption}</span>
-            <span className="text-[var(--muted)]">{formatNumber(post.interactions)}</span>
+            <span className="min-w-0 truncate">{post.caption}</span>
+            <span className="shrink-0 text-[var(--muted)]">{formatNumber(post.interactions)}</span>
           </li>
         ))}
       </ul>

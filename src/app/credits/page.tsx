@@ -11,6 +11,8 @@ const SOURCES: Record<string, string> = {
   salon: "https://www.pexels.com/photo/3993449/",
   garden: "https://www.pexels.com/photo/1105019/",
   boutique: "https://www.pexels.com/photo/1884581/",
+  "pets-puppies": "https://www.pexels.com/photo/1108099/",
+  "pets-cat": "https://www.pexels.com/photo/close-up-shot-of-a-cat-13039726/",
   "coffee-pour": "https://www.pexels.com/video/pouring-fresh-coffee-into-a-ceramic-cup-14896136/",
 };
 

@@ -24,10 +24,17 @@ export function MarketingHeader() {
   );
 }
 
-export function DemoButton() {
+export function DemoButton({ size = "default" }: { size?: "default" | "hero" }) {
   return (
     <form action="/api/auth/demo" method="post">
-      <button type="submit" className="inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]">
+      <button
+        type="submit"
+        className={
+          size === "hero"
+            ? "inline-flex items-center justify-center rounded-full bg-[var(--ink)] px-8 py-4 text-base font-medium text-white shadow-lg hover:bg-black"
+            : "inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]"
+        }
+      >
         Open Demo
       </button>
     </form>
