@@ -21,7 +21,7 @@ function allow(key: string): boolean {
 }
 
 function onTopic(question: string): boolean {
-  return /postrooted|price|pricing|plan|cost|starter|growth|pro|demo|platform|instagram|facebook|tiktok|linkedin|google|privacy|terms|schedule|publish|analytic|report|team|signup|sign up|start|feature|bio|link|csv|pdf|account|email|campaign|contact|unsubscribe/i.test(
+  return /postrooted|price|pricing|plan|cost|starter|growth|pro|demo|platform|instagram|facebook|tiktok|linkedin|google|privacy|terms|schedule|publish|analytic|report|team|signup|sign up|start|feature|bio|link|csv|pdf|account|email|campaign|contact|unsubscribe|help|bakery|baker|restaurant|cafe|coffee|salon|spa|barber|shop|studio|business|menu|appointment/i.test(
     question,
   );
 }
@@ -54,10 +54,10 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         model: "claude-haiku-5-5",
-        max_tokens: 400,
+        max_tokens: 500,
         thinking: { type: "disabled" },
         system:
-          "You are the PostRooted help assistant. Answer only from the facts below. If the answer is not in the facts, say you don't know and point to /signup, the read-only demo, or /privacy. Do not invent prices, customers, or features. Do not discuss other companies. Keep answers short.\n\n" +
+          "You are the PostRooted sales and support assistant. Be warm, specific, and useful. Answer from the facts below. For use-case questions such as how PostRooted would help a bakery, restaurant, salon, or other local business, apply those real features to that business with concrete examples. Do not invent features, prices, customers, results, integrations, or policies. If a detail is not in the facts, say so plainly and point to /signup, the read-only demo, or /privacy. Do not discuss other companies. Keep answers short.\n\n" +
           helpKnowledge(),
         messages: [{ role: "user", content: question }],
       }),

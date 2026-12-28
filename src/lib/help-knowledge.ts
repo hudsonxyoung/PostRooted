@@ -1,7 +1,7 @@
 import { PLAN_LIMITS, PLATFORM_META, PLATFORMS } from "@/lib/platforms";
 
 export const HELP_FALLBACK =
-  "I don't know that from PostRooted's public pages. You can start at /signup, open the read-only demo, or read /privacy. A contact email is not published yet.";
+  "I can help with PostRooted plans, publishing, analytics, links, email campaigns, and how a shop or studio would use them. Try asking about a bakery, restaurant, or salon, or open the read-only demo. You can also start at /signup or read /privacy.";
 
 export function helpKnowledge(): string {
   const plans = Object.values(PLAN_LIMITS)
@@ -9,7 +9,7 @@ export function helpKnowledge(): string {
     .join(" ");
   const platforms = PLATFORMS.map((platform) => PLATFORM_META[platform].name).join(", ");
   return [
-    "PostRooted is a social scheduling and analytics app for shops, studios, and local teams.",
+    "PostRooted is a social scheduling, analytics, and email campaign app for shops, studios, restaurants, salons, bakeries, and local teams.",
     `Supported platforms: ${platforms}.`,
     "Publishing: one calendar and queue can schedule a post to connected accounts.",
     "Analytics: engagement, followers, and click-to-conversion figures.",
@@ -19,18 +19,34 @@ export function helpKnowledge(): string {
     "Team: owners and admins invite teammates. Members see only their business.",
     `Plans: ${plans} There is no annual price in the current config. Prices are placeholders until billing is configured.`,
     "Without Stripe keys, choosing a plan activates it immediately.",
-    "Open Demo starts a read-only Harbor & Pine sample workspace. It cannot change plans, teammates, accounts, or real businesses.",
+    "Open Demo starts a read-only Harbor & Pine sample workspace, a coffee shop example. It cannot change plans, teammates, accounts, or real businesses.",
     "Getting started: create a business at /signup, choose a plan, then connect accounts.",
     "Live social publishing stays in sample-data mode until each platform's developer app is approved and its keys are added.",
-    "Privacy: PostRooted stores account details, business profile, scheduled posts, encrypted connected-account tokens, and analytics needed to run the service. It does not sell personal data. Details are on /privacy, /terms, and /data-deletion.",
+    "Privacy: PostRooted stores account details, business profile, scheduled posts, encrypted connected-account tokens, email contacts a business imports, and analytics needed to run the service. It does not sell personal data. Details are on /privacy, /terms, and /data-deletion.",
     "The assistant cannot see customer workspaces, posts, or account data.",
+    "Use-case guidance: apply only the features above. A bakery can schedule the morning pastry post, put the order link in the bio page, and email opted-in regulars about a weekend special. A restaurant can queue the week's specials, track which post drove a reservation or order click, and send a campaign to a consented guest list. A salon can schedule appointment openings, share a booking link, and email clients who opted in. Do not invent integrations, results, prices, or policies.",
   ].join(" ");
 }
 
 const CANNED: { keys: string[]; answer: string }[] = [
   {
+    keys: ["bakery", "baker", "pastry", "cake"],
+    answer:
+      "A bakery can queue the morning pastry post to Instagram, Facebook, and the other connected accounts, put the order-ahead link on the bio page, and see which post led to a click. It can also email regulars who opted in about a weekend special, with an unsubscribe link on every campaign. Open the Harbor & Pine demo to see the same flow on sample data, or start at /signup.",
+  },
+  {
+    keys: ["restaurant", "cafe", "coffee", "menu", "diner"],
+    answer:
+      "A restaurant can schedule the week's specials once, track which post or bio link led to an order or reservation click, and send a campaign to guests who opted in. The weekly report pulls those results together. The read-only demo is a coffee shop sample if you want to look around first.",
+  },
+  {
+    keys: ["salon", "spa", "barber", "stylist", "appointment"],
+    answer:
+      "A salon can schedule open-appointment posts, share a booking link from the bio page, and email clients who opted in when a chair opens up. Analytics show which posts drew engagement, and the weekly report can be exported as CSV or PDF.",
+  },
+  {
     keys: ["price", "pricing", "plan", "starter", "growth", "pro", "cost"],
-    answer: `Starter is $${PLAN_LIMITS.starter.price}/month, Growth is $${PLAN_LIMITS.growth.price}/month, and Pro is $${PLAN_LIMITS.pro.price}/month. These are placeholder monthly prices. Compare them at /pricing.`,
+    answer: `Starter is $${PLAN_LIMITS.starter.price}/month with ${PLAN_LIMITS.starter.emails.toLocaleString()} campaign emails, Growth is $${PLAN_LIMITS.growth.price}/month with ${PLAN_LIMITS.growth.emails.toLocaleString()}, and Pro is $${PLAN_LIMITS.pro.price}/month with ${PLAN_LIMITS.pro.emails.toLocaleString()}. These are placeholder monthly prices. Compare them at /pricing.`,
   },
   {
     keys: ["platform", "instagram", "facebook", "tiktok", "linkedin", "google"],
@@ -71,6 +87,11 @@ const CANNED: { keys: string[]; answer: string }[] = [
   {
     keys: ["team", "invite", "member"],
     answer: "Owners and admins invite teammates. Members see only their own business. See /features/team.",
+  },
+  {
+    keys: ["help", "how would", "use case", "shop", "studio", "business"],
+    answer:
+      "PostRooted helps a local business schedule posts, follow link clicks through to a conversion, and email people who opted in. Ask about a bakery, restaurant, or salon for a concrete example, or open the read-only demo.",
   },
 ];
 
