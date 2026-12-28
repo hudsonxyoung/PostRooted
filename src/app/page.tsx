@@ -50,7 +50,7 @@ const FEATURES = [
     href: "/features/team",
     kicker: "Team",
     title: "Keep each business inside its own workspace.",
-    body: "Owners and admins invite teammates. Members see that business only. The demo workspace stays read-only and separate from real accounts.",
+    body: "Owners and admins invite teammates. Members see that business only. The demo workspace is separate from real accounts, and demo posts are simulated.",
     preview: "team" as const,
   },
   {
@@ -83,7 +83,14 @@ export default async function HomePage() {
               <DemoButton />
             </div>
           </div>
-          <ProductPreview sample={sample} />
+          <div className="space-y-4">
+            <div className="grid grid-cols-3 gap-3">
+              <img src="/samples/coffee.jpg" alt="Latte art example" className="h-36 w-full rounded-3xl object-cover" />
+              <img src="/samples/bakery.jpg" alt="Bakery case example" className="h-36 w-full rounded-3xl object-cover" />
+              <img src="/samples/salon.jpg" alt="Salon example" className="h-36 w-full rounded-3xl object-cover" />
+            </div>
+            <ProductPreview sample={sample} />
+          </div>
         </section>
 
         <section className="border-y border-[var(--line)] bg-[var(--card)]" aria-label="Supported platforms">
@@ -121,6 +128,9 @@ export default async function HomePage() {
               {feature.preview === "links" ? <LinksPreview sample={sample} /> : null}
               {feature.preview === "reports" ? <ReportsPreview sample={sample} /> : null}
               {feature.preview === "team" ? <TeamPreview /> : null}
+              {feature.preview === "calendar" ? <img src="/samples/cafe.jpg" alt="Coffee shop example post" loading="lazy" className="mt-4 h-40 w-full rounded-3xl object-cover" /> : null}
+              {feature.preview === "analytics" ? <img src="/samples/restaurant.jpg" alt="Restaurant example" loading="lazy" className="mt-4 h-40 w-full rounded-3xl object-cover" /> : null}
+              {feature.preview === "links" ? <img src="/samples/boutique.jpg" alt="Boutique example" loading="lazy" className="mt-4 h-40 w-full rounded-3xl object-cover" /> : null}
               {feature.preview === "email" ? (
                 <div className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6">
                   <p className="text-sm text-[var(--muted)]">Harbor & Pine sample</p>
@@ -156,7 +166,7 @@ export default async function HomePage() {
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-16 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="serif text-4xl">Open the sample, or start your own calendar.</h2>
-              <p className="mt-3 max-w-xl text-white/80">The demo is read-only. A new business gets its own workspace after signup.</p>
+              <p className="mt-3 max-w-xl text-white/80">Demo mode, nothing is actually posted. A new business gets its own workspace after signup.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button href="/signup">Start free</Button>

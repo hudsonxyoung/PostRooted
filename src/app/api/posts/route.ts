@@ -33,7 +33,28 @@ export async function POST(request: Request) {
 
     let mediaId: string | null = null;
     let mediaKind = "none";
-    if (file instanceof File && file.size > 0) {
+    const sampleId = String(form.get("sampleId") ?? "").trim();
+    const sampleIds = form.getAll("sampleIds").map(String).filter(Boolean);
+    if (sampleId || sampleIds.length) {
+      const { readFile } = await import("node:fs/promises");
+      const { SAMPLE_LIBRARY } = await import("@/lib/sample-library");
+      const chosen = (sampleIds.length ? sampleIds : [sampleId]).slice(0, 6);
+      const stored: string[] = [];
+      for (const sample of chosen) {
+        const item = SAMPLE_LIBRARY.find((entry) => entry.id === sample);
+        if (!item) return Response.json({ error: "Choose a sample from the library." }, { status: 400 });
+        const bytes = await readFile(`public/samples/${item.file}`);
+        const idValue = id("med");
+        await sql(
+          "insert into media_assets (id, business_id, filename, mime, bytes) values ($1,$2,$3,$4,$5)",
+          [idValue, ctx.business.id, item.file, item.kind === "video" ? "video/mp4" : "image/jpeg", bytes],
+        );
+        stored.push(idValue);
+      }
+      mediaId = stored[0] ?? null;
+      mediaKind = SAMPLE_LIBRARY.find((entry) => entry.id === chosen[0])?.kind ?? "image";
+      form.set("storedMediaIds", stored.join(","));
+    } else if (file instanceof File && file.size > 0) {
       if (file.size > 12 * 1024 * 1024) {
         return Response.json({ error: "Media must be 12 MB or smaller." }, { status: 400 });
       }
@@ -56,9 +77,23 @@ export async function POST(request: Request) {
     }
     const postId = id("pst");
     await sql(
-      `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, scheduled_at, status)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [postId, ctx.business.id, ctx.user.id, caption, brief || null, mediaId, mediaKind, scheduledAt.toISOString(), "scheduled"],
+      `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, media_ids, cover_media_id, trim_start, trim_end, scheduled_at, status)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+      [
+        postId,
+        ctx.business.id,
+        ctx.user.id,
+        caption,
+        brief || null,
+        mediaId,
+        mediaKind,
+        String(form.get("storedMediaIds") ?? "") || null,
+        String(form.get("coverSampleId") ?? "") || null,
+        Number(form.get("trimStart") ?? 0) || 0,
+        Number(form.get("trimEnd") ?? 0) || null,
+        scheduledAt.toISOString(),
+        "scheduled",
+      ],
     );
     for (const platform of platforms) {
       const account = accounts.find((row) => row.platform === platform);

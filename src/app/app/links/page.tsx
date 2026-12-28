@@ -37,7 +37,7 @@ export default async function LinksPage() {
           Bio page: <Link className="underline" href={`/b/${ctx.business.slug}`}>/b/{ctx.business.slug}</Link>
         </p>
       </div>
-      {ctx.demo ? null : (
+      {false && ctx.demo ? null : (
         <Card>
           <h2 className="serif text-2xl">New tracked link</h2>
           <div className="mt-4"><LinkForm /></div>
@@ -57,7 +57,7 @@ export default async function LinksPage() {
           ))}
         </ul>
       </Card>
-      {ctx.demo ? null : (
+      {false && ctx.demo ? null : (
         <Card>
           <h2 className="serif text-2xl">Link-in-bio page</h2>
           <div className="mt-4">
@@ -65,7 +65,7 @@ export default async function LinksPage() {
           </div>
         </Card>
       )}
-      {ctx.demo ? null : (
+      {false && ctx.demo ? null : (
         <Card>
           <h2 className="serif text-2xl">Conversion snippet</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Card } from "@/components/ui";
 import { ComposeForm } from "@/components/compose-form";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { SAMPLE_LIBRARY } from "@/lib/sample-library";
 
 export default async function ComposePage() {
   const ctx = await requireBusiness();
@@ -10,15 +12,16 @@ export default async function ComposePage() {
     [ctx.business.id],
   );
   return (
-    <div className="max-w-2xl space-y-4">
-      <h1 className="serif text-4xl">Compose</h1>
-      <p className="text-[var(--muted)]">Describe the post, attach media, choose platforms, and pick a time. The publisher sends it when that time arrives.</p>
+    <div className="max-w-3xl space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="serif text-4xl">Compose</h1>
+          <p className="text-[var(--muted)]">Pick a photo, carousel, video, or text post, then preview each platform before you schedule it.</p>
+        </div>
+        <Link href="/app/compose/video" className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm">Compose video</Link>
+      </div>
       <Card>
-        {ctx.demo ? (
-          <p className="text-sm text-[var(--muted)]">The demo workspace is read-only, so new posts cannot be scheduled here.</p>
-        ) : (
-          <ComposeForm connected={accounts.map((row) => row.platform)} />
-        )}
+        <ComposeForm connected={accounts.map((row) => row.platform)} samples={SAMPLE_LIBRARY.filter((item) => item.kind === "image")} demo={ctx.demo} />
       </Card>
     </div>
   );

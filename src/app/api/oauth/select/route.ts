@@ -1,4 +1,4 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { saveConnectedAccount, type OAuthChoice } from "@/lib/oauth";
 import { isPlatform } from "@/lib/platforms";
@@ -6,7 +6,7 @@ import { isPlatform } from "@/lib/platforms";
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
-    assertWritable(ctx);
+    assertOwnerControls(ctx);
     const body = (await request.json().catch(() => null)) as { pending?: string; externalId?: string } | null;
     const pending = await sqlOne<{ platform: string; payload: string; expires_at: string; user_id: string }>(
       "select platform, payload, expires_at, user_id from oauth_pending where id = $1 and business_id = $2",

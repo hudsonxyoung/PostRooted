@@ -14,6 +14,7 @@ export default function EmailFeaturePage() {
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
           Each workspace keeps its own contacts, lists, and tags. Campaigns include an unsubscribe link, a physical address, and a suppression list for bounces and complaints.
         </p>
+        <img src="/samples/pastry.jpg" alt="Example campaign photo" className="mt-8 h-56 w-full rounded-3xl object-cover" />
         <ul className="mt-8 grid gap-4 md:grid-cols-3">
           {Object.values(PLAN_LIMITS).map((plan) => (
             <li key={plan.label} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">

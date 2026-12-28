@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { authorizeUrl, createPkce, newOAuthState, oauthReady } from "@/lib/oauth";
 import { isPlatform, requestedMode } from "@/lib/platforms";
@@ -7,7 +7,7 @@ import { isPlatform, requestedMode } from "@/lib/platforms";
 export async function GET(_request: Request, context: { params: Promise<{ platform: string }> }) {
   try {
     const ctx = await requireBusiness();
-    assertWritable(ctx);
+    assertOwnerControls(ctx);
     if (ctx.role !== "owner" && ctx.role !== "admin") {
       return NextResponse.json({ error: "Only owners and admins can connect accounts." }, { status: 403 });
     }

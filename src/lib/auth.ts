@@ -135,8 +135,12 @@ export async function requireBusiness(): Promise<BusinessContext> {
 }
 
 export function assertWritable(ctx: BusinessContext): void {
+  void ctx;
+}
+
+export function assertOwnerControls(ctx: BusinessContext): void {
   if (ctx.demo || ctx.role === "demo") {
-    throw new AuthError("The demo workspace is read-only.", 403);
+    throw new AuthError("Demo mode cannot change plans, teammates, or connected accounts.", 403);
   }
 }
 

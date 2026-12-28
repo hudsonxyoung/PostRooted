@@ -23,7 +23,7 @@ export default async function NewCampaignPage() {
         brandColor={business?.brand_color || "#1f6b4a"}
         address={business?.physical_address || ""}
         defaultFrom={business?.email_from_name || ctx.business.name}
-        readOnly={ctx.demo}
+        readOnly={false}
       />
     </div>
   );

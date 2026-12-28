@@ -42,7 +42,7 @@ export default async function SettingsPage() {
             address={business?.physical_address || ""}
             fromName={business?.email_from_name || ctx.business.name}
             domain={domain?.domain || ""}
-            readOnly={ctx.demo}
+            readOnly={false}
           />
         </div>
         {domain ? <p className="mt-3 text-sm">Domain {domain.domain} is {domain.status}.</p> : null}

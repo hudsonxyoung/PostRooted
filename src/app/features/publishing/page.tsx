@@ -19,7 +19,13 @@ export default async function PublishingFeaturePage() {
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
           A post can target any connected account. The sample queue below is the live Harbor & Pine schedule, including the platforms on each post.
         </p>
-        <div className="mt-10"><CalendarPreview sample={sample} /></div>
+        <div className="mt-10 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <CalendarPreview sample={sample} />
+          <div className="overflow-hidden rounded-[2rem] border border-[var(--line)] bg-white">
+            <img src="/samples/coffee.jpg" alt="Example Instagram-style post" className="aspect-square w-full object-cover" />
+            <p className="p-4 text-sm">Maple latte is back. A sample post preview, not a customer result.</p>
+          </div>
+        </div>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sample.accounts.map((account) => (
             <li key={account.platform} className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 text-sm">

@@ -30,6 +30,12 @@ export default function PricingPage() {
         <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Pricing</p>
         <h1 className="serif mt-3 text-5xl">Compare the monthly plans.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">Prices are monthly placeholders from the current plan config. There is no annual price in that config yet.</p>
+        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <img src="/samples/bakery.jpg" alt="Bakery example" loading="lazy" className="h-28 w-full rounded-2xl object-cover" />
+          <img src="/samples/restaurant.jpg" alt="Restaurant example" loading="lazy" className="h-28 w-full rounded-2xl object-cover" />
+          <img src="/samples/salon.jpg" alt="Salon example" loading="lazy" className="h-28 w-full rounded-2xl object-cover" />
+          <img src="/samples/garden.jpg" alt="Garden services example" loading="lazy" className="h-28 w-full rounded-2xl object-cover" />
+        </div>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           {Object.entries(PLAN_LIMITS).map(([id, plan]) => (
             <article key={id} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6">

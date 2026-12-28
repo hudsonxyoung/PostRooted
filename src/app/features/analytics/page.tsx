@@ -19,6 +19,7 @@ export default async function AnalyticsFeaturePage() {
           These figures come from the Harbor & Pine sample workspace. They are product examples, not customer results. Analytics keeps the workspace totals and adds a summary for each connected account, plus a conversions view for goals, value, and attribution.
         </p>
         <div className="mt-10"><AnalyticsPreview sample={sample} /></div>
+        <img src="/samples/cafe.jpg" alt="Coffee shop example used in the sample workspace" loading="lazy" className="mt-6 h-48 w-full rounded-3xl object-cover" />
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl bg-[var(--card)] p-4"><p className="text-sm text-[var(--muted)]">Reach</p><p className="serif text-3xl">{formatNumber(sample.totals.reach)}</p></div>
           <div className="rounded-2xl bg-[var(--card)] p-4"><p className="text-sm text-[var(--muted)]">Saves</p><p className="serif text-3xl">{formatNumber(sample.totals.saves)}</p></div>

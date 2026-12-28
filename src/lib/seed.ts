@@ -99,6 +99,24 @@ export async function ensureDemoWorkspace(): Promise<void> {
   const stale =
     !business?.demo_reset_at || Date.now() - new Date(business.demo_reset_at).getTime() > 6 * 60 * 60 * 1000;
   if (stale) {
+    await sql(
+      `delete from post_metrics where post_target_id in (
+         select t.id from post_targets t
+         join posts p on p.id = t.post_id
+         where p.business_id = $1 and p.author_id <> $2 and p.author_id in (select id from users where is_demo = true)
+       )`,
+      [DEMO_BUSINESS_ID, DEMO_AUTHOR_ID],
+    );
+    await sql(
+      `delete from post_targets where post_id in (
+         select id from posts where business_id = $1 and author_id <> $2 and author_id in (select id from users where is_demo = true)
+       )`,
+      [DEMO_BUSINESS_ID, DEMO_AUTHOR_ID],
+    );
+    await sql(
+      `delete from posts where business_id = $1 and author_id <> $2 and author_id in (select id from users where is_demo = true)`,
+      [DEMO_BUSINESS_ID, DEMO_AUTHOR_ID],
+    );
     await pruneDemoVisitors();
     await sql("update businesses set demo_reset_at = now(), is_demo = true where id = $1", [DEMO_BUSINESS_ID]);
   }

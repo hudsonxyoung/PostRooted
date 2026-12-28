@@ -1,11 +1,11 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { id, token } from "@/lib/ids";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
-    assertWritable(ctx);
+    assertOwnerControls(ctx);
     if (ctx.role !== "owner" && ctx.role !== "admin") {
       return Response.json({ error: "Only owners and admins can invite teammates." }, { status: 403 });
     }

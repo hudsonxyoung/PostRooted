@@ -40,7 +40,7 @@ export default async function ContactsPage() {
         <h1 className="serif text-4xl">Contacts</h1>
         <p className="mt-1 text-[var(--muted)]">Lists, tags, and subscription status for {ctx.business.name}.</p>
       </div>
-      <ContactForms lists={lists} readOnly={ctx.demo} />
+      <ContactForms lists={lists} readOnly={false} />
       <div className="grid gap-4 lg:grid-cols-3">
         {lists.map((list) => (
           <Card key={list.id}>

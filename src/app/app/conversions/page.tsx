@@ -92,8 +92,8 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
           ))}
         </ul>
       </Card>
-      <ConversionForms goals={goals} links={links} campaigns={campaigns} readOnly={ctx.demo} />
-      {ctx.demo ? null : (
+      <ConversionForms goals={goals} links={links} campaigns={campaigns} readOnly={false} />
+      {false && ctx.demo ? null : (
         <Card>
           <h2 className="serif text-2xl">Pixel and webhook</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
