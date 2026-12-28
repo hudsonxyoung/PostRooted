@@ -14,7 +14,7 @@ const serif = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Sprout — social scheduling and analytics",
+  title: "PostRooted — social scheduling and analytics",
   description: "Plan posts, publish on schedule, and see which links turn into customers.",
 };
 

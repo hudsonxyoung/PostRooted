@@ -392,7 +392,7 @@ export async function ensureSeed(): Promise<void> {
           plan.post,
           when.toISOString(),
           "Mozilla/5.0 demo",
-          plan.source === "bio" ? "https://sprout.local/b/harbor-pine" : "https://instagram.com",
+          plan.source === "bio" ? "https://postrooted.local/b/harbor-pine" : "https://instagram.com",
         ],
       );
     }

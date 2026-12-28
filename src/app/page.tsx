@@ -28,7 +28,7 @@ export default async function HomePage() {
             Schedule the post. See what the click became.
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-8 text-[var(--muted)]">
-            Sprout keeps Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X on one calendar, then follows each link through to a conversion.
+            PostRooted keeps Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X on one calendar, then follows each link through to a conversion.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/signup">Create your business</Button>

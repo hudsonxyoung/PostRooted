@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Mark } from "@/components/ui";
 import { ready, sql, sqlOne } from "@/lib/db";
 
 export default async function BioPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -21,6 +22,7 @@ export default async function BioPage({ params }: { params: Promise<{ slug: stri
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-6 py-16">
+      <div className="mb-6 flex justify-center"><Mark /></div>
       <div className="rounded-[2rem] border border-[var(--line)] bg-[var(--card)] p-8 text-center">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-full text-xl text-white" style={{ background: page?.accent ?? "#1f6b4a" }}>
           {(page?.headline ?? business.name).slice(0, 1)}

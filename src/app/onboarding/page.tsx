@@ -29,7 +29,7 @@ export default async function OnboardingPage() {
       <Mark />
       <h1 className="serif mt-8 text-4xl">Choose a plan for {businessName}</h1>
       <p className="mt-3 max-w-2xl text-[var(--muted)]">
-        Prices are placeholders. If Stripe test keys are set, checkout opens in Stripe. Otherwise Sprout activates the plan immediately so you can keep going.
+        Prices are placeholders. If Stripe test keys are set, checkout opens in Stripe. Otherwise PostRooted activates the plan immediately so you can keep going.
       </p>
       <div className="mt-8">
         <PlanPicker />

@@ -30,7 +30,7 @@ export async function GET() {
       page.drawText(text.slice(0, 90), { x: 48, y, size, font: useBold ? bold : font, color: ink });
       y -= size + 8;
     };
-    line("Sprout weekly report", 22, true);
+    line("PostRooted weekly report", 22, true);
     line(ctx.business.name, 14, true);
     line(`Last 7 days`, 11);
     y -= 8;

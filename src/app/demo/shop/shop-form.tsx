@@ -8,7 +8,8 @@ export function DemoShopForm({ conversionKey }: { conversionKey: string }) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const clickId = new URLSearchParams(window.location.search).get("sprout_click");
+    const params = new URLSearchParams(window.location.search);
+    const clickId = params.get("pr_click") ?? params.get("sprout_click");
     const response = await fetch("/api/conversions", {
       method: "POST",
       headers: { "content-type": "application/json" },

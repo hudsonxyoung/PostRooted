@@ -36,7 +36,7 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
   );
 
   const redirect = new URL(absolute);
-  redirect.searchParams.set("sprout_click", clickId);
+  redirect.searchParams.set("pr_click", clickId);
   const location = destination.startsWith("/")
     ? `${redirect.pathname}${redirect.search}`
     : redirect.toString();

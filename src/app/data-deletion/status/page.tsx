@@ -20,7 +20,7 @@ export default async function DataDeletionStatusPage({ searchParams }: { searchP
       {row ? (
         <p className="mt-4 text-[var(--muted)]">
           Request {code} is {row.status}
-          {row.completed_at ? ` as of ${new Date(row.completed_at).toISOString()}` : ""}. Connected Meta tokens for that user were removed from Sprout.
+          {row.completed_at ? ` as of ${new Date(row.completed_at).toISOString()}` : ""}. Connected Meta tokens for that user were removed from PostRooted.
         </p>
       ) : (
         <p className="mt-4 text-[var(--muted)]">No deletion request matches that confirmation code.</p>

@@ -3,8 +3,8 @@ import Link from "next/link";
 export function Mark() {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--pine)] text-sm text-white">S</span>
-      <span className="serif text-xl tracking-tight">Sprout</span>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--pine)] text-sm text-white">P</span>
+      <span className="serif text-xl tracking-tight">PostRooted</span>
     </span>
   );
 }

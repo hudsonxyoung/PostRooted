@@ -1,6 +1,6 @@
-# Sprout
+# PostRooted
 
-Sprout is a multi-tenant social scheduling and analytics app for small businesses. A business can subscribe, connect Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X, schedule posts, and review engagement plus click-to-conversion results.
+PostRooted is a multi-tenant social scheduling and analytics app for small businesses. A business can subscribe, connect Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X, schedule posts, and review engagement plus click-to-conversion results.
 
 Platform APIs stay in sample-data mode until each network's developer app is approved. The adapters already contain the live request shapes, and each platform can be flipped independently.
 

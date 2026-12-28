@@ -6,9 +6,9 @@ export default function TermsPage() {
     <main className="mx-auto max-w-2xl px-6 py-12">
       <Mark />
       <h1 className="serif mt-8 text-4xl">Terms of Service</h1>
-      <p className="mt-2 text-sm text-[var(--muted)]">Placeholder terms for [Business name]. Contact: [contact email].</p>
+      <p className="mt-2 text-sm text-[var(--muted)]">Placeholder terms for PostRooted. Contact: [contact email].</p>
       <div className="mt-6 space-y-4 text-sm leading-7">
-        <p>Sprout lets a business schedule posts, review sample or live analytics, and connect social accounts the business is allowed to manage.</p>
+        <p>PostRooted lets a business schedule posts, review sample or live analytics, and connect social accounts the business is allowed to manage.</p>
         <p>You are responsible for the content you publish and for following each platform’s rules. Live publishing depends on developer app approval and the permissions you grant.</p>
         <p>The Harbor & Pine demo is a read-only sample workspace. It is not a real customer account.</p>
         <p>These terms are a starter template and should be replaced before the app is offered publicly.</p>
