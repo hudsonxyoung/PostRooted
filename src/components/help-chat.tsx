@@ -1,16 +1,46 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type Message = { role: "user" | "assistant"; text: string };
+
+const TEASER_KEY = "postrooted_ashlyn_teaser";
+const TEASERS = [
+  "Hi, I'm Ashlyn! What's the hardest part of keeping your business's social media on track?",
+  "Hi, I'm Ashlyn. Want to see how a shop can schedule posts and tell which links became customers?",
+  "Hi, I'm Ashlyn. Curious how PostRooted would fit a bakery, restaurant, or salon?",
+];
 
 export function HelpChat() {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState("");
+  const [teaser, setTeaser] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", text: "I'm Ashlyn, PostRooted's assistant. Ask about features, platforms, pricing, the demo, or how PostRooted would help a shop like yours." },
   ]);
+
+  useEffect(() => {
+    if (sessionStorage.getItem(TEASER_KEY) || window.innerWidth < 640) return;
+    const timer = window.setTimeout(() => {
+      if (sessionStorage.getItem(TEASER_KEY) || window.innerWidth < 640) return;
+      setTeaser(TEASERS[Math.floor(Math.random() * TEASERS.length)] ?? TEASERS[0]);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function rememberTeaser() {
+    sessionStorage.setItem(TEASER_KEY, "1");
+    setTeaser(null);
+  }
+
+  function openChat(fromTeaser = false) {
+    if (fromTeaser && teaser) {
+      setMessages([{ role: "assistant", text: teaser }]);
+    }
+    rememberTeaser();
+    setOpen(true);
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,7 +63,7 @@ export function HelpChat() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-20">
+    <div className="fixed bottom-4 right-4 z-20 flex max-w-[calc(100vw-2rem)] flex-col items-end">
       {open ? (
         <section className="mb-3 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col rounded-3xl border border-[var(--line)] bg-[var(--card)] shadow-lg" aria-label="Ashlyn, PostRooted assistant">
           <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
@@ -60,11 +90,32 @@ export function HelpChat() {
             </button>
           </form>
         </section>
+      ) : teaser ? (
+        <div className="relative mb-3 w-[min(18rem,calc(100vw-2rem))] sm:w-72">
+          <button
+            type="button"
+            onClick={() => openChat(true)}
+            className="w-full rounded-2xl border border-[var(--line)] bg-white px-3 py-2 pr-8 text-left text-xs leading-5 text-[var(--ink)] shadow-lg sm:px-4 sm:py-3 sm:text-sm sm:leading-6"
+          >
+            {teaser}
+          </button>
+          <button
+            type="button"
+            aria-label="Dismiss Ashlyn greeting"
+            onClick={rememberTeaser}
+            className="absolute right-2 top-2 text-sm text-[var(--muted)]"
+          >
+            ×
+          </button>
+        </div>
       ) : null}
       <button
         type="button"
         className="rounded-full bg-[var(--pine)] px-4 py-3 text-sm font-medium text-white shadow-lg"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (open) setOpen(false);
+          else openChat(false);
+        }}
         aria-expanded={open}
       >
         Ask Ashlyn
