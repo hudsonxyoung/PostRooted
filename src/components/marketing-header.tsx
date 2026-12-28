@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { Button, Mark } from "@/components/ui";
+
+const LINKS = [
+  ["/features/publishing", "Publishing"],
+  ["/features/analytics", "Analytics"],
+  ["/features/links", "Links"],
+  ["/pricing", "Pricing"],
+];
+
+export function MarketingHeader() {
+  return (
+    <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
+      <Link href="/" aria-label="PostRooted home"><Mark /></Link>
+      <nav className="flex flex-wrap items-center gap-4 text-sm text-[var(--muted)]" aria-label="Marketing">
+        {LINKS.map(([href, label]) => (
+          <Link key={href} href={href} className="hover:text-[var(--ink)]">{label}</Link>
+        ))}
+        <Link href="/login">Sign in</Link>
+        <Button href="/signup">Start free</Button>
+      </nav>
+    </header>
+  );
+}
+
+export function DemoButton() {
+  return (
+    <form action="/api/auth/demo" method="post">
+      <button type="submit" className="inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]">
+        Open Demo
+      </button>
+    </form>
+  );
+}

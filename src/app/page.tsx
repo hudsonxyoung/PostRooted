@@ -1,67 +1,156 @@
 import Link from "next/link";
+import { DemoButton, MarketingHeader } from "@/components/marketing-header";
+import {
+  AnalyticsPreview,
+  CalendarPreview,
+  LinksPreview,
+  ProductPreview,
+  ReportsPreview,
+  TeamPreview,
+} from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
-import { Button, Mark } from "@/components/ui";
-import { ready } from "@/lib/db";
-import { businessTotals, formatNumber, funnel } from "@/lib/queries";
+import { Button } from "@/components/ui";
+import { loadMarketingSample } from "@/lib/marketing";
+import { PLAN_LIMITS, PLATFORM_META, PLATFORMS } from "@/lib/platforms";
+import { formatNumber } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+const FEATURES = [
+  {
+    href: "/features/publishing",
+    kicker: "Publishing",
+    title: "One calendar for every account you post to.",
+    body: "Queue a caption once, choose the platforms, and let the schedule send it. The Harbor & Pine sample queue already spans Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X.",
+    preview: "calendar" as const,
+  },
+  {
+    href: "/features/analytics",
+    kicker: "Analytics",
+    title: "See engagement and followers without leaving the week.",
+    body: "Reach, views, saves, and follower counts sit next to the posts that produced them. The numbers below are the current Harbor & Pine sample, not a customer claim.",
+    preview: "analytics" as const,
+  },
+  {
+    href: "/features/links",
+    kicker: "Links and bio",
+    title: "Follow a click from the bio page to the conversion.",
+    body: "Tracked links record the click, and the sample shop can record the order. The bio page at /b/harbor-pine is the same sample page the demo uses.",
+    preview: "links" as const,
+  },
+  {
+    href: "/features/reports",
+    kicker: "Reports",
+    title: "Send the week as a page, a CSV, or a PDF.",
+    body: "The weekly report lists the top posts and the click-to-conversion totals. CSV and PDF exports use the same figures.",
+    preview: "reports" as const,
+  },
+  {
+    href: "/features/team",
+    kicker: "Team",
+    title: "Keep each business inside its own workspace.",
+    body: "Owners and admins invite teammates. Members see that business only. The demo workspace stays read-only and separate from real accounts.",
+    preview: "team" as const,
+  },
+];
+
 export default async function HomePage() {
-  await ready();
-  const totals = await businessTotals("biz_harbor", 7);
-  const pipe = await funnel("biz_harbor", 7);
+  const sample = await loadMarketingSample();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-8">
-      <header className="flex items-center justify-between">
-        <Mark />
-        <div className="flex items-center gap-3">
-          <Link href="/login" className="text-sm text-[var(--muted)]">Sign in</Link>
-          <Button href="/signup">Start a plan</Button>
-        </div>
-      </header>
-
-      <section className="grid flex-1 items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <p className="text-sm uppercase tracking-[0.18em] text-[var(--pine)]">For shops, studios, and local teams</p>
-          <h1 className="serif mt-4 max-w-xl text-5xl leading-[1.05] tracking-tight sm:text-6xl">
-            Schedule the post. See what the click became.
-          </h1>
-          <p className="mt-5 max-w-lg text-lg leading-8 text-[var(--muted)]">
-            PostRooted keeps Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X on one calendar, then follows each link through to a conversion.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/signup">Create your business</Button>
-            <form action="/api/auth/demo" method="post">
-              <button type="submit" className="inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]">
-                Open Demo
-              </button>
-            </form>
+    <div className="min-h-screen">
+      <MarketingHeader />
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-12 lg:grid-cols-[1fr_1.05fr] lg:py-20">
+          <div>
+            <p className="text-sm uppercase tracking-[0.18em] text-[var(--pine)]">For shops, studios, and local teams</p>
+            <h1 className="serif mt-4 max-w-xl text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+              Schedule the post. See what the click became.
+            </h1>
+            <p className="mt-5 max-w-lg text-lg leading-8 text-[var(--muted)]">
+              PostRooted keeps Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X on one calendar, then follows each link through to a conversion.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button href="/signup">Start free</Button>
+              <DemoButton />
+            </div>
           </div>
-        </div>
-        <div className="rounded-[2rem] border border-[var(--line)] bg-[var(--card)] p-6">
-          <p className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">Last 7 days at Harbor & Pine</p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {[
-              ["Impressions", formatNumber(totals.impressions)],
-              ["Link clicks", formatNumber(pipe.clicks)],
-              ["Conversions", formatNumber(pipe.conversions)],
-              ["Interactions", formatNumber(totals.interactions)],
-            ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-[var(--paper)] p-4">
-                <p className="text-xs text-[var(--muted)]">{label}</p>
-                <p className="serif mt-1 text-2xl">{value}</p>
-              </div>
+          <ProductPreview sample={sample} />
+        </section>
+
+        <section className="border-y border-[var(--line)] bg-[var(--card)]" aria-label="Supported platforms">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6 py-6 text-sm text-[var(--muted)]">
+            {PLATFORMS.map((platform) => (
+              <span key={platform}>{PLATFORM_META[platform].name}</span>
             ))}
           </div>
-          <div className="mt-4 rounded-2xl bg-[var(--pine)] p-4 text-white">
-            <p className="text-sm text-white/80">On the calendar</p>
-            <p className="serif mt-1 text-xl">Holiday hours, cupping class, and the next roast</p>
-            <p className="mt-2 text-sm text-white/80">Sample posts publish on schedule in demo mode</p>
+        </section>
+
+        <section className="mx-auto grid max-w-6xl gap-4 px-6 py-10 sm:grid-cols-3">
+          {[
+            ["6 platforms", "One calendar covers Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X."],
+            ["Sample workspace", `Harbor & Pine currently shows ${formatNumber(sample.pipe.clicks)} tracked clicks in the demo data.`],
+            ["Read-only demo", "Open Demo to look around without creating an account or changing a real business."],
+          ].map(([title, body]) => (
+            <div key={title} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
+              <h2 className="serif text-2xl">{title}</h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{body}</p>
+            </div>
+          ))}
+        </section>
+
+        {FEATURES.map((feature, index) => (
+          <section key={feature.href} className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 lg:grid-cols-2">
+            <div className={index % 2 === 1 ? "lg:order-2" : ""}>
+              <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">{feature.kicker}</p>
+              <h2 className="serif mt-3 text-4xl leading-tight">{feature.title}</h2>
+              <p className="mt-4 max-w-lg text-base leading-7 text-[var(--muted)]">{feature.body}</p>
+              <Link href={feature.href} className="mt-5 inline-block text-sm text-[var(--pine)] underline">See more</Link>
+            </div>
+            <div className={index % 2 === 1 ? "lg:order-1" : ""}>
+              {feature.preview === "calendar" ? <CalendarPreview sample={sample} /> : null}
+              {feature.preview === "analytics" ? <AnalyticsPreview sample={sample} /> : null}
+              {feature.preview === "links" ? <LinksPreview sample={sample} /> : null}
+              {feature.preview === "reports" ? <ReportsPreview sample={sample} /> : null}
+              {feature.preview === "team" ? <TeamPreview /> : null}
+            </div>
+          </section>
+        ))}
+
+        <section className="mx-auto max-w-6xl px-6 py-16" id="pricing">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Pricing</p>
+              <h2 className="serif mt-3 text-4xl">Monthly plans, billed as placeholders for now.</h2>
+            </div>
+            <Link href="/pricing" className="text-sm text-[var(--pine)] underline">See full pricing</Link>
           </div>
-        </div>
-      </section>
+          <div className="mt-8 grid gap-4 lg:grid-cols-3">
+            {Object.entries(PLAN_LIMITS).map(([id, plan]) => (
+              <article key={id} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6">
+                <h3 className="text-sm text-[var(--muted)]">{plan.label}</h3>
+                <p className="serif mt-2 text-4xl">${plan.price}<span className="text-base text-[var(--muted)]">/mo</span></p>
+                <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{plan.blurb}</p>
+                <div className="mt-5"><Button href="/signup">Start free</Button></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-[var(--pine)] text-white">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-16 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="serif text-4xl">Open the sample, or start your own calendar.</h2>
+              <p className="mt-3 max-w-xl text-white/80">The demo is read-only. A new business gets its own workspace after signup.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button href="/signup">Start free</Button>
+              <DemoButton />
+            </div>
+          </div>
+        </section>
+      </main>
       <SiteFooter />
-    </main>
+    </div>
   );
 }
