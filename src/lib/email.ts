@@ -1,5 +1,6 @@
 import { emailTokenValid, signEmailToken } from "./crypto-store";
 import { sql, sqlOne } from "./db";
+import { escapeHtml, safeBrandColor, sanitizeEmailHtml } from "./email-html";
 import { sendProviderEmail, sharedFromAddress } from "./email-provider";
 import { id } from "./ids";
 import { PLAN_LIMITS } from "./platforms";
@@ -20,24 +21,7 @@ export const EMAIL_TEMPLATES: Record<string, { name: string; html: string }> = {
   },
 };
 
-const ALLOWED = /^(p|br|h1|h2|h3|strong|em|ul|ol|li|a|blockquote)$/i;
-
-export function sanitizeEmailHtml(input: string): string {
-  return input
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
-    .replace(/\son\w+="[^"]*"/gi, "")
-    .replace(/\son\w+='[^']*'/gi, "")
-    .replace(/javascript:/gi, "")
-    .replace(/<\/?([a-z0-9]+)([^>]*)>/gi, (full, tag: string, attrs: string) => {
-      if (!ALLOWED.test(tag)) return "";
-      if (tag.toLowerCase() !== "a") return full.startsWith("</") ? `</${tag.toLowerCase()}>` : `<${tag.toLowerCase()}>`;
-      const href = attrs.match(/href\s*=\s*("([^"]*)"|'([^']*)')/i);
-      const url = href?.[2] || href?.[3] || "";
-      if (!/^https?:\/\//i.test(url)) return full.startsWith("</") ? "</a>" : "<a>";
-      return full.startsWith("</") ? "</a>" : `<a href="${url.replace(/"/g, "")}">`;
-    })
-    .slice(0, 20000);
-}
+export { sanitizeEmailHtml } from "./email-html";
 
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
@@ -63,7 +47,7 @@ export async function emailUsage(businessId: string): Promise<number> {
   return row?.sent ?? 0;
 }
 
-async function addUsage(businessId: string, count: number): Promise<void> {
+export async function addEmailUsage(businessId: string, count: number): Promise<void> {
   await sql(
     `insert into email_usage (business_id, month, sent) values ($1, $2, $3)
      on conflict (business_id, month) do update set sent = email_usage.sent + excluded.sent`,
@@ -87,10 +71,6 @@ export async function readEmailToken(token: string): Promise<string | null> {
   const signature = token.slice(split + 1);
   if (!(await emailTokenValid(sendId, signature))) return null;
   return sendId;
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 export function applyMerge(html: string, fields: Record<string, string>): string {
@@ -131,7 +111,7 @@ export async function renderCampaignHtml(input: {
 ${preheader}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#fffaf4;border:1px solid #e7dfd2">
-<tr><td style="padding:20px 24px;background:${escapeHtml(input.brandColor)};color:#fffaf4;font-size:20px">${escapeHtml(input.businessName)}</td></tr>
+<tr><td style="padding:20px 24px;background:${safeBrandColor(input.brandColor)};color:#fffaf4;font-size:20px">${escapeHtml(input.businessName)}</td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:1.6">${body}</td></tr>
 <tr><td style="padding:16px 24px;font-size:12px;line-height:1.5;color:#6b6258">
 ${escapeHtml(input.businessName)}<br/>${escapeHtml(input.address)}<br/>
@@ -282,7 +262,7 @@ export async function processEmailQueue(): Promise<void> {
       html: campaign.html,
       preheader: campaign.preheader,
       businessName: business.name,
-      brandColor: business.brand_color || "#1f6b4a",
+      brandColor: safeBrandColor(business.brand_color || "#1f6b4a"),
       address: business.physical_address,
       firstName: contact.first_name,
       lastName: contact.last_name,
@@ -319,7 +299,7 @@ export async function processEmailQueue(): Promise<void> {
         "update email_sends set status = 'sent', provider_id = $2, sent_at = now(), attempts = attempts + 1, error = null where id = $1",
         [send.id, result.id],
       );
-      await addUsage(send.business_id, 1);
+      await addEmailUsage(send.business_id, 1);
       await sql(
         "insert into email_events (id, business_id, campaign_id, send_id, kind) values ($1, $2, $3, $4, 'sent')",
         [id("evt"), send.business_id, send.campaign_id, send.id],

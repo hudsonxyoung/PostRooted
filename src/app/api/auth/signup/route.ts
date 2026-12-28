@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const email = body?.email?.trim().toLowerCase() ?? "";
   const password = body?.password ?? "";
   const business = body?.business?.trim() ?? "";
-  if (name.length < 2 || business.length < 2 || !email.includes("@") || password.length < 8) {
+  if (name.length < 2 || name.length > 80 || business.length < 2 || business.length > 80 || /[<>]/.test(name) || /[<>]/.test(business) || !email.includes("@") || password.length < 8) {
     return Response.json(
       { error: "Enter your name, business, a valid email, and a password of at least 8 characters." },
       { status: 400 },

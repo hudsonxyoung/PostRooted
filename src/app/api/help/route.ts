@@ -1,22 +1,20 @@
+import { currentUser } from "@/lib/auth";
+import { ready, sql, sqlOne } from "@/lib/db";
 import { cannedAnswer, HELP_FALLBACK, helpKnowledge } from "@/lib/help-knowledge";
+import { id } from "@/lib/ids";
 
 const WINDOW_MS = 10 * 60 * 1000;
-const LIMIT = 20;
-const hits = new Map<string, number[]>();
+const USER_LIMIT = 20;
+const GLOBAL_AI_LIMIT = 120;
 
-function clientKey(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-}
-
-function allow(key: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((stamp) => now - stamp < WINDOW_MS);
-  if (recent.length >= LIMIT) {
-    hits.set(key, recent);
-    return false;
-  }
-  recent.push(now);
-  hits.set(key, recent);
+async function allow(key: string, limit: number): Promise<boolean> {
+  await sql("delete from help_hits where created_at < now() - interval '10 minutes'");
+  const row = await sqlOne<{ n: number }>(
+    "select count(*)::int as n from help_hits where client_key = $1 and created_at >= now() - interval '10 minutes'",
+    [key],
+  );
+  if ((row?.n ?? 0) >= limit) return false;
+  await sql("insert into help_hits (id, client_key) values ($1, $2)", [id("hit"), key]);
   return true;
 }
 
@@ -27,12 +25,16 @@ function onTopic(question: string): boolean {
 }
 
 export async function POST(request: Request) {
+  await ready();
   const body = (await request.json().catch(() => null)) as { question?: string } | null;
   const question = body?.question?.trim() ?? "";
   if (question.length < 2 || question.length > 400) {
     return Response.json({ error: "Ask a short question about PostRooted." }, { status: 400 });
   }
-  if (!allow(clientKey(request))) {
+
+  const user = await currentUser();
+  const clientKey = user ? `user:${user.id}` : "anon";
+  if (!(await allow(clientKey, USER_LIMIT))) {
     return Response.json({ error: "Too many questions. Try again in a few minutes." }, { status: 429 });
   }
   if (!onTopic(question)) {
@@ -40,7 +42,10 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim() ?? "";
-  if (!apiKey) {
+  if (!apiKey || !user) {
+    return Response.json({ answer: cannedAnswer(question), source: "faq" });
+  }
+  if (!(await allow("ai:global", GLOBAL_AI_LIMIT))) {
     return Response.json({ answer: cannedAnswer(question), source: "faq" });
   }
 

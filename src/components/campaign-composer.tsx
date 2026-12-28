@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { escapeHtml, safeBrandColor, sanitizeEmailHtml } from "@/lib/email-html";
 
 const TEMPLATES = {
   newsletter: "<h1>This week at {{business_name}}</h1><p>Hi {{first_name}}, here is what is new.</p><p><a href=\"https://example.com\">See the details</a></p>",
@@ -40,17 +41,18 @@ export function CampaignComposer({
   const [message, setMessage] = useState("");
 
   const preview = useMemo(() => {
-    const body = html
+    const safeName = escapeHtml(businessName);
+    const body = sanitizeEmailHtml(html)
       .replaceAll("{{first_name}}", "Ada")
       .replaceAll("{{last_name}}", "Cole")
       .replaceAll("{{email}}", "ada@example.com")
-      .replaceAll("{{business_name}}", businessName);
+      .replaceAll("{{business_name}}", safeName);
     return `<!doctype html><html><body style="margin:0;background:#f6f1e8;font-family:Georgia,serif">
-      <div style="display:none">${preheader}</div>
+      <div style="display:none">${escapeHtml(preheader)}</div>
       <div style="max-width:560px;margin:16px auto;background:#fffaf4;border:1px solid #e7dfd2">
-        <div style="padding:16px 20px;background:${brandColor};color:#fffaf4">${businessName}</div>
+        <div style="padding:16px 20px;background:${safeBrandColor(brandColor)};color:#fffaf4">${safeName}</div>
         <div style="padding:20px">${body}</div>
-        <div style="padding:16px 20px;font-size:12px;color:#6b6258">${businessName}<br/>${address || "Physical address required"}<br/>Unsubscribe</div>
+        <div style="padding:16px 20px;font-size:12px;color:#6b6258">${safeName}<br/>${escapeHtml(address || "Physical address required")}<br/>Unsubscribe</div>
       </div></body></html>`;
   }, [html, preheader, businessName, brandColor, address]);
 
@@ -124,7 +126,7 @@ export function CampaignComposer({
           <button type="button" onClick={() => setMobile(false)} className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Desktop</button>
           <button type="button" onClick={() => setMobile(true)} className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Mobile</button>
         </div>
-        <iframe title="Campaign preview" srcDoc={preview} className={`h-[32rem] rounded-3xl border border-[var(--line)] bg-white ${mobile ? "w-[360px] max-w-full" : "w-full"}`} />
+        <iframe title="Campaign preview" sandbox="" srcDoc={preview} className={`h-[32rem] rounded-3xl border border-[var(--line)] bg-white ${mobile ? "w-[360px] max-w-full" : "w-full"}`} />
       </div>
     </div>
   );

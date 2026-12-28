@@ -1,6 +1,6 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
-import { sqlOne } from "@/lib/db";
-import { emailToken, publicBase, renderCampaignHtml, sanitizeEmailHtml, senderFor, validEmail } from "@/lib/email";
+import { sql, sqlOne } from "@/lib/db";
+import { addEmailUsage, emailCap, emailToken, emailUsage, publicBase, renderCampaignHtml, sanitizeEmailHtml, senderFor, validEmail } from "@/lib/email";
 import { sendProviderEmail } from "@/lib/email-provider";
 import { id } from "@/lib/ids";
 
@@ -16,8 +16,21 @@ export async function POST(request: Request) {
       replyTo?: string;
       html?: string;
     } | null;
-    const to = (body?.to || ctx.user.email).trim().toLowerCase();
-    if (!validEmail(to)) return Response.json({ error: "Enter a test address." }, { status: 400 });
+    const to = ctx.user.email.trim().toLowerCase();
+    if (body?.to && body.to.trim().toLowerCase() !== to) {
+      return Response.json({ error: "Test emails can only be sent to your own account address." }, { status: 400 });
+    }
+    if (!validEmail(to)) return Response.json({ error: "Your account email cannot receive a test." }, { status: 400 });
+    const recent = await sqlOne<{ n: number }>(
+      "select count(*)::int as n from help_hits where client_key = $1 and created_at >= now() - interval '1 hour'",
+      [`test:${ctx.business.id}`],
+    );
+    if ((recent?.n ?? 0) >= 5) {
+      return Response.json({ error: "Test sends are limited to 5 per hour." }, { status: 429 });
+    }
+    if ((await emailUsage(ctx.business.id)) >= emailCap(ctx.business.plan)) {
+      return Response.json({ error: "This month's email send cap is used up." }, { status: 402 });
+    }
     const business = await sqlOne<{ name: string; brand_color: string; physical_address: string | null }>(
       "select name, brand_color, physical_address from businesses where id = $1",
       [ctx.business.id],
@@ -37,8 +50,10 @@ export async function POST(request: Request) {
       email: to,
       unsubscribeUrl: `${base}/u/${token}`,
     });
+    await sql("insert into help_hits (id, client_key) values ($1, $2)", [id("hit"), `test:${ctx.business.id}`]);
+    await addEmailUsage(ctx.business.id, 1);
     await sendProviderEmail({
-      from: await senderFor(ctx.business.id, body?.fromName || business.name),
+      from: await senderFor(ctx.business.id, (body?.fromName || business.name).replace(/[\r\n<>]/g, "").slice(0, 80)),
       to,
       subject: `[Test] ${body?.subject?.trim() || "Campaign preview"}`,
       html,

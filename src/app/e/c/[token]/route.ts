@@ -8,7 +8,8 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
   const destination = safeHttpUrl(new URL(request.url).searchParams.get("u") ?? "");
   if (!destination) return new Response("That link is not valid.", { status: 400 });
   const sendId = await readEmailToken(token);
-  if (sendId && !sendId.startsWith("test_")) {
+  if (!sendId) return new Response("That link is not valid.", { status: 400 });
+  if (!sendId.startsWith("test_")) {
     const send = await sqlOne<{ id: string; business_id: string; campaign_id: string }>(
       "select id, business_id, campaign_id from email_sends where id = $1",
       [sendId],
