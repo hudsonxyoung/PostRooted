@@ -117,6 +117,9 @@ export async function ensureDemoWorkspace(): Promise<void> {
       `delete from posts where business_id = $1 and author_id <> $2 and author_id in (select id from users where is_demo = true)`,
       [DEMO_BUSINESS_ID, DEMO_AUTHOR_ID],
     );
+    await sql("delete from media_upload_chunks where upload_id in (select id from media_uploads where business_id = $1)", [DEMO_BUSINESS_ID]);
+    await sql("delete from media_uploads where business_id = $1", [DEMO_BUSINESS_ID]);
+    await sql("delete from cloud_import_jobs where business_id = $1", [DEMO_BUSINESS_ID]);
     await sql(
       `delete from media_assets
        where business_id = $1

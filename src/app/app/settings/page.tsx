@@ -4,6 +4,8 @@ import { requireBusiness } from "@/lib/auth";
 import { sqlOne } from "@/lib/db";
 import { emailMode } from "@/lib/email-provider";
 import { credentialsPresent, PLATFORMS, PLATFORM_META, requestedMode } from "@/lib/platforms";
+import { cloudCallback } from "@/lib/cloud-import";
+import { cloudOauthReady } from "@/lib/cloud-oauth";
 import { appPublicUrl, callbackUrl, legalUrls } from "@/lib/public-url";
 
 export default async function SettingsPage() {
@@ -70,6 +72,14 @@ export default async function SettingsPage() {
                   {PLATFORM_META[platform].name}: {callbackUrl(platform) || `/api/oauth/${platform}/callback`} · {requestedMode(platform)} · {credentialsPresent(platform) ? "keys present" : "not configured"}
                 </li>
               ))}
+            </ul>
+          </Card>
+          <Card>
+            <h2 className="serif text-2xl">Cloud library callbacks</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>Google Photos: {cloudCallback("google-photos")} · {cloudOauthReady("google-photos").ok ? "keys present" : "not configured"}</li>
+              <li>Google Drive: {cloudCallback("google-drive")} · {cloudOauthReady("google-drive").ok ? "keys present" : "not configured"}</li>
+              <li>Dropbox: {cloudCallback("dropbox")} · {cloudOauthReady("dropbox").ok ? "keys present" : "not configured"}</li>
             </ul>
           </Card>
           <Card>

@@ -64,6 +64,18 @@ Live publishing fetches media from a signed URL under `https://postrooted.apps.g
 
 Live publishing also needs a public media URL. The published default origin is `https://postrooted.apps.grok.bot`.
 
+## Cloud library import
+
+Compose and Media can import photos and videos from Google Photos, Google Drive, Dropbox, or the device camera roll. Imported files are copied into the workspace library and served through the existing signed media URLs. iCloud has no public API, so Camera roll uses the device picker. On iPhone, iPad, and Mac that opens the Photos library. Shared-album sync is not supported.
+
+| Library | Callback | Credentials | Review needed |
+| --- | --- | --- | --- |
+| Google Photos Picker | `https://postrooted.apps.grok.bot/api/cloud/google-photos/callback` | Reuse `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Enable the Google Photos Picker API. | Google OAuth verification for `photospicker.mediaitems.readonly`, plus Google Photos partner review before a public launch |
+| Google Drive Picker | `https://postrooted.apps.grok.bot/api/cloud/google-drive/callback` | Same Google client, plus `GOOGLE_PICKER_API_KEY`. Enable Drive API and Picker API. Scope is `drive.readonly` so existing photos and videos can be picked. | Google restricted-scope verification, and a security assessment if files are stored on the server |
+| Dropbox Chooser | `https://postrooted.apps.grok.bot/api/cloud/dropbox/callback` | `DROPBOX_APP_KEY` and `DROPBOX_APP_SECRET`. Register the published domain on the Dropbox app. | Chooser itself does not need production approval. Dropbox OAuth needs production status after the app links more than a development-user limit |
+
+The published app is private today. Google and Dropbox OAuth redirects, and the Dropbox Chooser domain check, need the app to be Public so those providers can return to PostRooted without a Grok Bot sign-in wall.
+
 ## Data
 
 Each business only sees its own posts, accounts, links, and reports. Team members join through an invite link. Local development stores data in `.pglite/`. A published deployment uses Postgres when `DATABASE_URL` is set.

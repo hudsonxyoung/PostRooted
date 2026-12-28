@@ -2,6 +2,7 @@ import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id, shortCode } from "@/lib/ids";
 import { isPlatform, type PlatformId } from "@/lib/platforms";
+import { sniffMediaMime } from "@/lib/media-store";
 import { safeHttpUrl } from "@/lib/urls";
 
 export async function POST(request: Request) {
@@ -35,7 +36,21 @@ export async function POST(request: Request) {
     let mediaKind = "none";
     const sampleId = String(form.get("sampleId") ?? "").trim();
     const sampleIds = form.getAll("sampleIds").map(String).filter(Boolean);
-    if (sampleId || sampleIds.length) {
+    const mediaIds = form.getAll("mediaIds").map(String).filter(Boolean).slice(0, 6);
+    if (mediaIds.length) {
+      const stored: string[] = [];
+      for (const mediaIdValue of mediaIds) {
+        const row = await sqlOne<{ id: string; mime: string }>(
+          "select id, mime from media_assets where id = $1 and business_id = $2",
+          [mediaIdValue, ctx.business.id],
+        );
+        if (!row) return Response.json({ error: "Choose media from this workspace library." }, { status: 400 });
+        stored.push(row.id);
+        mediaKind = row.mime.startsWith("video/") ? "video" : "image";
+      }
+      mediaId = stored[0] ?? null;
+      form.set("storedMediaIds", stored.join(","));
+    } else if (sampleId || sampleIds.length) {
       const { readFile } = await import("node:fs/promises");
       const { SAMPLE_LIBRARY } = await import("@/lib/sample-library");
       const chosen = (sampleIds.length ? sampleIds : [sampleId]).slice(0, 6);
@@ -55,13 +70,13 @@ export async function POST(request: Request) {
       mediaKind = SAMPLE_LIBRARY.find((entry) => entry.id === chosen[0])?.kind ?? "image";
       form.set("storedMediaIds", stored.join(","));
     } else if (file instanceof File && file.size > 0) {
-      if (file.size > 12 * 1024 * 1024) {
-        return Response.json({ error: "Media must be 12 MB or smaller." }, { status: 400 });
+      if (file.size > 200 * 1024 * 1024) {
+        return Response.json({ error: "Media must be 200 MB or smaller." }, { status: 400 });
       }
       const bytes = Buffer.from(await file.arrayBuffer());
       const mime = sniffMediaMime(bytes);
       if (!mime) {
-        return Response.json({ error: "Upload a JPEG, PNG, GIF, WebP, MP4, or WebM file." }, { status: 400 });
+        return Response.json({ error: "Upload a JPEG, PNG, GIF, WebP, MP4, MOV, or WebM file." }, { status: 400 });
       }
       mediaId = id("med");
       mediaKind = mime.startsWith("video/") ? "video" : "image";
@@ -145,29 +160,6 @@ export async function GET() {
     if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
     return Response.json({ error: "Could not load posts." }, { status: 500 });
   }
-}
-
-function sniffMediaMime(bytes: Buffer): string | null {
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
-  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
-    return "image/png";
-  }
-  if (bytes.length >= 6) {
-    const header = bytes.subarray(0, 6).toString("ascii");
-    if (header === "GIF87a" || header === "GIF89a") return "image/gif";
-  }
-  if (
-    bytes.length >= 12 &&
-    bytes.subarray(0, 4).toString("ascii") === "RIFF" &&
-    bytes.subarray(8, 12).toString("ascii") === "WEBP"
-  ) {
-    return "image/webp";
-  }
-  if (bytes.length >= 12 && bytes.subarray(4, 8).toString("ascii") === "ftyp") return "video/mp4";
-  if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
-    return "video/webm";
-  }
-  return null;
 }
 
 export type { PlatformId };
