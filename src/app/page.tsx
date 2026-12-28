@@ -29,7 +29,7 @@ const FEATURES = [
     href: "/features/analytics",
     kicker: "Analytics",
     title: "See engagement and followers without leaving the week.",
-    body: "Reach, views, saves, and follower counts sit next to the posts that produced them. The numbers below are the current Harbor & Pine sample, not a customer claim.",
+    body: "Reach, views, saves, and follower counts sit next to the posts that produced them. Each connected account has its own summary, and conversions can be followed by link, post, and email campaign. The numbers below are the current Harbor & Pine sample, not a customer claim.",
     preview: "analytics" as const,
   },
   {

@@ -1,5 +1,7 @@
 import { AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { accountSummaries } from "@/lib/account-analytics";
+import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { businessEmailStats } from "@/lib/email";
 
 function csvCell(value: string | number | null): string {
@@ -61,6 +63,18 @@ export async function GET() {
     lines.push("");
     lines.push(["email_delivered", "email_opens", "email_clicks", "email_bounces", "email_unsubscribes"].join(","));
     lines.push([email?.delivered ?? 0, email?.opens ?? 0, email?.clicks ?? 0, email?.bounces ?? 0, email?.unsubscribes ?? 0].map(csvCell).join(","));
+    const accounts = await accountSummaries(ctx.business.id, 7);
+    lines.push("");
+    lines.push(["account", "platform", "followers", "growth", "posts", "reach", "impressions", "engagement_rate", "clicks"].join(","));
+    for (const account of accounts) {
+      lines.push([account.display_name, account.platform, account.followers, account.growth, account.posts, account.reach, account.impressions, account.engagement_rate.toFixed(4), account.clicks].map(csvCell).join(","));
+    }
+    const conversions = await conversionBreakdown(ctx.business.id, 7);
+    lines.push("");
+    lines.push(["conversion_goal", "count", "value_cents"].join(","));
+    for (const row of conversions.byGoal) {
+      lines.push([row.label, row.n, row.value].map(csvCell).join(","));
+    }
     return new Response(lines.join("\n"), {
       headers: {
         "content-type": "text/csv; charset=utf-8",

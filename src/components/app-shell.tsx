@@ -9,6 +9,7 @@ const NAV = [
   ["/app/calendar", "Calendar"],
   ["/app/compose", "Compose"],
   ["/app/analytics", "Analytics"],
+  ["/app/conversions", "Conversions"],
   ["/app/links", "Links & bio"],
   ["/app/contacts", "Contacts"],
   ["/app/campaigns", "Campaigns"],

@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { MiniSpark } from "@/components/mini-spark";
 import { Card, Stat } from "@/components/ui";
+import { accountSummaries, rangeDays } from "@/lib/account-analytics";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { businessEmailStats } from "@/lib/email";
@@ -56,10 +59,16 @@ function FollowerSparkline({ values }: { values: number[] }) {
   );
 }
 
-export default async function AnalyticsPage() {
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; platform?: string }> }) {
   const ctx = await requireBusiness();
-  const totals = await businessTotals(ctx.business.id);
-  const pipe = await funnel(ctx.business.id);
+  const params = await searchParams;
+  const days = rangeDays(params.range);
+  const platformFilter = params.platform ?? "";
+  const totals = await businessTotals(ctx.business.id, days);
+  const pipe = await funnel(ctx.business.id, days);
+  const accountsSummary = (await accountSummaries(ctx.business.id, days)).filter(
+    (account) => !platformFilter || account.platform === platformFilter,
+  );
   const series = await followerSeries(ctx.business.id);
   const posts = await sql<{
     id: string;
@@ -94,7 +103,7 @@ export default async function AnalyticsPage() {
     "select source, count(*)::int as n from link_clicks where business_id = $1 group by source",
     [ctx.business.id],
   );
-  const email = await businessEmailStats(ctx.business.id);
+  const email = await businessEmailStats(ctx.business.id, days);
 
   const platforms = [...new Set(series.map((row) => row.platform))];
 
@@ -103,6 +112,19 @@ export default async function AnalyticsPage() {
       <div>
         <h1 className="serif text-4xl">Analytics</h1>
         <p className="mt-1 text-[var(--muted)]">Engagement, followers, and the path from impression to conversion.</p>
+        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+          {[7, 30, 90].map((value) => (
+            <Link key={value} href={`/app/analytics?range=${value}${platformFilter ? `&platform=${platformFilter}` : ""}`} className={`rounded-full px-3 py-1 ${days === value ? "bg-[var(--pine)] text-white" : "border border-[var(--line)]"}`}>
+              Last {value} days
+            </Link>
+          ))}
+          <Link href={`/app/analytics?range=${days}`} className="rounded-full border border-[var(--line)] px-3 py-1">All platforms</Link>
+          {(["instagram", "facebook", "tiktok", "google", "linkedin", "x"] as PlatformId[]).map((platform) => (
+            <Link key={platform} href={`/app/analytics?range=${days}&platform=${platform}`} className={`rounded-full px-3 py-1 ${platformFilter === platform ? "bg-[var(--pine)] text-white" : "border border-[var(--line)]"}`}>
+              {PLATFORM_META[platform].short}
+            </Link>
+          ))}
+        </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Reach" value={formatNumber(totals.reach)} />
@@ -160,6 +182,57 @@ export default async function AnalyticsPage() {
           })}
         </div>
         <p className="sr-only">{platforms.join(", ")}</p>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {accountsSummary.map((account) => (
+          <Card key={account.id}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <Link href={`/app/analytics/${account.id}?range=${days}`} className="serif text-2xl">{PLATFORM_META[account.platform].name}</Link>
+                <p className="text-sm text-[var(--muted)]">@{account.handle}</p>
+              </div>
+              <p className="text-sm">{formatNumber(account.followers)} · {account.growth >= 0 ? "+" : ""}{formatNumber(account.growth)}</p>
+            </div>
+            <MiniSpark values={account.trend} />
+            <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
+              <div><dt className="text-[var(--muted)]">Posts</dt><dd>{formatNumber(account.posts)}</dd></div>
+              <div><dt className="text-[var(--muted)]">Reach</dt><dd>{formatNumber(account.reach)}</dd></div>
+              <div><dt className="text-[var(--muted)]">Impressions</dt><dd>{formatNumber(account.impressions)}</dd></div>
+              <div><dt className="text-[var(--muted)]">Engagement</dt><dd>{formatNumber(account.interactions)} · {formatPct(account.engagement_rate)}</dd></div>
+              <div><dt className="text-[var(--muted)]">Link clicks</dt><dd>{formatNumber(account.clicks)}</dd></div>
+              <div><dt className="text-[var(--muted)]">Top post</dt><dd className="truncate">{account.top_post ?? "None in this range"}</dd></div>
+            </dl>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <h2 className="serif text-2xl">Compare accounts</h2>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="text-xs uppercase tracking-wide text-[var(--muted)]">
+              <tr>
+                {["Account", "Followers", "Growth", "Posts", "Reach", "Engagement", "Clicks"].map((heading) => (
+                  <th key={heading} className="pb-2 font-medium">{heading}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {accountsSummary.map((account) => (
+                <tr key={account.id} className="border-t border-[var(--line)]">
+                  <td className="py-2 pr-3"><Link href={`/app/analytics/${account.id}?range=${days}`} className="underline">{PLATFORM_META[account.platform].name}</Link></td>
+                  <td>{formatNumber(account.followers)}</td>
+                  <td>{account.growth >= 0 ? "+" : ""}{formatNumber(account.growth)}</td>
+                  <td>{formatNumber(account.posts)}</td>
+                  <td>{formatNumber(account.reach)}</td>
+                  <td>{formatPct(account.engagement_rate)}</td>
+                  <td>{formatNumber(account.clicks)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
 
       <Card>

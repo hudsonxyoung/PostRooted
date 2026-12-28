@@ -134,6 +134,8 @@ export async function ensureSeed(): Promise<void> {
     await refreshDemoPresentation();
     const { ensureEmailDemo } = await import("./email-seed");
     await ensureEmailDemo();
+    const { ensureConversionDemo } = await import("./conversion-seed");
+    await ensureConversionDemo();
     return;
   }
 
@@ -420,4 +422,6 @@ export async function ensureSeed(): Promise<void> {
 
   const { ensureEmailDemo } = await import("./email-seed");
   await ensureEmailDemo();
+  const { ensureConversionDemo } = await import("./conversion-seed");
+  await ensureConversionDemo();
 }

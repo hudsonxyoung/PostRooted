@@ -2,14 +2,19 @@ import Link from "next/link";
 import { Card, Stat } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { accountSummaries } from "@/lib/account-analytics";
+import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { businessEmailStats } from "@/lib/email";
 import { businessTotals, formatMoney, formatNumber, formatPct, funnel } from "@/lib/queries";
+import { PLATFORM_META } from "@/lib/platforms";
 
 export default async function ReportsPage() {
   const ctx = await requireBusiness();
   const totals = await businessTotals(ctx.business.id, 7);
   const pipe = await funnel(ctx.business.id, 7);
   const email = await businessEmailStats(ctx.business.id, 7);
+  const accounts = await accountSummaries(ctx.business.id, 7);
+  const conversions = await conversionBreakdown(ctx.business.id, 7);
   const top = await sql<{ caption: string; interactions: number }>(
     `select p.caption, coalesce(sum(m.interactions),0)::int as interactions
      from posts p
@@ -47,6 +52,26 @@ export default async function ReportsPage() {
         <Stat label="Email bounces" value={formatNumber(email?.bounces ?? 0)} />
         <Stat label="Email unsubscribes" value={formatNumber(email?.unsubscribes ?? 0)} />
       </div>
+      <Card>
+        <h2 className="serif text-2xl">Accounts this week</h2>
+        <ul className="mt-4 space-y-2 text-sm">
+          {accounts.map((account) => (
+            <li key={account.id} className="flex justify-between gap-3">
+              <span>{PLATFORM_META[account.platform].name}</span>
+              <span className="text-[var(--muted)]">{formatNumber(account.posts)} posts · {formatNumber(account.reach)} reach · {formatPct(account.engagement_rate)}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Card>
+        <h2 className="serif text-2xl">Conversions this week</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">{formatNumber(conversions.totals.n)} conversions · {formatMoney(conversions.totals.value)}</p>
+        <ul className="mt-3 space-y-2 text-sm">
+          {conversions.byGoal.map((row) => (
+            <li key={row.label} className="flex justify-between gap-3"><span>{row.label}</span><span className="text-[var(--muted)]">{formatNumber(row.n)}</span></li>
+          ))}
+        </ul>
+      </Card>
       <Card>
         <h2 className="serif text-2xl">Top posts this week</h2>
         <ul className="mt-4 space-y-3">

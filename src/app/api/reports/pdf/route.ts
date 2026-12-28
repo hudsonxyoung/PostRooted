@@ -1,5 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { AuthError, requireBusiness } from "@/lib/auth";
+import { accountSummaries } from "@/lib/account-analytics";
+import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { businessEmailStats } from "@/lib/email";
 import { businessTotals, funnel, formatMoney, formatNumber, formatPct } from "@/lib/queries";
 import { sql } from "@/lib/db";
@@ -10,6 +12,8 @@ export async function GET() {
     const totals = await businessTotals(ctx.business.id, 7);
     const pipe = await funnel(ctx.business.id, 7);
     const email = await businessEmailStats(ctx.business.id, 7);
+    const accounts = await accountSummaries(ctx.business.id, 7);
+    const conversions = await conversionBreakdown(ctx.business.id, 7);
     const posts = await sql<{ caption: string; interactions: number }>(
       `select p.caption, coalesce(sum(m.interactions),0)::int as interactions
        from posts p
@@ -48,6 +52,17 @@ export async function GET() {
     line("Email campaigns", 14, true);
     line(`Delivered ${formatNumber(email?.delivered ?? 0)}   Opens ${formatNumber(email?.opens ?? 0)}   Clicks ${formatNumber(email?.clicks ?? 0)}`, 12);
     line(`Bounces ${formatNumber(email?.bounces ?? 0)}   Unsubscribes ${formatNumber(email?.unsubscribes ?? 0)}`, 12);
+    y -= 8;
+    line("Accounts", 14, true);
+    for (const account of accounts) {
+      line(`${account.platform}  ${formatNumber(account.posts)} posts  ${formatNumber(account.reach)} reach  ${formatPct(account.engagement_rate)}`, 10);
+    }
+    y -= 8;
+    line("Conversions", 14, true);
+    line(`${formatNumber(conversions.totals.n)} conversions   ${formatMoney(conversions.totals.value)}`, 12);
+    for (const row of conversions.byGoal.slice(0, 4)) {
+      line(`${row.label}  ${formatNumber(row.n)}`, 10);
+    }
     y -= 8;
     line("Top posts", 14, true);
     for (const post of posts) {
