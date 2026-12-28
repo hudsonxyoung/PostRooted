@@ -1,15 +1,28 @@
 import { Card } from "@/components/ui";
+import { EmailSettingsForm } from "@/components/email-settings-form";
 import { requireBusiness } from "@/lib/auth";
+import { sqlOne } from "@/lib/db";
+import { emailMode } from "@/lib/email-provider";
 import { credentialsPresent, PLATFORMS, PLATFORM_META, requestedMode } from "@/lib/platforms";
 import { appPublicUrl, callbackUrl, legalUrls } from "@/lib/public-url";
 
 export default async function SettingsPage() {
   const ctx = await requireBusiness();
-  if (ctx.role !== "owner" && ctx.role !== "admin") {
+  const canManage = ctx.role === "owner" || ctx.role === "admin" || ctx.demo;
+  if (!canManage) {
     return <p className="text-sm text-[var(--muted)]">Owners and admins can view developer callback URLs.</p>;
   }
   const legal = legalUrls();
   const base = appPublicUrl();
+  const business = await sqlOne<{ physical_address: string | null; email_from_name: string | null }>(
+    "select physical_address, email_from_name from businesses where id = $1",
+    [ctx.business.id],
+  );
+  const domain = await sqlOne<{ domain: string; status: string; records_json: string }>(
+    "select domain, status, records_json from email_domains where business_id = $1",
+    [ctx.business.id],
+  );
+  const records = domain ? (JSON.parse(domain.records_json) as { type: string; name: string; value: string; record: string }[]) : [];
   return (
     <div className="space-y-6">
       <div>
@@ -17,28 +30,59 @@ export default async function SettingsPage() {
         <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. The published default origin is https://postrooted.apps.grok.bot.</p>
       </div>
       <Card>
-        <h2 className="serif text-2xl">Public URL</h2>
-        <p className="mt-2 text-sm">{base || "APP_PUBLIC_URL is not set."}</p>
+        <h2 className="serif text-2xl">Email sender</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          {emailMode() === "mock"
+            ? "No Resend key is set, so campaign sends are logged in mock mode."
+            : "Campaigns send through Resend."}{" "}
+          Until a domain is verified, mail uses the shared PostRooted sender. Webhook URL: {(base || "https://postrooted.apps.grok.bot") + "/api/email/webhook"}
+        </p>
+        <div className="mt-4">
+          <EmailSettingsForm
+            address={business?.physical_address || ""}
+            fromName={business?.email_from_name || ctx.business.name}
+            domain={domain?.domain || ""}
+            readOnly={ctx.demo}
+          />
+        </div>
+        {domain ? <p className="mt-3 text-sm">Domain {domain.domain} is {domain.status}.</p> : null}
+        {records.length > 0 ? (
+          <ul className="mt-3 space-y-2 text-sm">
+            {records.map((record) => (
+              <li key={`${record.type}-${record.name}-${record.value}`}>
+                {record.record} · {record.type} · {record.name} · {record.value}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </Card>
-      <Card>
-        <h2 className="serif text-2xl">OAuth callback URLs</h2>
-        <ul className="mt-3 space-y-2 text-sm">
-          {PLATFORMS.map((platform) => (
-            <li key={platform}>
-              {PLATFORM_META[platform].name}: {callbackUrl(platform) || `/api/oauth/${platform}/callback`} · {requestedMode(platform)} · {credentialsPresent(platform) ? "keys present" : "not configured"}
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card>
-        <h2 className="serif text-2xl">Legal and Meta URLs</h2>
-        <ul className="mt-3 space-y-2 text-sm">
-          <li>Privacy Policy: {legal.privacy}</li>
-          <li>Terms of Service: {legal.terms}</li>
-          <li>Data deletion: {legal.dataDeletion}</li>
-          <li>Meta data deletion callback: {legal.dataDeletionCallback}</li>
-        </ul>
-      </Card>
+      {ctx.demo ? null : (
+        <>
+          <Card>
+            <h2 className="serif text-2xl">Public URL</h2>
+            <p className="mt-2 text-sm">{base || "APP_PUBLIC_URL is not set."}</p>
+          </Card>
+          <Card>
+            <h2 className="serif text-2xl">OAuth callback URLs</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {PLATFORMS.map((platform) => (
+                <li key={platform}>
+                  {PLATFORM_META[platform].name}: {callbackUrl(platform) || `/api/oauth/${platform}/callback`} · {requestedMode(platform)} · {credentialsPresent(platform) ? "keys present" : "not configured"}
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card>
+            <h2 className="serif text-2xl">Legal and Meta URLs</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>Privacy Policy: {legal.privacy}</li>
+              <li>Terms of Service: {legal.terms}</li>
+              <li>Data deletion: {legal.dataDeletion}</li>
+              <li>Meta data deletion callback: {legal.dataDeletionCallback}</li>
+            </ul>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

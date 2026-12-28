@@ -17,6 +17,12 @@ The demo workspace is separate from real businesses. It includes sample accounts
 
 A newly composed post defaults to about two minutes from now so you can watch the publisher send it. The scheduler also checks for due posts every 15 seconds.
 
+## Email campaigns
+
+Contacts, lists, and campaigns live inside each workspace. Without `RESEND_API_KEY`, sends are logged in mock mode. With the key, PostRooted sends through Resend. Point the Resend webhook at `/api/email/webhook` and store the signing secret as `RESEND_WEBHOOK_SECRET`. Until a workspace verifies its own domain, campaigns use `EMAIL_SHARED_FROM`, which defaults to the shared PostRooted sender.
+
+Unsubscribe links, open and click tracking, and the provider webhook must be reachable by people and services that are not signed in to the app.
+
 ## Plans and Stripe
 
 Starter, Growth, and Pro are placeholder tiers. If `STRIPE_SECRET_KEY` and the matching `STRIPE_PRICE_*` values are set, checkout creates a Stripe subscription session. Without those keys, choosing a plan activates it immediately so the rest of the product can be tried.

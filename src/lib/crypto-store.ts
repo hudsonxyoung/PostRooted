@@ -31,6 +31,18 @@ export async function decryptSecret(stored: string | null): Promise<string | nul
   return Buffer.concat([decipher.update(Buffer.from(dataText, "base64url")), decipher.final()]).toString("utf8");
 }
 
+export async function signEmailToken(value: string): Promise<string> {
+  const key = await appKey("email_signing");
+  return createHmac("sha256", key).update(value).digest("base64url");
+}
+
+export async function emailTokenValid(value: string, signature: string): Promise<boolean> {
+  const expected = await signEmailToken(value);
+  const left = Buffer.from(signature);
+  const right = Buffer.from(expected);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
 export async function signMedia(mediaId: string, expiresAt: number): Promise<string> {
   const key = await appKey("media_signing");
   return createHmac("sha256", key).update(`${mediaId}.${expiresAt}`).digest("base64url");

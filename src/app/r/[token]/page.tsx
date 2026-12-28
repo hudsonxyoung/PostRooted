@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Card, Stat } from "@/components/ui";
 import { ready, sql, sqlOne } from "@/lib/db";
+import { businessEmailStats } from "@/lib/email";
 import { businessTotals, formatNumber, formatPct, funnel } from "@/lib/queries";
 
 export default async function SharedReportPage({ params }: { params: Promise<{ token: string }> }) {
@@ -13,6 +14,7 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
   if (!business) notFound();
   const totals = await businessTotals(business.id, 7);
   const pipe = await funnel(business.id, 7);
+  const email = await businessEmailStats(business.id, 7);
   const top = await sql<{ caption: string; interactions: number }>(
     `select p.caption, coalesce(sum(m.interactions),0)::int as interactions
      from posts p
@@ -34,6 +36,8 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
         <Stat label="Interactions" value={formatNumber(totals.interactions)} />
         <Stat label="Clicks" value={formatNumber(pipe.clicks)} />
         <Stat label="Conversion rate" value={formatPct(pipe.conversionRate)} />
+        <Stat label="Email delivered" value={formatNumber(email?.delivered ?? 0)} />
+        <Stat label="Email opens" value={formatNumber(email?.opens ?? 0)} />
       </div>
       <Card>
         <h2 className="serif text-2xl">Top posts</h2>

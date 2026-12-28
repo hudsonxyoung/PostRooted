@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Card, Stat } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { businessEmailStats } from "@/lib/email";
 import { businessTotals, formatMoney, formatNumber, formatPct, funnel } from "@/lib/queries";
 
 export default async function ReportsPage() {
   const ctx = await requireBusiness();
   const totals = await businessTotals(ctx.business.id, 7);
   const pipe = await funnel(ctx.business.id, 7);
+  const email = await businessEmailStats(ctx.business.id, 7);
   const top = await sql<{ caption: string; interactions: number }>(
     `select p.caption, coalesce(sum(m.interactions),0)::int as interactions
      from posts p
@@ -37,6 +39,13 @@ export default async function ReportsPage() {
         <Stat label="Interactions" value={formatNumber(totals.interactions)} />
         <Stat label="Clicks" value={formatNumber(pipe.clicks)} />
         <Stat label="Conversion rate" value={formatPct(pipe.conversionRate)} hint={formatMoney(pipe.valueCents)} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <Stat label="Email delivered" value={formatNumber(email?.delivered ?? 0)} />
+        <Stat label="Email opens" value={formatNumber(email?.opens ?? 0)} />
+        <Stat label="Email clicks" value={formatNumber(email?.clicks ?? 0)} />
+        <Stat label="Email bounces" value={formatNumber(email?.bounces ?? 0)} />
+        <Stat label="Email unsubscribes" value={formatNumber(email?.unsubscribes ?? 0)} />
       </div>
       <Card>
         <h2 className="serif text-2xl">Top posts this week</h2>

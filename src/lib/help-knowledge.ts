@@ -5,7 +5,7 @@ export const HELP_FALLBACK =
 
 export function helpKnowledge(): string {
   const plans = Object.values(PLAN_LIMITS)
-    .map((plan) => `${plan.label}: $${plan.price}/month placeholder, ${plan.accounts} accounts. ${plan.blurb}`)
+    .map((plan) => `${plan.label}: $${plan.price}/month placeholder, ${plan.accounts} accounts, ${plan.emails} campaign emails a month. ${plan.blurb}`)
     .join(" ");
   const platforms = PLATFORMS.map((platform) => PLATFORM_META[platform].name).join(", ");
   return [
@@ -15,6 +15,7 @@ export function helpKnowledge(): string {
     "Analytics: engagement, followers, and click-to-conversion figures.",
     "Links: a bio page, tracked links, and conversion tracking. New links add pr_click; older sprout_click links still track.",
     "Reports: weekly report with CSV and PDF export.",
+    "Email campaigns: contacts, lists, tags, consent, unsubscribe links, and monthly send caps. See /features/email.",
     "Team: owners and admins invite teammates. Members see only their business.",
     `Plans: ${plans} There is no annual price in the current config. Prices are placeholders until billing is configured.`,
     "Without Stripe keys, choosing a plan activates it immediately.",
@@ -58,6 +59,10 @@ const CANNED: { keys: string[]; answer: string }[] = [
   {
     keys: ["link", "bio", "conversion", "click"],
     answer: "Tracked links and the bio page record clicks and conversions. See /features/links.",
+  },
+  {
+    keys: ["email", "campaign", "contact", "unsubscribe"],
+    answer: "Email campaigns use opted-in contacts, an unsubscribe link, and a monthly send cap. See /features/email.",
   },
   {
     keys: ["report", "csv", "pdf"],

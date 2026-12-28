@@ -1,5 +1,6 @@
 import { AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { businessEmailStats } from "@/lib/email";
 
 function csvCell(value: string | number | null): string {
   let text = value == null ? "" : String(value);
@@ -56,6 +57,10 @@ export async function GET() {
           .join(","),
       ),
     ];
+    const email = await businessEmailStats(ctx.business.id, 7);
+    lines.push("");
+    lines.push(["email_delivered", "email_opens", "email_clicks", "email_bounces", "email_unsubscribes"].join(","));
+    lines.push([email?.delivered ?? 0, email?.opens ?? 0, email?.clicks ?? 0, email?.bounces ?? 0, email?.unsubscribes ?? 0].map(csvCell).join(","));
     return new Response(lines.join("\n"), {
       headers: {
         "content-type": "text/csv; charset=utf-8",

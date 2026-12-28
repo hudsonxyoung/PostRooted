@@ -12,6 +12,7 @@ const ROWS = [
   ["Click-to-conversion funnel", "—", "Yes", "Yes"],
   ["Shareable client reports", "—", "—", "Yes"],
   ["Extra team seats", "—", "—", "Yes"],
+  ["Campaign emails / month", PLAN_LIMITS.starter.emails.toLocaleString(), PLAN_LIMITS.growth.emails.toLocaleString(), PLAN_LIMITS.pro.emails.toLocaleString()],
 ];
 
 const FAQ = [
@@ -53,7 +54,7 @@ export default function PricingPage() {
             <tbody>
               {ROWS.map((row) => (
                 <tr key={row[0]} className="border-b border-[var(--line)] last:border-0">
-                  {row.map((cell) => <td key={cell} className="px-4 py-3">{cell}</td>)}
+                  {row.map((cell, index) => <td key={`${row[0]}-${index}`} className="px-4 py-3">{cell}</td>)}
                 </tr>
               ))}
             </tbody>

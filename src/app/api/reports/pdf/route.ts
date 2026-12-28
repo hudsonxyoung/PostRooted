@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { AuthError, requireBusiness } from "@/lib/auth";
+import { businessEmailStats } from "@/lib/email";
 import { businessTotals, funnel, formatMoney, formatNumber, formatPct } from "@/lib/queries";
 import { sql } from "@/lib/db";
 
@@ -8,6 +9,7 @@ export async function GET() {
     const ctx = await requireBusiness();
     const totals = await businessTotals(ctx.business.id, 7);
     const pipe = await funnel(ctx.business.id, 7);
+    const email = await businessEmailStats(ctx.business.id, 7);
     const posts = await sql<{ caption: string; interactions: number }>(
       `select p.caption, coalesce(sum(m.interactions),0)::int as interactions
        from posts p
@@ -42,6 +44,10 @@ export async function GET() {
     line("Click to conversion", 14, true);
     line(`Clicks ${formatNumber(pipe.clicks)}   Conversions ${formatNumber(pipe.conversions)}   Rate ${formatPct(pipe.conversionRate)}`, 12);
     line(`Attributed value  ${formatMoney(pipe.valueCents)}`, 12);
+    y -= 8;
+    line("Email campaigns", 14, true);
+    line(`Delivered ${formatNumber(email?.delivered ?? 0)}   Opens ${formatNumber(email?.opens ?? 0)}   Clicks ${formatNumber(email?.clicks ?? 0)}`, 12);
+    line(`Bounces ${formatNumber(email?.bounces ?? 0)}   Unsubscribes ${formatNumber(email?.unsubscribes ?? 0)}`, 12);
     y -= 8;
     line("Top posts", 14, true);
     for (const post of posts) {

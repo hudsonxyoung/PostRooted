@@ -1,6 +1,7 @@
 import { Card, Stat } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { businessEmailStats } from "@/lib/email";
 import { businessTotals, followerSeries, formatMoney, formatNumber, formatPct, funnel } from "@/lib/queries";
 import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 
@@ -93,6 +94,7 @@ export default async function AnalyticsPage() {
     "select source, count(*)::int as n from link_clicks where business_id = $1 group by source",
     [ctx.business.id],
   );
+  const email = await businessEmailStats(ctx.business.id);
 
   const platforms = [...new Set(series.map((row) => row.platform))];
 
@@ -107,6 +109,13 @@ export default async function AnalyticsPage() {
         <Stat label="Views" value={formatNumber(totals.views)} />
         <Stat label="Saves" value={formatNumber(totals.saves)} />
         <Stat label="Shares" value={formatNumber(totals.shares)} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <Stat label="Email delivered" value={formatNumber(email?.delivered ?? 0)} />
+        <Stat label="Email opens" value={formatNumber(email?.opens ?? 0)} />
+        <Stat label="Email clicks" value={formatNumber(email?.clicks ?? 0)} />
+        <Stat label="Email bounces" value={formatNumber(email?.bounces ?? 0)} />
+        <Stat label="Email unsubscribes" value={formatNumber(email?.unsubscribes ?? 0)} />
       </div>
 
       <Card>

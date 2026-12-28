@@ -53,6 +53,13 @@ const FEATURES = [
     body: "Owners and admins invite teammates. Members see that business only. The demo workspace stays read-only and separate from real accounts.",
     preview: "team" as const,
   },
+  {
+    href: "/features/email",
+    kicker: "Email campaigns",
+    title: "Write once, then send to the list that opted in.",
+    body: "Contacts, lists, and campaign results stay inside the workspace. Starter includes 2,000 campaign emails a month, Growth 15,000, and Pro 50,000.",
+    preview: "email" as const,
+  },
 ];
 
 export default async function HomePage() {
@@ -114,6 +121,13 @@ export default async function HomePage() {
               {feature.preview === "links" ? <LinksPreview sample={sample} /> : null}
               {feature.preview === "reports" ? <ReportsPreview sample={sample} /> : null}
               {feature.preview === "team" ? <TeamPreview /> : null}
+              {feature.preview === "email" ? (
+                <div className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6">
+                  <p className="text-sm text-[var(--muted)]">Harbor & Pine sample</p>
+                  <h3 className="serif mt-2 text-3xl">Holiday hours</h3>
+                  <p className="mt-3 text-sm leading-6 text-[var(--muted)]">A campaign to the Regulars list, with delivery, opens, and clicks in the weekly report.</p>
+                </div>
+              ) : null}
             </div>
           </section>
         ))}

@@ -114,23 +114,29 @@ export function effectiveMode(platform: PlatformId): "mock" | "live" {
   return "mock";
 }
 
-export const PLAN_LIMITS: Record<string, { accounts: number; label: string; price: number; blurb: string }> = {
+export const PLAN_LIMITS: Record<
+  string,
+  { accounts: number; emails: number; label: string; price: number; blurb: string }
+> = {
   starter: {
     accounts: 3,
+    emails: 2000,
     label: "Starter",
     price: 29,
-    blurb: "Three connected accounts, scheduling, and weekly reports.",
+    blurb: "Three connected accounts, scheduling, weekly reports, and 2,000 campaign emails a month.",
   },
   growth: {
     accounts: 6,
+    emails: 15000,
     label: "Growth",
     price: 79,
-    blurb: "All six platforms, link tracking, bio page, and conversion funnel.",
+    blurb: "All six platforms, link tracking, bio page, conversion funnel, and 15,000 campaign emails a month.",
   },
   pro: {
     accounts: 6,
+    emails: 50000,
     label: "Pro",
     price: 149,
-    blurb: "Everything in Growth, plus extra team seats and shareable client reports.",
+    blurb: "Everything in Growth, plus extra team seats, shareable client reports, and 50,000 campaign emails a month.",
   },
 };

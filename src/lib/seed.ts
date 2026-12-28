@@ -132,6 +132,8 @@ export async function ensureSeed(): Promise<void> {
   const existing = await sqlOne("select id from businesses where id = $1", [DEMO_BUSINESS_ID]);
   if (existing) {
     await refreshDemoPresentation();
+    const { ensureEmailDemo } = await import("./email-seed");
+    await ensureEmailDemo();
     return;
   }
 
@@ -415,4 +417,7 @@ export async function ensureSeed(): Promise<void> {
       );
     }
   }
+
+  const { ensureEmailDemo } = await import("./email-seed");
+  await ensureEmailDemo();
 }

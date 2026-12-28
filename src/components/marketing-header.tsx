@@ -5,6 +5,7 @@ const LINKS = [
   ["/features/publishing", "Publishing"],
   ["/features/analytics", "Analytics"],
   ["/features/links", "Links"],
+  ["/features/email", "Email"],
   ["/pricing", "Pricing"],
 ];
 

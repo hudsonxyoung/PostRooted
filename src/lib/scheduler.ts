@@ -1,4 +1,5 @@
 import { ready } from "./db";
+import { processEmailQueue } from "./email";
 import { publishDuePosts, refreshMockMetrics } from "./publisher";
 
 const state = globalThis as unknown as {
@@ -16,6 +17,7 @@ export function startScheduler(): void {
     try {
       await ready();
       await publishDuePosts();
+      await processEmailQueue();
       const now = Date.now();
       if (!state.sproutTick || now - state.sproutTick > 10 * 60 * 1000) {
         state.sproutTick = now;
