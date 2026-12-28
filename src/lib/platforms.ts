@@ -166,7 +166,7 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
     whiteLabel: false,
     scheduledReports: false,
     approvals: false,
-    ashlynAi: false,
+    ashlynAi: true,
     support: "Email",
     label: "Starter",
     price: 29,

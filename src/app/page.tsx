@@ -149,6 +149,7 @@ export default async function HomePage() {
               <h2 className="serif mt-3 text-4xl">Starter, Growth, and Pro, with Growth as the most popular plan.</h2>
             </div>
             <Link href="/pricing" className="text-sm text-[var(--pine)] underline">See full pricing</Link>
+            <p className="mt-2 text-sm text-[var(--muted)]">Ashlyn gives AI answers on every plan, including to visitors who have not signed up.</p>
           </div>
           <div className="mt-8 grid gap-4 lg:grid-cols-3">
             {Object.entries(PLAN_LIMITS).map(([id, plan]) => (

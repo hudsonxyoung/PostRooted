@@ -36,7 +36,7 @@ export const PLAN_MATRIX: [string, string, string, string][] = [
   ["Branded / white-label reports", yn(PLAN_LIMITS.starter.whiteLabel), yn(PLAN_LIMITS.growth.whiteLabel), yn(PLAN_LIMITS.pro.whiteLabel)],
   ["Scheduled report delivery", yn(PLAN_LIMITS.starter.scheduledReports), yn(PLAN_LIMITS.growth.scheduledReports), yn(PLAN_LIMITS.pro.scheduledReports)],
   ["Approvals", yn(PLAN_LIMITS.starter.approvals), yn(PLAN_LIMITS.growth.approvals), yn(PLAN_LIMITS.pro.approvals)],
-  ["Ashlyn AI help", "FAQ answers", "AI answers", "AI answers"],
+  ["Ashlyn AI help", "AI answers", "AI answers", "AI answers"],
   ["Support", PLAN_LIMITS.starter.support, PLAN_LIMITS.growth.support, PLAN_LIMITS.pro.support],
 ];
 

@@ -23,6 +23,7 @@ export function helpKnowledge(): string {
     "Getting started: create a business at /signup, choose a plan, then connect accounts.",
     "Live social publishing stays in sample-data mode until each platform's developer app is approved and its keys are added.",
     "Privacy: PostRooted stores account details, business profile, scheduled posts, encrypted connected-account tokens, email contacts a business imports, and analytics needed to run the service. It does not sell personal data. Details are on /privacy, /terms, and /data-deletion.",
+    "Ashlyn gives AI answers to signed-out visitors and on every plan, including Starter. Anonymous visitors can ask about 20 questions an hour. If a limit is hit or the AI key is unavailable, Ashlyn falls back to short FAQ answers.",
     "The assistant cannot see customer workspaces, posts, or account data.",
     "Use-case guidance: apply only the features above. A bakery can schedule the morning pastry post, put the order link in the bio page, and email opted-in regulars about a weekend special. A restaurant can queue the week's specials, track which post drove a reservation or order click, and send a campaign to a consented guest list. A salon can schedule appointment openings, share a booking link, and email clients who opted in. Do not invent integrations, results, prices, or policies.",
   ].join(" ");
@@ -46,7 +47,7 @@ const CANNED: { keys: string[]; answer: string }[] = [
   },
   {
     keys: ["price", "pricing", "plan", "starter", "growth", "pro", "cost"],
-    answer: `Starter is $${PLAN_LIMITS.starter.price}/month: 3 accounts, 1 seat, 30 posts, 30-day analytics, device uploads, 10 links, 1 conversion goal, and ${PLAN_LIMITS.starter.emails.toLocaleString()} emails. Growth is $${PLAN_LIMITS.growth.price}/month and is the most popular plan: 6 accounts, 3 seats, 150 posts, 1 year of analytics, cloud imports, bio page, conversions, and ${PLAN_LIMITS.growth.emails.toLocaleString()} emails. Pro is $${PLAN_LIMITS.pro.price}/month: 12 accounts with more than one per platform, 10 seats, unlimited posts and history, approvals, white-label reports, and ${PLAN_LIMITS.pro.emails.toLocaleString()} emails. Compare them at /pricing.`,
+    answer: `Starter is $${PLAN_LIMITS.starter.price}/month: 3 accounts, 1 seat, 30 posts, 30-day analytics, device uploads, 10 links, 1 conversion goal, and ${PLAN_LIMITS.starter.emails.toLocaleString()} emails. Growth is $${PLAN_LIMITS.growth.price}/month and is the most popular plan: 6 accounts, 3 seats, 150 posts, 1 year of analytics, cloud imports, bio page, conversions, and ${PLAN_LIMITS.growth.emails.toLocaleString()} emails. Pro is $${PLAN_LIMITS.pro.price}/month: 12 accounts with more than one per platform, 10 seats, unlimited posts and history, approvals, white-label reports, and ${PLAN_LIMITS.pro.emails.toLocaleString()} emails. Ashlyn gives AI answers on every plan and to signed-out visitors. Compare them at /pricing.`,
   },
   {
     keys: ["platform", "instagram", "facebook", "tiktok", "linkedin", "google"],

@@ -19,7 +19,7 @@ export default function PricingPage() {
       <main className="mx-auto max-w-6xl px-6 py-12">
         <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Pricing</p>
         <h1 className="serif mt-3 text-5xl">Compare the monthly plans.</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">Starter, Growth, and Pro keep the current monthly prices. Growth is the most popular plan for a shop that wants links, conversions, and cloud imports.</p>
+        <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">Starter, Growth, and Pro keep the current monthly prices. Growth is the most popular plan for a shop that wants links, conversions, and cloud imports. Ashlyn gives AI answers on every plan.</p>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           {(["starter", "growth", "pro"] as const).map((id) => {
             const plan = PLAN_LIMITS[id];

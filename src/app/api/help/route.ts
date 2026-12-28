@@ -1,16 +1,21 @@
+import { cookies } from "next/headers";
 import { currentUser } from "@/lib/auth";
 import { ready, sql, sqlOne } from "@/lib/db";
 import { cannedAnswer, HELP_FALLBACK, helpKnowledge } from "@/lib/help-knowledge";
-import { id } from "@/lib/ids";
+import { id, token } from "@/lib/ids";
 import { planLimits } from "@/lib/platforms";
 
-const USER_LIMIT = 20;
-const GLOBAL_AI_LIMIT = 120;
+const MAX_QUESTION = 400;
+const ANON_HOURLY = 20;
+const DEMO_HOURLY = 30;
+const PLAN_HOURLY = { starter: 40, growth: 80, pro: 120 } as const;
+const GLOBAL_AI_HOURLY = 400;
+const SESSION_COOKIE = "postrooted_ashlyn";
 
 async function allow(key: string, limit: number): Promise<boolean> {
-  await sql("delete from help_hits where created_at < now() - interval '10 minutes'");
+  await sql("delete from help_hits where created_at < now() - interval '2 hours'");
   const row = await sqlOne<{ n: number }>(
-    "select count(*)::int as n from help_hits where client_key = $1 and created_at >= now() - interval '10 minutes'",
+    "select count(*)::int as n from help_hits where client_key = $1 and created_at >= now() - interval '1 hour'",
     [key],
   );
   if ((row?.n ?? 0) >= limit) return false;
@@ -24,38 +29,62 @@ function onTopic(question: string): boolean {
   );
 }
 
+function clientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+async function visitorLimit(request: Request): Promise<{ limit: number; keys: string[]; session: string | null }> {
+  const user = await currentUser();
+  if (user?.email.endsWith("@demo.invalid")) {
+    return { limit: DEMO_HOURLY, keys: [`demo:${user.id}`], session: null };
+  }
+  if (user) {
+    const membership = await sqlOne<{ plan: string | null; is_demo: boolean }>(
+      `select b.plan, b.is_demo from memberships m join businesses b on b.id = m.business_id where m.user_id = $1 limit 1`,
+      [user.id],
+    );
+    const plan = planLimits(membership?.plan, membership?.is_demo).label.toLowerCase();
+    const limit = plan === "pro" ? PLAN_HOURLY.pro : plan === "growth" ? PLAN_HOURLY.growth : PLAN_HOURLY.starter;
+    return { limit, keys: [`user:${user.id}`], session: null };
+  }
+  const jar = await cookies();
+  const existing = jar.get(SESSION_COOKIE)?.value ?? "";
+  const session = existing || token(16);
+  return { limit: ANON_HOURLY, keys: [`ip:${clientIp(request)}`, `session:${session}`], session: existing ? null : session };
+}
+
+function withSession(response: Response, session: string | null): Response {
+  if (!session) return response;
+  response.headers.append(
+    "set-cookie",
+    `${SESSION_COOKIE}=${session}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${process.env.NODE_ENV === "production" ? "; Secure" : ""}`,
+  );
+  return response;
+}
+
 export async function POST(request: Request) {
   await ready();
   const body = (await request.json().catch(() => null)) as { question?: string } | null;
   const question = body?.question?.trim() ?? "";
-  if (question.length < 2 || question.length > 400) {
+  if (question.length < 2 || question.length > MAX_QUESTION) {
     return Response.json({ error: "Ask a short question about PostRooted." }, { status: 400 });
   }
 
-  const user = await currentUser();
-  const demoUser = user?.email.endsWith("@demo.invalid") ?? false;
-  const clientKey = demoUser ? "demo:shared" : user ? `user:${user.id}` : "anon";
-  if (!(await allow(clientKey, USER_LIMIT))) {
-    return Response.json({ error: "Too many questions. Try again in a few minutes." }, { status: 429 });
-  }
+  const visitor = await visitorLimit(request);
+  const faq = (answer = cannedAnswer(question)) => withSession(Response.json({ answer, source: "faq" }), visitor.session);
+
   if (!onTopic(question)) {
-    return Response.json({ answer: HELP_FALLBACK, source: "fallback" });
+    return withSession(Response.json({ answer: HELP_FALLBACK, source: "fallback" }), visitor.session);
+  }
+
+  for (const key of visitor.keys) {
+    if (!(await allow(key, visitor.limit))) return faq();
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim() ?? "";
-  if (!apiKey || !user) {
-    return Response.json({ answer: cannedAnswer(question), source: "faq" });
-  }
-  const membership = await sqlOne<{ plan: string | null; is_demo: boolean }>(
-    `select b.plan, b.is_demo from memberships m join businesses b on b.id = m.business_id where m.user_id = $1 limit 1`,
-    [user.id],
-  );
-  if (membership && !planLimits(membership.plan, membership.is_demo).ashlynAi) {
-    return Response.json({ answer: cannedAnswer(question), source: "faq" });
-  }
-  if (!(await allow("ai:global", GLOBAL_AI_LIMIT))) {
-    return Response.json({ answer: cannedAnswer(question), source: "faq" });
-  }
+  if (!apiKey) return faq();
+  if (!(await allow("ai:global", GLOBAL_AI_HOURLY))) return faq();
 
   try {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
@@ -85,11 +114,9 @@ export async function POST(request: Request) {
       .filter(Boolean)
       .join("\n")
       .trim();
-    if (!response.ok || data?.stop_reason === "refusal" || !answer) {
-      return Response.json({ answer: cannedAnswer(question), source: "faq" });
-    }
-    return Response.json({ answer, source: "ai" });
+    if (!response.ok || data?.stop_reason === "refusal" || !answer) return faq();
+    return withSession(Response.json({ answer, source: "ai" }), visitor.session);
   } catch {
-    return Response.json({ answer: cannedAnswer(question), source: "faq" });
+    return faq();
   }
 }
