@@ -39,36 +39,40 @@ export async function POST(request: Request) {
     return Response.json({ answer: HELP_FALLBACK, source: "fallback" });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY?.trim() ?? "";
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim() ?? "";
   if (!apiKey) {
     return Response.json({ answer: cannedAnswer(question), source: "faq" });
   }
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
-        authorization: `Bearer ${apiKey}`,
+        "x-api-key": apiKey,
+        "anthropic-version": "2026-10-21",
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
-        temperature: 0.2,
-        max_tokens: 280,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are the PostRooted help assistant. Answer only from the facts below. If the answer is not in the facts, say you don't know and point to /signup, the read-only demo, or /privacy. Do not invent prices, customers, or features. Do not discuss other companies. Keep answers short.\n\n" +
-              helpKnowledge(),
-          },
-          { role: "user", content: question },
-        ],
+        model: "claude-haiku-5-5",
+        max_tokens: 400,
+        thinking: { type: "disabled" },
+        system:
+          "You are the PostRooted help assistant. Answer only from the facts below. If the answer is not in the facts, say you don't know and point to /signup, the read-only demo, or /privacy. Do not invent prices, customers, or features. Do not discuss other companies. Keep answers short.\n\n" +
+          helpKnowledge(),
+        messages: [{ role: "user", content: question }],
       }),
     });
-    const data = (await response.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null;
-    const answer = data?.choices?.[0]?.message?.content?.trim();
-    if (!response.ok || !answer) {
+    const data = (await response.json().catch(() => null)) as {
+      stop_reason?: string;
+      content?: { type?: string; text?: string }[];
+    } | null;
+    const answer = data?.content
+      ?.filter((part) => part.type === "text" && part.text)
+      .map((part) => part.text?.trim())
+      .filter(Boolean)
+      .join("\n")
+      .trim();
+    if (!response.ok || data?.stop_reason === "refusal" || !answer) {
       return Response.json({ answer: cannedAnswer(question), source: "faq" });
     }
     return Response.json({ answer, source: "ai" });
