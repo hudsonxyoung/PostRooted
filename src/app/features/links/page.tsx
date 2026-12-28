@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { LinksPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
@@ -20,6 +21,7 @@ export default async function LinksFeaturePage() {
         <div className="mt-10"><LinksPreview sample={sample} /></div>
       </main>
       <SiteFooter />
+      <HelpChat />
     </div>
   );
 }

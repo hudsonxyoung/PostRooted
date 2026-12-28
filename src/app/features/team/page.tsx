@@ -1,3 +1,4 @@
+import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { TeamPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
@@ -15,6 +16,7 @@ export default function TeamFeaturePage() {
         <div className="mt-10 max-w-xl"><TeamPreview /></div>
       </main>
       <SiteFooter />
+      <HelpChat />
     </div>
   );
 }

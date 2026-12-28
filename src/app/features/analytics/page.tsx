@@ -1,3 +1,4 @@
+import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { AnalyticsPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
@@ -25,6 +26,7 @@ export default async function AnalyticsFeaturePage() {
         </div>
       </main>
       <SiteFooter />
+      <HelpChat />
     </div>
   );
 }

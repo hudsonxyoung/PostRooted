@@ -1,3 +1,4 @@
+import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { ReportsPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
@@ -19,6 +20,7 @@ export default async function ReportsFeaturePage() {
         <div className="mt-10"><ReportsPreview sample={sample} /></div>
       </main>
       <SiteFooter />
+      <HelpChat />
     </div>
   );
 }

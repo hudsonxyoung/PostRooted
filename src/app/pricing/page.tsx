@@ -1,3 +1,4 @@
+import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui";
@@ -71,6 +72,7 @@ export default function PricingPage() {
         </section>
       </main>
       <SiteFooter />
+      <HelpChat />
     </div>
   );
 }

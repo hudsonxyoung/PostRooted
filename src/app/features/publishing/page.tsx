@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { CalendarPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
@@ -29,6 +30,7 @@ export default async function PublishingFeaturePage() {
         <p className="mt-8 text-sm"><Link href="/#pricing" className="text-[var(--pine)] underline">See pricing</Link></p>
       </main>
       <SiteFooter />
+      <HelpChat />
     </div>
   );
 }

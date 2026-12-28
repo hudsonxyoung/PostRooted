@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HelpChat } from "@/components/help-chat";
 import { DemoButton, MarketingHeader } from "@/components/marketing-header";
 import {
   AnalyticsPreview,
@@ -151,6 +152,7 @@ export default async function HomePage() {
         </section>
       </main>
       <SiteFooter />
+      <HelpChat />
     </div>
   );
 }
