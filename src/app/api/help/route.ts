@@ -3,7 +3,6 @@ import { ready, sql, sqlOne } from "@/lib/db";
 import { cannedAnswer, HELP_FALLBACK, helpKnowledge } from "@/lib/help-knowledge";
 import { id } from "@/lib/ids";
 
-const WINDOW_MS = 10 * 60 * 1000;
 const USER_LIMIT = 20;
 const GLOBAL_AI_LIMIT = 120;
 
