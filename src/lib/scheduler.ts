@@ -4,8 +4,8 @@ import { publishDuePosts, refreshMockMetrics } from "./publisher";
 import { deliverScheduledReports } from "./report-delivery";
 
 const state = globalThis as unknown as {
-  sproutScheduler?: ReturnType<typeof setInterval>;
-  sproutTick?: number;
+  postrootedScheduler?: ReturnType<typeof setInterval>;
+  postrootedTick?: number;
 };
 
 function isProductionBuild(): boolean {
@@ -13,15 +13,15 @@ function isProductionBuild(): boolean {
 }
 
 export function startScheduler(): void {
-  if (isProductionBuild() || state.sproutScheduler) return;
+  if (isProductionBuild() || state.postrootedScheduler) return;
   const tick = async () => {
     try {
       await ready();
       await publishDuePosts();
       await processEmailQueue();
       const now = Date.now();
-      if (!state.sproutTick || now - state.sproutTick > 10 * 60 * 1000) {
-        state.sproutTick = now;
+      if (!state.postrootedTick || now - state.postrootedTick > 10 * 60 * 1000) {
+        state.postrootedTick = now;
         await refreshMockMetrics();
         await deliverScheduledReports();
       }
@@ -30,7 +30,7 @@ export function startScheduler(): void {
     }
   };
   void tick();
-  state.sproutScheduler = setInterval(() => {
+  state.postrootedScheduler = setInterval(() => {
     void tick();
   }, 15000);
 }

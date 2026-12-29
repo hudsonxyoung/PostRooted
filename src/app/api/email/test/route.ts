@@ -8,6 +8,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireVerified } = await import("@/lib/verify");
+    const blocked = await requireVerified(ctx);
+    if (blocked) return blocked;
     const body = (await request.json().catch(() => null)) as {
       to?: string;
       subject?: string;

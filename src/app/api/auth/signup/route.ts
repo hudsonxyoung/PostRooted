@@ -2,6 +2,7 @@ import { createSession, hashPassword, setSessionCookie, uniqueSlug } from "@/lib
 import { ready, sql, sqlOne } from "@/lib/db";
 import { id, token } from "@/lib/ids";
 import { allowHit, clientIp } from "@/lib/rate-limit";
+import { issueVerification } from "@/lib/verify";
 
 export async function POST(request: Request) {
   await ready();
@@ -48,7 +49,8 @@ export async function POST(request: Request) {
     business,
     "Links, hours, and the latest from our team.",
   ]);
+  const verification = await issueVerification(userId, email);
   const session = await createSession(userId);
   await setSessionCookie(session);
-  return Response.json({ ok: true, next: "/onboarding" });
+  return Response.json({ ok: true, next: "/onboarding", verification });
 }

@@ -36,6 +36,7 @@ export function SiteFooter() {
             <Link href="/terms">Terms of Service</Link>
             <Link href="/data-deletion">Data deletion</Link>
             <Link href="/credits">Photo credits</Link>
+            <Link href="/accessibility">Accessibility</Link>
           </div>
         </div>
       </div>

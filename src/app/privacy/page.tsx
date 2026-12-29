@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <p>PostRooted stores the account details, business profile, scheduled posts, connected social account tokens, email contacts a business imports, and analytics needed to run the service.</p>
         <p>Campaign email includes an unsubscribe link. Unsubscribed, bounced, and complained addresses are kept on a suppression list so they are not emailed again.</p>
         <p>Connected platform tokens are encrypted for the workspace that connected them. We use platform APIs only to publish posts and read the metrics those platforms return.</p>
-        <p>The site uses a sign-in cookie and an Ashlyn help cookie. Campaign email can include an open pixel and tracked links. A conversion pixel can record a purchase or form submit after a tracked click. These tools are described here as a draft and still need a cookie notice before public launch.</p>
+        <p>The site uses an essential sign-in cookie. An optional Ashlyn cookie and conversion tracking stay off until a visitor accepts them in the cookie banner. Campaign email can include an open pixel and tracked links. This draft still needs a lawyer’s review for EU, UK, and California visitors.</p>
         <p>Ashlyn sends the question text to Anthropic when AI answers are on. Ashlyn does not receive workspace contacts, posts, or analytics.</p>
         <p>We do not sell personal data. You can ask PostRooted to delete workspace data by writing to [contact email]. Meta users can also use the data deletion page.</p>
         <p>This page is a draft and must be replaced with the operator’s final policy, reviewed by a lawyer, before public launch.</p>

@@ -13,7 +13,7 @@ const LINKS = [
 export function MarketingHeader() {
   return (
     <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-      <Link href="/" aria-label="PostRooted home"><Mark /></Link>
+      <Mark />
       <nav className="flex flex-wrap items-center gap-4 text-sm text-[var(--muted)]" aria-label="Marketing">
         {LINKS.map(([href, label]) => (
           <Link key={href} href={href} className="hover:text-[var(--ink)]">{label}</Link>

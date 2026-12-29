@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { CookieConsent } from "@/components/cookie-consent";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -38,7 +39,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${serif.variable} antialiased`}>{children}</body>
+      <body className={`${sans.variable} ${serif.variable} antialiased`}>
+        <a className="skip-link" href="#content">Skip to content</a>
+        <div id="content">{children}</div>
+        <CookieConsent />
+      </body>
     </html>
   );
 }

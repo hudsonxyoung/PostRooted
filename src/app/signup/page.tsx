@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { SiteFooter } from "@/components/site-footer";
@@ -38,7 +37,7 @@ export default function SignupPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-10">
-      <Link href="/"><Mark /></Link>
+      <Mark />
       <Card className="mt-8">
         <h1 className="serif text-3xl">Create your business</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">You will choose a plan on the next screen. Stripe test mode is used when keys are configured.</p>

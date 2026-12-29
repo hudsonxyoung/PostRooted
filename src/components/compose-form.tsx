@@ -58,8 +58,10 @@ export function ComposeForm({
     if (format === "photo" || format === "carousel") return item.mime.startsWith("image/") && item.mime !== "image/svg+xml";
     return item.mime.startsWith("image/") || item.mime.startsWith("video/");
   });
-  const soon = new Date(Date.now() + 2 * 60 * 1000);
-  const localValue = new Date(soon.getTime() - soon.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const [localValue] = useState(() => {
+    const soon = new Date(Date.now() + 2 * 60 * 1000);
+    return new Date(soon.getTime() - soon.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  });
 
   async function reloadLibrary() {
     const response = await fetch("/api/media");

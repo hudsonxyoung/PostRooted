@@ -8,6 +8,9 @@ export async function GET(_request: Request, context: { params: Promise<{ platfo
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
+    const { requireVerified } = await import("@/lib/verify");
+    const blocked = await requireVerified(ctx);
+    if (blocked) return blocked;
     if (ctx.role !== "owner" && ctx.role !== "admin") {
       return NextResponse.json({ error: "Only owners and admins can connect accounts." }, { status: 403 });
     }

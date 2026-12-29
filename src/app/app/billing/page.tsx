@@ -18,7 +18,7 @@ export default async function BillingPage() {
           Current plan: {ctx.demo ? "Pro (demo)" : plan.label} · {ctx.business.plan_status}.{" "}
           {stripeReady
             ? "Stripe is configured. Checkout uses your Stripe keys."
-            : "Stripe keys are not set, so choosing a plan activates it in test demo mode."}
+            : "Billing is not available yet. A paid plan cannot be activated until Stripe is configured."}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

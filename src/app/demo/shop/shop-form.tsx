@@ -8,6 +8,10 @@ export function DemoShopForm({ conversionKey }: { conversionKey: string }) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (window.localStorage.getItem("postrooted_consent") !== "accepted") {
+      setMessage("Conversion tracking stays off until optional cookies are accepted.");
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     const clickId = params.get("pr_click") ?? params.get("sprout_click");
     const response = await fetch("/api/conversions", {

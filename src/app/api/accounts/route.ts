@@ -17,6 +17,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
+    const { requireVerified } = await import("@/lib/verify");
+    const blocked = await requireVerified(ctx);
+    if (blocked) return blocked;
     if (ctx.business.plan_status !== "active") {
       return Response.json({ error: "Choose a plan before connecting accounts." }, { status: 402 });
     }
