@@ -4,6 +4,14 @@ import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui";
 import { PLAN_MATRIX } from "@/lib/plan-matrix";
 import { PLAN_LIMITS } from "@/lib/platforms";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/pricing",
+  "PostRooted Pricing | Starter, Growth, and Pro Plans",
+  "Compare PostRooted Starter, Growth, and Pro monthly plans for social scheduling, analytics, links, and email campaigns.",
+);
 
 const FAQ = [
   ["Are these prices final?", "The monthly prices stay at $29, $79, and $149. They remain placeholders until Stripe prices are configured."],

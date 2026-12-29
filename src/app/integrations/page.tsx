@@ -2,6 +2,14 @@ import { HelpChat } from "@/components/help-chat";
 import { IntegrationsGrid } from "@/components/integrations-grid";
 import { MarketingHeader } from "@/components/marketing-header";
 import { SiteFooter } from "@/components/site-footer";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/integrations",
+  "PostRooted Integrations | Social Networks, Media, Email, and Billing",
+  "See the social networks, media libraries, email, conversion, and billing connections PostRooted supports.",
+);
 
 export default function IntegrationsPage() {
   return (

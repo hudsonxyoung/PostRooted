@@ -1,5 +1,13 @@
 import { SiteFooter } from "@/components/site-footer";
 import { Mark } from "@/components/ui";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/data-deletion",
+  "PostRooted Data Deletion",
+  "How to ask PostRooted to delete a business workspace and the account data stored for it.",
+);
 
 export default function DataDeletionPage() {
   return (

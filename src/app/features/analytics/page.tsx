@@ -4,6 +4,14 @@ import { AnalyticsPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
 import { loadMarketingSample } from "@/lib/marketing";
 import { formatNumber } from "@/lib/queries";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/features/analytics",
+  "PostRooted Analytics | Followers, Engagement, and Conversions",
+  "See follower growth, engagement, and the path from a social post to a conversion in PostRooted.",
+);
 
 export const dynamic = "force-dynamic";
 

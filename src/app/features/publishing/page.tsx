@@ -5,6 +5,14 @@ import { CalendarPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
 import { loadMarketingSample } from "@/lib/marketing";
 import { PLATFORM_META } from "@/lib/platforms";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/features/publishing",
+  "PostRooted Publishing | One Calendar for Every Social Account",
+  "Schedule posts once and publish them across connected social accounts from the PostRooted calendar.",
+);
 
 export const dynamic = "force-dynamic";
 

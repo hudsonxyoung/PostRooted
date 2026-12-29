@@ -3,6 +3,14 @@ import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PLAN_LIMITS } from "@/lib/platforms";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/features/email",
+  "PostRooted Email | Opted-In Campaigns and Unsubscribe Links",
+  "Send opted-in email campaigns from PostRooted, with consent, unsubscribe links, and a suppression list.",
+);
 
 export default function EmailFeaturePage() {
   return (

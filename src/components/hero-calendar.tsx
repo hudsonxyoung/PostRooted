@@ -104,7 +104,7 @@ export function HeroCalendar() {
                     <div className="mt-2 space-y-2">
                       {day.posts.map((post) => (
                         <article key={`${day.label}-${post.time}`} className="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
-                          <img src={post.photo} alt="" className="h-14 w-full object-cover" />
+                          <img src={post.photo} alt={post.caption} className="h-14 w-full object-cover" />
                           <div className="space-y-1 p-2">
                             <div className="flex items-center justify-between gap-1">
                               <span className="text-[10px] text-[var(--muted)]">{post.time}</span>

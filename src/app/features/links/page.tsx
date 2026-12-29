@@ -4,6 +4,14 @@ import { MarketingHeader } from "@/components/marketing-header";
 import { LinksPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
 import { loadMarketingSample } from "@/lib/marketing";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/features/links",
+  "PostRooted Links | Bio Page, Tracked Links, and Conversions",
+  "Publish a bio page, share tracked links, and see which clicks become customers in PostRooted.",
+);
 
 export const dynamic = "force-dynamic";
 

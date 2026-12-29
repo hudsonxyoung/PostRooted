@@ -1,5 +1,13 @@
 import { SiteFooter } from "@/components/site-footer";
 import { Mark } from "@/components/ui";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/terms",
+  "PostRooted Terms of Service",
+  "Terms for using PostRooted to schedule posts, track links, and send opted-in email campaigns.",
+);
 
 export default function TermsPage() {
   return (

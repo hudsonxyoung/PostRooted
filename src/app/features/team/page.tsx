@@ -2,6 +2,14 @@ import { HelpChat } from "@/components/help-chat";
 import { MarketingHeader } from "@/components/marketing-header";
 import { TeamPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata(
+  "/features/team",
+  "PostRooted Team | Seats, Roles, and Post Approvals",
+  "Invite teammates into one PostRooted business, with seats, roles, and post approvals on Growth and Pro.",
+);
 
 export default function TeamFeaturePage() {
   return (
