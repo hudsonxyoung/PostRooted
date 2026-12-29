@@ -69,7 +69,7 @@ export default async function HomePage() {
     <div className="min-h-screen">
       <MarketingHeader />
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-12 lg:grid-cols-[1fr_1.05fr] lg:py-20">
+        <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 py-12 lg:grid-cols-[1fr_1.05fr] lg:py-20">
           <div>
             <p className="text-sm uppercase tracking-[0.18em] text-[var(--pine)]">For shops, studios, and local teams</p>
             <h1 className="serif mt-4 max-w-xl text-5xl leading-[1.05] tracking-tight sm:text-6xl">
@@ -115,7 +115,7 @@ export default async function HomePage() {
         </section>
 
         {FEATURES.map((feature, index) => (
-          <section key={feature.href} className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 lg:grid-cols-2">
+          <section key={feature.href} className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 py-14 lg:grid-cols-2">
             <div className={index % 2 === 1 ? "lg:order-2" : ""}>
               <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">{feature.kicker}</p>
               <h2 className="serif mt-3 text-4xl leading-tight">{feature.title}</h2>
