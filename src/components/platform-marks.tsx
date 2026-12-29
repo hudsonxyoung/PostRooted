@@ -1,7 +1,7 @@
 import { socialIntegrations } from "@/lib/integrations";
 import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 
-function MarkIcon({ platform }: { platform: PlatformId }) {
+export function PlatformMark({ platform }: { platform: PlatformId }) {
   const color = PLATFORM_META[platform].color;
   if (platform === "instagram") {
     return (
@@ -54,7 +54,7 @@ export function PlatformMarks() {
     <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-6">
       {socialIntegrations().map((item) => (
         <div key={item.id} className="flex items-center gap-2 text-sm text-[var(--ink)]">
-          <MarkIcon platform={item.logo as PlatformId} />
+          <PlatformMark platform={item.logo as PlatformId} />
           <span>{item.name}</span>
         </div>
       ))}

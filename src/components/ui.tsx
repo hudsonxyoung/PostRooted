@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export function Mark() {
+export function Mark({ tone = "ink" }: { tone?: "ink" | "light" }) {
   return (
-    <Link href="/" aria-label="PostRooted home" className="inline-flex items-center gap-2 text-[var(--ink)]">
+    <Link href="/" aria-label="PostRooted home" className={`inline-flex items-center gap-2 ${tone === "light" ? "text-white" : "text-[var(--ink)]"}`}>
       <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--pine)] text-sm text-white">P</span>
       <span className="serif text-xl tracking-tight">PostRooted</span>
     </Link>
