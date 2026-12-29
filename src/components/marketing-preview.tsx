@@ -80,7 +80,7 @@ export function AnalyticsPreview({ sample }: { sample: Sample }) {
 
 export function LinksPreview({ sample }: { sample: Sample }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
       <div className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-5 text-center">
         <p className="serif text-2xl">{sample.bio?.headline ?? "Harbor & Pine Coffee"}</p>
         <p className="mt-2 text-sm text-[var(--muted)]">{sample.bio?.bio}</p>

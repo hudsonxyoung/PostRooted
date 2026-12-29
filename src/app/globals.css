@@ -11,6 +11,8 @@
   --pine-dark: #164c35;
   --clay: #b85c38;
   --gold: #c4a46a;
+  --font-sans: "Figtree Variable";
+  --font-serif: "Figtree Variable";
 }
 
 @theme inline {
@@ -43,4 +45,7 @@ button, input, textarea, select {
   font: inherit;
 }
 
-.serif { font-family: var(--font-serif), Georgia, serif; }
+/* Headings. The class name is kept so existing pages pick up the new style. */
+@layer base {
+  .serif { font-family: var(--font-serif), "Segoe UI", sans-serif; font-weight: 700; letter-spacing: -0.015em; }
+}
