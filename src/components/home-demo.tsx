@@ -111,7 +111,7 @@ export function WeekCalendar() {
           <div aria-hidden="true">
             {HOURS.map((hour) => (
               <div key={hour} style={{ height: HOUR_HEIGHT }}>
-                <p className="-mt-2 text-[11px] leading-4 text-[var(--muted)]">{clock(hour).replace(":00", "")}</p>
+                <p className="relative -top-2 text-[11px] leading-4 text-[var(--muted)]">{clock(hour).replace(":00", "")}</p>
               </div>
             ))}
           </div>
