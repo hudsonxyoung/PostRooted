@@ -23,6 +23,7 @@ export type BusinessContext = {
     timezone: string;
     plan: string | null;
     plan_status: string;
+    plan_past_due_at: string | null;
     conversion_key: string;
     report_token: string;
   };
@@ -107,7 +108,7 @@ export async function requireBusiness(): Promise<BusinessContext> {
     throw new AuthError("Sign in to continue.");
   }
   const row = await sqlOne<BusinessContext["business"] & { role: string; is_demo: boolean }>(
-    `select b.id, b.name, b.slug, b.website, b.timezone, b.plan, b.plan_status,
+    `select b.id, b.name, b.slug, b.website, b.timezone, b.plan, b.plan_status, b.plan_past_due_at,
             b.conversion_key, b.report_token, b.is_demo, m.role
      from memberships m
      join businesses b on b.id = m.business_id
@@ -130,6 +131,7 @@ export async function requireBusiness(): Promise<BusinessContext> {
       timezone: row.timezone,
       plan: row.plan,
       plan_status: row.plan_status,
+      plan_past_due_at: row.plan_past_due_at,
       conversion_key: demo ? "" : row.conversion_key,
       report_token: demo ? "" : row.report_token,
     },

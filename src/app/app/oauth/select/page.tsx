@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
+import { decryptSecret } from "@/lib/crypto-store";
 import { sqlOne } from "@/lib/db";
 import type { OAuthChoice } from "@/lib/oauth";
 import { OAuthSelectForm } from "./select-form";
@@ -13,7 +14,8 @@ export default async function OAuthSelectPage({ searchParams }: { searchParams: 
         [pending, ctx.business.id],
       )
     : null;
-  const choices = row && row.user_id === ctx.user.id ? (JSON.parse(row.payload) as OAuthChoice[]) : [];
+  const payload = row && row.user_id === ctx.user.id ? await decryptSecret(row.payload) : null;
+  const choices = payload ? (JSON.parse(payload) as OAuthChoice[]) : [];
   return (
     <div className="max-w-xl space-y-4">
       <h1 className="serif text-4xl">Choose an account</h1>

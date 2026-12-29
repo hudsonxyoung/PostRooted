@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireBusiness } from "@/lib/auth";
+import { encryptSecret } from "@/lib/crypto-store";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { exchangeCode, listChoices, saveConnectedAccount } from "@/lib/oauth";
@@ -55,7 +56,7 @@ export async function GET(request: Request, context: { params: Promise<{ platfor
     await sql(
       `insert into oauth_pending (id, business_id, user_id, platform, payload, expires_at)
        values ($1,$2,$3,$4,$5, now() + interval '20 minutes')`,
-      [pendingId, ctx.business.id, ctx.user.id, platform, JSON.stringify(choices)],
+      [pendingId, ctx.business.id, ctx.user.id, platform, await encryptSecret(JSON.stringify(choices))],
     );
     return NextResponse.redirect(new URL(`/app/oauth/select?pending=${pendingId}`, request.url));
   } catch (error) {
