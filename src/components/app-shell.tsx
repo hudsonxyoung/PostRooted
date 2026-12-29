@@ -63,7 +63,7 @@ export function AppShell({
           Sign out
         </button>
       </aside>
-      <div className="px-5 py-6 lg:px-8">{children}</div>
+      <main className="px-5 py-6 lg:px-8">{children}</main>
     </div>
   );
 }

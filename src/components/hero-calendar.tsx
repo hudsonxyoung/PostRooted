@@ -7,14 +7,14 @@ const DAYS = [
     label: "Mon 28",
     posts: [
       { time: "8:10 AM", platform: "IG", color: "#C13584", caption: "Maple latte is back", photo: "/samples/coffee.jpg", likes: "128" },
-      { time: "12:40 PM", platform: "FB", color: "#1877F2", caption: "Holiday hours this week", photo: "/samples/cafe.jpg", likes: "64" },
+      { time: "12:40 PM", platform: "FB", color: "#0d5bd1", caption: "Holiday hours this week", photo: "/samples/cafe.jpg", likes: "64" },
     ],
   },
   {
     label: "Tue 29",
     posts: [
       { time: "9:00 AM", platform: "TT", color: "#111111", caption: "Cardamom bun pull", photo: "/samples/pastry.jpg", likes: "210" },
-      { time: "4:15 PM", platform: "GB", color: "#4285F4", caption: "Open until 4 today", photo: "/samples/bakery.jpg", likes: "31" },
+      { time: "4:15 PM", platform: "GB", color: "#1a5fbf", caption: "Open until 4 today", photo: "/samples/bakery.jpg", likes: "31" },
     ],
   },
   {
@@ -30,7 +30,7 @@ const DAYS = [
     label: "Thu 31",
     posts: [
       { time: "10:00 AM", platform: "IG", color: "#C13584", caption: "Salon chair is open", photo: "/samples/salon.jpg", likes: "93" },
-      { time: "3:00 PM", platform: "FB", color: "#1877F2", caption: "Puppy adoption Saturday", photo: "/samples/pets-puppies.jpg", likes: "144" },
+      { time: "3:00 PM", platform: "FB", color: "#0d5bd1", caption: "Puppy adoption Saturday", photo: "/samples/pets-puppies.jpg", likes: "144" },
     ],
   },
   {
@@ -44,13 +44,13 @@ const DAYS = [
     label: "Sat 2",
     posts: [
       { time: "9:20 AM", platform: "IG", color: "#C13584", caption: "Cat cafe morning", photo: "/samples/pets-cat.jpg", likes: "201" },
-      { time: "6:00 PM", platform: "FB", color: "#1877F2", caption: "Dinner for two tonight", photo: "/samples/restaurant.jpg", likes: "88" },
+      { time: "6:00 PM", platform: "FB", color: "#0d5bd1", caption: "Dinner for two tonight", photo: "/samples/restaurant.jpg", likes: "88" },
     ],
   },
   {
     label: "Sun 3",
     posts: [
-      { time: "10:15 AM", platform: "GB", color: "#4285F4", caption: "Sunday pastry case", photo: "/samples/bakery.jpg", likes: "46" },
+      { time: "10:15 AM", platform: "GB", color: "#1a5fbf", caption: "Sunday pastry case", photo: "/samples/bakery.jpg", likes: "46" },
       { time: "2:00 PM", platform: "LI", color: "#0A66C2", caption: "A quiet week ahead", photo: "/samples/garden.jpg", likes: "22" },
     ],
   },

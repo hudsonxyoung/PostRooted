@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export function Mark() {
   return (
-    <span className="inline-flex items-center gap-2">
+    <Link href="/" aria-label="PostRooted home" className="inline-flex items-center gap-2 text-[var(--ink)]">
       <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--pine)] text-sm text-white">P</span>
       <span className="serif text-xl tracking-tight">PostRooted</span>
-    </span>
+    </Link>
   );
 }
 

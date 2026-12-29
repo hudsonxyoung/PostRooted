@@ -30,7 +30,7 @@ export function PlanPicker({ current }: { current?: string | null }) {
       return;
     }
     if (data.url) {
-      window.location.href = data.url;
+      window.location.assign(data.url);
       return;
     }
     router.push(data.next ?? "/app");

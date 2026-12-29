@@ -11,6 +11,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireVerified } = await import("@/lib/verify");
+    const blocked = await requireVerified(ctx);
+    if (blocked) return blocked;
     const limits = limitsFor(ctx);
     if (!ctx.demo && !limits.cloudImports) {
       return Response.json({ error: "Google Photos, Drive, and Dropbox imports are included on Growth and Pro. Starter can upload from this device." }, { status: 402 });

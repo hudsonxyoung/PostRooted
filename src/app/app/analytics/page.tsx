@@ -180,6 +180,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   <span className="shrink-0">{formatNumber(last)} · {delta >= 0 ? "+" : ""}{formatNumber(delta)}</span>
                 </div>
                 <FollowerSparkline values={values} />
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Follower history: {values.length ? values.map((value) => formatNumber(value)).join(", ") : formatNumber(account.followers)}
+                </p>
               </div>
             );
           })}

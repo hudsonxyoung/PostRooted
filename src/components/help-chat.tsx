@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 type Message = { role: "user" | "assistant"; text: string };
 
@@ -19,6 +19,9 @@ export function HelpChat() {
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", text: "I'm Ashlyn, PostRooted's assistant. Ask about features, platforms, pricing, the demo, or how PostRooted would help a shop like yours." },
   ]);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (sessionStorage.getItem(TEASER_KEY) || window.innerWidth < 640) return;
@@ -41,6 +44,37 @@ export function HelpChat() {
     rememberTeaser();
     setOpen(true);
   }
+
+  function closeChat() {
+    setOpen(false);
+    launcherRef.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeChat();
+        return;
+      }
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const items = [...panelRef.current.querySelectorAll<HTMLElement>("button, input, a")].filter((item) => !item.hasAttribute("disabled"));
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,12 +99,12 @@ export function HelpChat() {
   return (
     <div className="fixed bottom-4 right-4 z-20 flex max-w-[calc(100vw-2rem)] flex-col items-end">
       {open ? (
-        <section className="mb-3 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col rounded-3xl border border-[var(--line)] bg-[var(--card)] shadow-lg" aria-label="Ashlyn, PostRooted assistant">
+        <section ref={panelRef} role="dialog" aria-modal="true" className="mb-3 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col rounded-3xl border border-[var(--line)] bg-[var(--card)] shadow-lg" aria-label="Ashlyn, PostRooted assistant">
           <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
             <h2 className="text-sm font-medium">Ashlyn · PostRooted assistant</h2>
-            <button type="button" className="text-sm text-[var(--muted)]" onClick={() => setOpen(false)}>Close</button>
+            <button type="button" className="min-h-6 min-w-6 text-sm text-[var(--muted)]" onClick={closeChat}>Close</button>
           </div>
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
+          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm" aria-live="polite">
             {messages.map((message, index) => (
               <p key={index} className={message.role === "user" ? "text-right" : "text-[var(--muted)]"}>{message.text}</p>
             ))}
@@ -78,6 +112,7 @@ export function HelpChat() {
           <form className="flex gap-2 border-t border-[var(--line)] p-3" onSubmit={onSubmit}>
             <label className="sr-only" htmlFor="help-question">Question</label>
             <input
+              ref={inputRef}
               id="help-question"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
@@ -103,17 +138,18 @@ export function HelpChat() {
             type="button"
             aria-label="Dismiss Ashlyn greeting"
             onClick={rememberTeaser}
-            className="absolute right-2 top-2 text-sm text-[var(--muted)]"
+            className="absolute right-2 top-2 grid h-6 w-6 place-items-center text-sm text-[var(--muted)]"
           >
             ×
           </button>
         </div>
       ) : null}
       <button
+        ref={launcherRef}
         type="button"
         className="rounded-full bg-[var(--pine)] px-4 py-3 text-sm font-medium text-white shadow-lg"
         onClick={() => {
-          if (open) setOpen(false);
+          if (open) closeChat();
           else openChat(false);
         }}
         aria-expanded={open}

@@ -34,7 +34,12 @@ async function record(request: Request, key: string, goal: string, clickId: stri
   return business.id;
 }
 
+function trackingAllowed(request: Request): boolean {
+  return request.headers.get("cookie")?.includes("postrooted_consent=accepted") ?? false;
+}
+
 export async function POST(request: Request) {
+  if (!trackingAllowed(request)) return Response.json({ error: "Conversion tracking is off until optional cookies are accepted." }, { status: 403 });
   if (!(await allowHit(`pixel:${clientIp(request)}`, 60, "1 minute"))) {
     return Response.json({ error: "Too many conversion events." }, { status: 429 });
   }
@@ -54,6 +59,10 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const gif = Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64");
+  if (!trackingAllowed(request)) {
+    return new Response(gif, { headers: { "content-type": "image/gif", "cache-control": "no-store" } });
+  }
   if (!(await allowHit(`pixel:${clientIp(request)}`, 60, "1 minute"))) {
     return new Response("Too many requests", { status: 429 });
   }
@@ -63,7 +72,6 @@ export async function GET(request: Request) {
   const clickId = url.searchParams.get("click")?.trim() || null;
   const value = Number(url.searchParams.get("value") ?? "0") || 0;
   if (key) await record(request, key, goal, clickId, value, url.searchParams.get("campaign")?.trim() || null);
-  const gif = Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64");
   return new Response(gif, {
     headers: {
       "content-type": "image/gif",

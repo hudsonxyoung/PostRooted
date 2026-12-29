@@ -118,11 +118,11 @@ export function CloudPicker({
       return;
     }
     if (source !== "dropbox" && !provider.connected) {
-      window.location.href = `/api/cloud/${source}/start`;
+      window.location.assign(`/api/cloud/${source}/start`);
       return;
     }
     if (source === "dropbox" && !provider.connected && status?.dropboxOauth) {
-      window.location.href = "/api/cloud/dropbox/start";
+      window.location.assign("/api/cloud/dropbox/start");
       return;
     }
     if (source === "google-photos") {

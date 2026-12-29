@@ -46,6 +46,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if ((await storageUsed(ctx.business.id)) + bytes.length > limitsFor(ctx).storageBytes) {
       return Response.json({ error: "This plan's media storage is full. Upgrade on Billing for more space." }, { status: 402 });
     }
+    const { userIsVerified, UNVERIFIED_UPLOAD_BYTES } = await import("@/lib/verify");
+    if (!ctx.demo && !(await userIsVerified(ctx.user.id)) && (await storageUsed(ctx.business.id)) + bytes.length > UNVERIFIED_UPLOAD_BYTES) {
+      return Response.json({ error: "Verify your email before uploading more than 5 MB." }, { status: 403 });
+    }
     const meta = (await request.json().catch(() => ({}))) as { durationMs?: number; width?: number; height?: number };
     const saved = await saveMedia({
       businessId: ctx.business.id,

@@ -8,6 +8,10 @@ export async function POST(request: Request) {
     const ctx = await requireBusiness();
     assertWritable(ctx);
     const limits = limitsFor(ctx);
+    const { userIsVerified, UNVERIFIED_UPLOAD_BYTES } = await import("@/lib/verify");
+    if (!ctx.demo && !(await userIsVerified(ctx.user.id)) && (await storageUsed(ctx.business.id)) >= UNVERIFIED_UPLOAD_BYTES) {
+      return Response.json({ error: "Verify your email before uploading more than 5 MB." }, { status: 403 });
+    }
     if ((await storageUsed(ctx.business.id)) >= limits.storageBytes) {
       return Response.json({ error: `This plan's media storage is full. Upgrade on Billing for more space.` }, { status: 402 });
     }
