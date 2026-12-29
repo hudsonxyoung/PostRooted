@@ -1,9 +1,10 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { assertCanImportMedia, AuthError, requireBusiness } from "@/lib/auth";
 import { usableCloudToken } from "@/lib/cloud-oauth";
 
 export async function GET() {
   try {
     const ctx = await requireBusiness();
+    assertCanImportMedia(ctx);
     if (ctx.demo) return Response.json({ error: "Demo mode uses the sample picker." }, { status: 400 });
     const token = await usableCloudToken(ctx.business.id, "google-drive");
     if (!token) return Response.json({ error: "Connect Google Drive first." }, { status: 400 });

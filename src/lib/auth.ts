@@ -146,6 +146,13 @@ export function demoAddressAllowed(email: string): boolean {
   return email.endsWith(".example") || email.endsWith("@example.com") || email.endsWith(".invalid");
 }
 
+export function assertCanImportMedia(ctx: BusinessContext): void {
+  if (ctx.demo || ctx.role === "demo" || ctx.role === "owner" || ctx.role === "admin" || ctx.role === "member" || ctx.role === "editor") {
+    return;
+  }
+  throw new AuthError("Only people who can create or edit posts can import from a connected library.", 403);
+}
+
 export function assertOwnerControls(ctx: BusinessContext): void {
   if (ctx.demo || ctx.role === "demo") {
     throw new AuthError("Demo mode cannot change plans, teammates, or connected accounts.", 403);
