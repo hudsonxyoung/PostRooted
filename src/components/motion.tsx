@@ -56,15 +56,15 @@ export function TabPill({
   }, [value, items]);
 
   return (
-    <div ref={listRef} className="tab-pill relative inline-flex flex-wrap gap-1 rounded-full border border-[var(--line)] bg-white p-1" role="tablist" aria-label={label}>
+    <div ref={listRef} className="tab-pill relative inline-flex flex-wrap gap-1 rounded-lg border border-[var(--line)] bg-white p-1" role="tablist" aria-label={label}>
       <span
         aria-hidden="true"
-        className="tab-pill-glide pointer-events-none absolute top-1 bottom-1 rounded-full"
+        className="tab-pill-glide pointer-events-none absolute top-1 bottom-1 rounded-md"
         style={{ left: pill.left, width: pill.width }}
       />
       {items.map((item) => {
         const selected = item.id === value;
-        const className = `relative z-10 rounded-full px-3 py-1.5 text-sm ${selected ? "text-white" : "text-[var(--ink)]"}`;
+        const className = `relative z-10 rounded-md px-3 py-1.5 text-sm ${selected ? "text-white" : "text-[var(--ink)]"}`;
         if (item.href) {
           return (
             <Link key={item.id} href={item.href} data-tab={item.id} role="tab" aria-selected={selected} className={className}>
@@ -94,7 +94,7 @@ export function SkeletonHandoff({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative">
       <div className="skeleton-handoff is-revealing" aria-hidden="true">
-        <div className="h-10 w-48 rounded-full bg-[var(--paper-2)]" />
+        <div className="h-10 w-48 rounded-lg bg-[var(--paper-2)]" />
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="h-28 rounded-3xl bg-[var(--paper-2)]" />
           <div className="h-28 rounded-3xl bg-[var(--paper-2)]" />
@@ -170,7 +170,7 @@ export function OriginMenu({
 
   return (
     <div className="relative inline-block">
-      <button ref={buttonRef} type="button" aria-expanded={open} aria-haspopup="menu" onClick={toggle} className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm">
+      <button ref={buttonRef} type="button" aria-expanded={open} aria-haspopup="menu" onClick={toggle} className="rounded-lg border border-[var(--line)] bg-white px-4 py-2 text-sm">
         {label}
       </button>
       {open ? (
@@ -239,7 +239,7 @@ export function HoldConfirm({
     <span className="inline-flex flex-col items-end gap-1">
       <button
         type="button"
-        className="hold-confirm relative overflow-hidden rounded-full border border-[var(--line)] px-3 py-1.5 text-sm"
+        className="hold-confirm relative overflow-hidden rounded-lg border border-[var(--line)] px-3 py-1.5 text-sm"
         onPointerDown={start}
         onPointerUp={() => stop(false)}
         onPointerLeave={() => holding.current && stop(false)}
@@ -263,10 +263,10 @@ export function HoldConfirm({
         <span role="dialog" aria-label={confirmLabel} className="rounded-2xl border border-[var(--line)] bg-white p-3 text-sm shadow-lg">
           <span className="block">{confirmLabel}</span>
           <span className="mt-2 flex gap-2">
-            <button type="button" className="rounded-full bg-[var(--clay)] px-3 py-1 text-white" onClick={() => { setDialog(false); void onConfirm(); }}>
+            <button type="button" className="rounded-lg bg-[var(--clay)] px-3 py-1 text-white" onClick={() => { setDialog(false); void onConfirm(); }}>
               Confirm
             </button>
-            <button type="button" className="rounded-full border border-[var(--line)] px-3 py-1" onClick={() => setDialog(false)}>
+            <button type="button" className="rounded-lg border border-[var(--line)] px-3 py-1" onClick={() => setDialog(false)}>
               Cancel
             </button>
           </span>

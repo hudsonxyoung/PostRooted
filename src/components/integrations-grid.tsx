@@ -37,10 +37,10 @@ export function IntegrationsGrid() {
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <article key={item.id} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
+          <article key={item.id} className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
             <div className="flex items-start justify-between gap-3">
               <IntegrationLogo logo={item.logo} />
-              <span className={`rounded-full px-2.5 py-1 text-[11px] ${item.status === "available" ? "bg-[#e5f2ea] text-[var(--pine)]" : "bg-[var(--paper)] text-[var(--muted)]"}`}>
+              <span className={`rounded-sm px-2.5 py-1 text-[11px] ${item.status === "available" ? "bg-[#e5f2ea] text-[var(--pine)]" : "bg-[var(--paper)] text-[var(--muted)]"}`}>
                 {item.status === "available" ? "Available" : "Coming soon"}
               </span>
             </div>

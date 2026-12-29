@@ -37,8 +37,8 @@ export default async function ReportsPage() {
           <p className="mt-1 text-[var(--muted)]">Last 7 days for {ctx.business.name}.</p>
         </div>
         <div className="flex gap-2">
-          <a href="/api/reports/csv" className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm">Export CSV</a>
-          <a href="/api/reports/pdf" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">Export PDF</a>
+          <a href="/api/reports/csv" className="rounded-lg border border-[var(--line)] bg-white px-4 py-2 text-sm">Export CSV</a>
+          <a href="/api/reports/pdf" className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white">Export PDF</a>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

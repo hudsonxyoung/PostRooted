@@ -1,8 +1,9 @@
-import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
+import { assertOwnerControls, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { decryptSecret } from "@/lib/crypto-store";
 import { saveConnectedAccount, type OAuthChoice } from "@/lib/oauth";
 import { isPlatform } from "@/lib/platforms";
+import { routeError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
@@ -27,7 +28,6 @@ export async function POST(request: Request) {
     await sql("delete from oauth_pending where id = $1", [body?.pending ?? ""]);
     return Response.json({ ok: true, next: "/app/accounts" });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not save the account." }, { status: 500 });
+    return routeError(error, "Could not save the account.");
   }
 }

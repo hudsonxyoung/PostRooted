@@ -1,6 +1,7 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { limitsFor } from "@/lib/plan-guard";
+import { routeError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
@@ -20,7 +21,6 @@ export async function POST(request: Request) {
     await sql("update posts set status = 'scheduled' where id = $1 and business_id = $2", [post.id, ctx.business.id]);
     return Response.json({ ok: true });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not approve the post." }, { status: 500 });
+    return routeError(error, "Could not approve the post.");
   }
 }

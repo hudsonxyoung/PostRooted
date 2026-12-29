@@ -12,57 +12,6 @@ import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 import { limitsFor } from "@/lib/plan-guard";
 import { PlanLock } from "@/components/plan-lock";
 
-const SPARK_WIDTH = 320;
-const SPARK_HEIGHT = 56;
-const SPARK_PAD_X = 4;
-const SPARK_PAD_Y = 8;
-
-function FollowerSparkline({ values }: { values: number[] }) {
-  if (values.length === 0) {
-    return <div className="mt-2 h-14 overflow-hidden rounded-xl bg-[var(--paper)]" />;
-  }
-
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = Math.max(1, max - min);
-  const innerWidth = SPARK_WIDTH - SPARK_PAD_X * 2;
-  const innerHeight = SPARK_HEIGHT - SPARK_PAD_Y * 2;
-  const coords = values.map((value, index) => {
-    const x =
-      values.length === 1
-        ? SPARK_WIDTH / 2
-        : SPARK_PAD_X + (index / (values.length - 1)) * innerWidth;
-    const y = SPARK_PAD_Y + (1 - (value - min) / span) * innerHeight;
-    return `${x.toFixed(2)},${y.toFixed(2)}`;
-  });
-  const line = coords.join(" ");
-  const area = `${SPARK_PAD_X},${SPARK_HEIGHT - SPARK_PAD_Y} ${line} ${SPARK_WIDTH - SPARK_PAD_X},${SPARK_HEIGHT - SPARK_PAD_Y}`;
-
-  return (
-    <div className="mt-2 h-14 overflow-hidden rounded-xl bg-[var(--paper)]">
-      <svg
-        viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
-        width="100%"
-        height={SPARK_HEIGHT}
-        preserveAspectRatio="none"
-        className="block h-14 w-full"
-        aria-hidden="true"
-      >
-        <polygon points={area} fill="#1f6b4a" opacity="0.12" />
-        <polyline
-          fill="none"
-          stroke="#1f6b4a"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          points={line}
-        />
-      </svg>
-    </div>
-  );
-}
-
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; platform?: string }> }) {
   const ctx = await requireBusiness();
   const params = await searchParams;
@@ -159,8 +108,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             ["Link clicks", pipe.clicks, formatPct(pipe.clickRate)],
             ["Conversions", pipe.conversions, formatPct(pipe.conversionRate)],
           ].map(([label, value, rate]) => (
-            <div key={String(label)} className="rounded-2xl bg-[var(--paper)] p-4">
-              <p className="text-xs uppercase tracking-wide text-[var(--muted)]">{label}</p>
+            <div key={String(label)} className="rounded-md bg-[var(--paper)] p-4">
+              <p className="text-xs text-[var(--muted)]">{label}</p>
               <p className="serif mt-1 text-3xl">{formatNumber(Number(value))}</p>
               <p className="text-sm text-[var(--muted)]">{rate}</p>
             </div>
@@ -187,7 +136,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   <span>{PLATFORM_META[account.platform].name}</span>
                   <span className="shrink-0">{formatNumber(last)} · {delta >= 0 ? "+" : ""}{formatNumber(delta)}</span>
                 </div>
-                <FollowerSparkline values={values} />
+                <MiniSpark values={values} />
                 <p className="mt-1 text-xs text-[var(--muted)]">
                   Follower history: {values.length ? values.map((value) => formatNumber(value)).join(", ") : formatNumber(account.followers)}
                 </p>
@@ -226,7 +175,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <h2 className="serif text-2xl">Compare accounts</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-[var(--muted)]">
+            <thead className="text-xs text-[var(--muted)]">
               <tr>
                 {["Account", "Followers", "Growth", "Posts", "Reach", "Engagement", "Clicks"].map((heading) => (
                   <th key={heading} className="pb-2 font-medium">{heading}</th>
@@ -257,7 +206,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <h2 className="serif text-2xl">Per post</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-[var(--muted)]">
+            <thead className="text-xs text-[var(--muted)]">
               <tr>
                 {["Post", "Platform", "Likes", "Comments", "Shares", "Saves", "Reach", "Views"].map((heading) => (
                   <th key={heading} className="pb-2 font-medium">{heading}</th>

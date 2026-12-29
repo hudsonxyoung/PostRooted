@@ -103,7 +103,7 @@ export function CampaignComposer({
         </div>
         <div className="flex flex-wrap gap-2">
           {Object.keys(TEMPLATES).map((key) => (
-            <button key={key} type="button" className="rounded-full border border-[var(--line)] px-3 py-1 text-sm" onClick={() => setHtml(TEMPLATES[key as keyof typeof TEMPLATES])}>
+            <button key={key} type="button" className="rounded-lg border border-[var(--line)] px-3 py-1 text-sm" onClick={() => setHtml(TEMPLATES[key as keyof typeof TEMPLATES])}>
               {key}
             </button>
           ))}
@@ -112,19 +112,19 @@ export function CampaignComposer({
         <p className="text-xs text-[var(--muted)]">Merge fields: {"{{first_name}}"}, {"{{last_name}}"}, {"{{email}}"}, {"{{business_name}}"}.</p>
         {readOnly ? <p className="text-sm text-[var(--muted)]">The demo can preview a campaign, but it cannot send one.</p> : (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void save("draft")} className="rounded-full border border-[var(--line)] px-4 py-2 text-sm">Save draft</button>
-            <button type="button" onClick={() => void sendTest()} className="rounded-full border border-[var(--line)] px-4 py-2 text-sm">Send test</button>
-            <button type="button" onClick={() => void save("send")} className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">Send now</button>
+            <button type="button" onClick={() => void save("draft")} className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Save draft</button>
+            <button type="button" onClick={() => void sendTest()} className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Send test</button>
+            <button type="button" onClick={() => void save("send")} className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white">Send now</button>
             <input type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
-            <button type="button" onClick={() => void save("schedule")} className="rounded-full border border-[var(--line)] px-4 py-2 text-sm">Schedule</button>
+            <button type="button" onClick={() => void save("schedule")} className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Schedule</button>
           </div>
         )}
         {message ? <p className="text-sm text-[var(--muted)]">{message}</p> : null}
       </div>
       <div>
         <div className="mb-3 flex gap-2">
-          <button type="button" onClick={() => setMobile(false)} className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Desktop</button>
-          <button type="button" onClick={() => setMobile(true)} className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Mobile</button>
+          <button type="button" onClick={() => setMobile(false)} className="rounded-lg border border-[var(--line)] px-3 py-1 text-sm">Desktop</button>
+          <button type="button" onClick={() => setMobile(true)} className="rounded-lg border border-[var(--line)] px-3 py-1 text-sm">Mobile</button>
         </div>
         <iframe title="Campaign preview" sandbox="" srcDoc={preview} className={`h-[32rem] rounded-3xl border border-[var(--line)] bg-white ${mobile ? "w-[360px] max-w-full" : "w-full"}`} />
       </div>

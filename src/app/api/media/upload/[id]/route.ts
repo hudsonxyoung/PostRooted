@@ -1,12 +1,13 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { saveMedia } from "@/lib/media-store";
+import { requireActivePlan } from "@/lib/plan-access";
+import { routeError } from "@/lib/route-error";
 
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
     const unpaid = requireActivePlan(ctx);
     if (unpaid) return unpaid;
     const { id } = await context.params;
@@ -24,8 +25,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     await sql("update media_uploads set received = received + $2 where id = $1", [id, bytes.length]);
     return Response.json({ ok: true });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not store that chunk." }, { status: 500 });
+    return routeError(error, "Could not store that chunk.");
   }
 }
 
@@ -33,7 +33,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
     const unpaid = requireActivePlan(ctx);
     if (unpaid) return unpaid;
     const { id } = await context.params;

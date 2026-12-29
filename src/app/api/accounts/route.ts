@@ -1,8 +1,11 @@
-import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
+import { assertOwnerControls, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
 import { credentialsPresent, isPlatform, PLATFORM_META, requestedMode } from "@/lib/platforms";
+import { requireActivePlan } from "@/lib/plan-access";
+import { requireVerified } from "@/lib/verify";
+import { routeError } from "@/lib/route-error";
 
 const SAMPLE_HANDLES: Record<string, string> = {
   instagram: "yourbrand",
@@ -17,12 +20,8 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
-    const { requireVerified } = await import("@/lib/verify");
-    const blocked = await requireVerified(ctx);
+    const blocked = (await requireVerified(ctx)) ?? requireActivePlan(ctx);
     if (blocked) return blocked;
-    const { requireActivePlan } = await import("@/lib/plan-access");
-    const unpaid = requireActivePlan(ctx);
-    if (unpaid) return unpaid;
     const body = (await request.json().catch(() => null)) as { platform?: string; handle?: string } | null;
     const platform = body?.platform ?? "";
     if (!isPlatform(platform)) return Response.json({ error: "Unknown platform." }, { status: 400 });
@@ -68,8 +67,7 @@ export async function POST(request: Request) {
     );
     return Response.json({ ok: true, mode: "mock" });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not connect the account." }, { status: 500 });
+    return routeError(error, "Could not connect the account.");
   }
 }
 
@@ -88,7 +86,6 @@ export async function DELETE(request: Request) {
     }
     return Response.json({ ok: true });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not disconnect." }, { status: 500 });
+    return routeError(error, "Could not disconnect.");
   }
 }

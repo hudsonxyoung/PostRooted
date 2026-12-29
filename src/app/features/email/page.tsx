@@ -17,7 +17,7 @@ export default function EmailFeaturePage() {
     <div className="min-h-screen">
       <MarketingHeader />
       <main className="mx-auto max-w-6xl px-6 py-12">
-        <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Email campaigns</p>
+        <p className="text-sm text-[var(--pine)]">Email campaigns</p>
         <h1 className="serif mt-3 max-w-3xl text-5xl leading-tight">Send a campaign to the people who asked to hear from you.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
           Each workspace keeps its own contacts, lists, and tags. Campaigns include an unsubscribe link, a physical address, and a suppression list for bounces and complaints.

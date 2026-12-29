@@ -1,8 +1,9 @@
-import { assertWritable, AuthError, demoAddressAllowed, requireBusiness } from "@/lib/auth";
+import { assertWritable, demoAddressAllowed, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { normalizeEmail, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
+import { detailedRouteError, routeError } from "@/lib/route-error";
 
 export async function DELETE(request: Request) {
   try {
@@ -18,8 +19,7 @@ export async function DELETE(request: Request) {
     await sql("delete from email_contacts where id = $1 and business_id = $2", [contact.id, ctx.business.id]);
     return Response.json({ ok: true });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not remove the contact." }, { status: 500 });
+    return routeError(error, "Could not remove the contact.");
   }
 }
 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireContactAccess } = await import("@/lib/confirm-mail");
+    const { fileContact, requireContactAccess, sendConfirmMail } = await import("@/lib/confirm-mail");
     const blocked = await requireContactAccess(ctx);
     if (blocked) return blocked;
     const body = (await request.json().catch(() => null)) as {
@@ -71,53 +71,14 @@ export async function POST(request: Request) {
              confirm_token_hash = case when email_contacts.status = 'subscribed' then email_contacts.confirm_token_hash else excluded.confirm_token_hash end`,
       [contactId, ctx.business.id, email, body.firstName?.trim() || null, body.lastName?.trim() || null, contactConfirmHash(confirmToken)],
     );
-    const { sendProviderEmail, sharedFromAddress } = await import("@/lib/email-provider");
-    const { appPublicUrl } = await import("@/lib/public-url");
-    const { allowConfirmMail } = await import("@/lib/confirm-mail");
-    if (process.env.RESEND_API_KEY?.trim() && !ctx.demo && (await allowConfirmMail(ctx.business.id, email))) {
-      const base = appPublicUrl() || "http://127.0.0.1:3000";
-      await sendProviderEmail({
-        from: sharedFromAddress(),
-        to: email,
-        subject: `Confirm your subscription to ${ctx.business.name}`,
-        html: `<p>Confirm that you want email from ${ctx.business.name}.</p><p><a href="${base}/confirm-contact?token=${encodeURIComponent(confirmToken)}">Confirm subscription</a></p>`,
-        headers: {},
-        tags: [{ name: "kind", value: "confirm" }],
-      });
-    }
+    await sendConfirmMail(ctx, email, confirmToken);
     const saved = await sqlOne<{ id: string }>("select id from email_contacts where business_id = $1 and email = $2", [
       ctx.business.id,
       email,
     ]);
-    if (body.listId && saved) {
-      const list = await sqlOne("select id from email_lists where id = $1 and business_id = $2", [body.listId, ctx.business.id]);
-      if (list) {
-        await sql(
-          `insert into email_list_members (list_id, contact_id, business_id) values ($1, $2, $3) on conflict do nothing`,
-          [body.listId, saved.id, ctx.business.id],
-        );
-      }
-    }
-    if (body.tag?.trim() && saved) {
-      const tagName = body.tag.trim().slice(0, 40);
-      await sql(
-        `insert into email_tags (id, business_id, name) values ($1, $2, $3) on conflict (business_id, name) do nothing`,
-        [id("tag"), ctx.business.id, tagName],
-      );
-      const tag = await sqlOne<{ id: string }>("select id from email_tags where business_id = $1 and name = $2", [
-        ctx.business.id,
-        tagName,
-      ]);
-      if (tag) {
-        await sql(
-          `insert into email_contact_tags (contact_id, tag_id, business_id) values ($1, $2, $3) on conflict do nothing`,
-          [saved.id, tag.id, ctx.business.id],
-        );
-      }
-    }
+    if (saved) await fileContact(ctx.business.id, saved.id, body.listId, body.tag?.trim().slice(0, 40));
     return Response.json({ ok: true });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not save the contact." }, { status });
+    return detailedRouteError(error, "Could not save the contact.");
   }
 }

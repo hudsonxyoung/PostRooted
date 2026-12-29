@@ -54,7 +54,7 @@ export function AccountActions({
     <div className="text-right">
       <div className="flex flex-col items-end gap-2">
         {canAdd ? (
-          <button type="button" onClick={connect} className="rounded-full bg-[var(--pine)] px-3 py-1.5 text-sm text-white">
+          <button type="button" onClick={connect} className="rounded-lg bg-[var(--pine)] px-3 py-1.5 text-sm text-white">
             {connected ? "Connect another" : live ? (configured ? "Connect account" : "Not configured") : "Connect sample account"}
           </button>
         ) : null}

@@ -1,8 +1,9 @@
-import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
+import { assertOwnerControls, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { id, token } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
 import { sqlOne } from "@/lib/db";
+import { routeError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
@@ -35,8 +36,7 @@ export async function POST(request: Request) {
     );
     return Response.json({ ok: true, invitePath: `/invite/${inviteToken}` });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not create the invite." }, { status: 500 });
+    return routeError(error, "Could not create the invite.");
   }
 }
 
@@ -48,8 +48,7 @@ export async function PUT(request: Request) {
     void body;
     return Response.json({ error: "Use the invite page to accept." }, { status: 400 });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not accept invite." }, { status: 500 });
+    return routeError(error, "Could not accept invite.");
   }
 }
 
@@ -75,7 +74,6 @@ export async function GET() {
         );
     return Response.json({ members, invites });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not load the team." }, { status: 500 });
+    return routeError(error, "Could not load the team.");
   }
 }

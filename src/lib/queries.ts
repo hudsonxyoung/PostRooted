@@ -103,14 +103,3 @@ export function formatWhen(value: string | Date | null, timeZone = "America/New_
     minute: "2-digit",
   }).format(new Date(value));
 }
-
-export function zonedParts(value: Date, timeZone: string): { year: number; month: number; day: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(value);
-  const read = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? "0");
-  return { year: read("year"), month: read("month"), day: read("day") };
-}

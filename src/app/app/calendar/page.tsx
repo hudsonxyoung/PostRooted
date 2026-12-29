@@ -2,6 +2,7 @@ import { CalendarBoard, type CalendarPost } from "@/components/calendar-board";
 import { HelpChat } from "@/components/help-chat";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { limitsFor } from "@/lib/plan-guard";
 
 export default async function CalendarPage() {
   const ctx = await requireBusiness();
@@ -23,10 +24,12 @@ export default async function CalendarPage() {
      order by coalesce(p.scheduled_at, p.created_at) desc`,
     [ctx.business.id],
   );
+  const approver = limitsFor(ctx).approvals && (ctx.role === "owner" || ctx.role === "admin");
   const posts: CalendarPost[] = rows.map((row) => ({
     id: row.id,
     caption: row.caption,
-    status: row.status,
+    awaitingApproval: row.status === "pending_approval",
+    canApprove: approver && row.status === "pending_approval",
     scheduledAt: row.scheduled_at,
     mediaId: row.media_id,
     mediaKind: row.media_kind,

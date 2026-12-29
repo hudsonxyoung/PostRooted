@@ -1,8 +1,9 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { accountSummaries } from "@/lib/account-analytics";
 import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { businessEmailStats } from "@/lib/email";
+import { routeError } from "@/lib/route-error";
 
 function csvCell(value: string | number | null): string {
   let text = value == null ? "" : String(value);
@@ -83,7 +84,6 @@ export async function GET() {
       },
     });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not export CSV." }, { status: 500 });
+    return routeError(error, "Could not export CSV.");
   }
 }

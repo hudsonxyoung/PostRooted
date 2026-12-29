@@ -45,8 +45,8 @@ export function EmailSettingsForm({
       <textarea name="address" defaultValue={address} required placeholder="Physical mailing address" rows={3} className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
       <input name="domain" defaultValue={domain} placeholder="Sending domain" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">Save sender</button>
-        <button type="button" onClick={() => void submit(null, "refresh")} className="rounded-full border border-[var(--line)] px-4 py-2 text-sm">
+        <button type="submit" className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white">Save sender</button>
+        <button type="button" onClick={() => void submit(null, "refresh")} className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">
           Check DNS
         </button>
       </div>

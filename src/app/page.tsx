@@ -22,7 +22,7 @@ export default async function HomePage() {
       <MarketingHeader />
       <main>
         <section className="mx-auto max-w-6xl px-6 pb-20 pt-10 lg:pt-16">
-          <p className="text-sm uppercase tracking-[0.18em] text-[var(--pine)]">For shops, studios, and local teams</p>
+          <p className="text-sm text-[var(--pine)]">For shops, studios, and local teams</p>
           <h1 className="serif mt-4 max-w-3xl text-5xl leading-[1.05] tracking-tight sm:text-6xl">
             Schedule the post. See what the click became.
           </h1>
@@ -38,7 +38,7 @@ export default async function HomePage() {
 
         <section className="bg-[var(--card)] py-20">
           <div className="mx-auto max-w-6xl px-6">
-            <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">One workspace</p>
+            <p className="text-sm text-[var(--pine)]">One workspace</p>
             <h2 className="serif mt-3 max-w-3xl text-4xl leading-tight sm:text-5xl">Run every channel from one place.</h2>
             <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
               Plan the week, read the results, follow the click, send the campaign, and ask Ashlyn without switching tools.
@@ -60,15 +60,15 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Pricing</p>
+                <p className="text-sm text-[var(--pine)]">Pricing</p>
                 <h2 className="serif mt-3 text-4xl">Three plans, with Growth as the most popular.</h2>
               </div>
               <Link href="/pricing" className="text-sm text-[var(--pine)] underline">See full pricing</Link>
             </div>
             <div className="mt-8 grid gap-4 lg:grid-cols-3">
               {Object.entries(PLAN_LIMITS).map(([id, plan]) => (
-                <Link key={id} href="/pricing" className={`rounded-3xl border bg-[var(--paper)] p-6 ${id === "growth" ? "border-[var(--pine)] ring-2 ring-[var(--pine)]" : "border-[var(--line)]"}`}>
-                  {id === "growth" ? <p className="text-xs uppercase tracking-[0.14em] text-[var(--pine)]">Most popular</p> : null}
+                <Link key={id} href="/pricing" className={`rounded-xl border bg-[var(--paper)] p-6 ${id === "growth" ? "border-[var(--pine)] ring-2 ring-[var(--pine)]" : "border-[var(--line)]"}`}>
+                  {id === "growth" ? <p className="text-xs text-[var(--pine)]">Most popular</p> : null}
                   <h3 className="mt-1 text-sm text-[var(--muted)]">{plan.label}</h3>
                   <p className="serif mt-2 text-4xl">${plan.price}<span className="text-base text-[var(--muted)]">/mo</span></p>
                   <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{plan.blurb}</p>
@@ -81,7 +81,7 @@ export default async function HomePage() {
         <section className="bg-[var(--paper)] py-20">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-2">
             <div className="relative min-h-[22rem]">
-              <img src="/samples/boutique.jpg" alt="Boutique example" className="h-72 w-full rounded-[2rem] object-cover" />
+              <img src="/samples/boutique.jpg" alt="Boutique example" className="h-72 w-full rounded-sm object-cover" />
               <div className="absolute -bottom-4 left-4 right-8 rounded-3xl border border-[var(--line)] bg-white p-4 shadow-lg sm:left-8 sm:right-16">
                 <p className="text-xs text-[var(--muted)]">Harbor & Pine bio page</p>
                 <p className="serif mt-1 text-2xl">Order ahead</p>
@@ -89,7 +89,7 @@ export default async function HomePage() {
               </div>
             </div>
             <div>
-              <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Links and bio</p>
+              <p className="text-sm text-[var(--pine)]">Links and bio</p>
               <h2 className="serif mt-3 text-4xl leading-tight">Give every post a link you can follow.</h2>
               <ul className="mt-6 space-y-3 text-sm leading-6">
                 {[
@@ -112,11 +112,11 @@ export default async function HomePage() {
         <section className="bg-[var(--pine)] py-20 text-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="text-sm uppercase tracking-[0.16em] text-white">Sample workspace</p>
+              <p className="text-sm text-white">Sample workspace</p>
               <p className="serif mt-3 text-6xl">{formatNumber(sample.pipe.clicks)}</p>
               <p className="mt-2 text-white">tracked clicks in the Harbor & Pine demo data, not a customer result.</p>
             </div>
-            <blockquote className="rounded-[2rem] bg-white/10 p-6">
+            <blockquote className="border-l-4 border-white/50 bg-white/10 p-6">
               <p className="serif text-2xl leading-9">“We queued the week on Monday, then checked which pastry post sent people to the order link.”</p>
               <footer className="mt-4 text-sm text-white">Sample note from the Harbor & Pine demo. Not a real customer or company.</footer>
             </blockquote>

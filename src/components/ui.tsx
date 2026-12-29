@@ -18,6 +18,7 @@ export function Button({
   onClick,
   disabled,
   magnetic = false,
+  round = false,
 }: {
   children: React.ReactNode;
   href?: string;
@@ -26,6 +27,7 @@ export function Button({
   onClick?: () => void;
   disabled?: boolean;
   magnetic?: boolean;
+  round?: boolean;
 }) {
   const cls =
     tone === "pine"
@@ -33,7 +35,7 @@ export function Button({
       : tone === "clay"
         ? "bg-[var(--clay)] text-white"
         : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--paper)]";
-  const className = `inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50 ${cls}`;
+  const className = `inline-flex items-center justify-center ${round ? "rounded-full" : "rounded-lg"} px-4 py-2 text-sm font-medium transition disabled:opacity-50 ${cls}`;
   const control = href ? <Link href={href} className={className}>{children}</Link> : (
     <button type={type} className={className} onClick={onClick} disabled={disabled}>
       {children}
@@ -42,14 +44,14 @@ export function Button({
   return magnetic ? <Magnetic>{control}</Magnetic> : control;
 }
 
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-[0_1px_0_rgba(28,23,20,0.04)] ${className}`}>{children}</section>;
+export function Card({ children, className = "", corners = "rounded-3xl" }: { children: React.ReactNode; className?: string; corners?: string }) {
+  return <section className={`${corners} border border-[var(--line)] bg-[var(--card)] p-5 shadow-[0_1px_0_rgba(28,23,20,0.04)] ${className}`}>{children}</section>;
 }
 
 export function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <Card>
-      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">{label}</p>
+    <Card corners="rounded-lg">
+      <p className="text-xs text-[var(--muted)]">{label}</p>
       <p className="serif mt-2 text-3xl">{value}</p>
       {hint ? <p className="mt-1 text-sm text-[var(--muted)]">{hint}</p> : null}
     </Card>

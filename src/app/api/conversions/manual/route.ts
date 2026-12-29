@@ -1,6 +1,7 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { detailedRouteError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
@@ -36,7 +37,6 @@ export async function POST(request: Request) {
     );
     return Response.json({ ok: true });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not record the conversion." }, { status });
+    return detailedRouteError(error, "Could not record the conversion.");
   }
 }

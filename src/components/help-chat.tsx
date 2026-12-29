@@ -118,9 +118,9 @@ export function HelpChat() {
               onChange={(event) => setDraft(event.target.value)}
               maxLength={400}
               placeholder="Ask a question"
-              className="min-w-0 flex-1 rounded-full border border-[var(--line)] px-3 py-2 text-sm"
+              className="min-w-0 flex-1 rounded-lg border border-[var(--line)] px-3 py-2 text-sm"
             />
-            <button type="submit" className="rounded-full bg-[var(--pine)] px-3 py-2 text-sm text-white" disabled={pending}>
+            <button type="submit" className="rounded-lg bg-[var(--pine)] px-3 py-2 text-sm text-white" disabled={pending}>
               Send
             </button>
           </form>

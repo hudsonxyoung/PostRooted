@@ -12,7 +12,7 @@ export default async function UnsubscribePage({ params }: { params: Promise<{ to
       </p>
       <form action="/api/email/unsubscribe" method="post" className="mt-6">
         <input type="hidden" name="token" value={token} />
-        <button type="submit" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">
+        <button type="submit" className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white">
           Unsubscribe
         </button>
       </form>

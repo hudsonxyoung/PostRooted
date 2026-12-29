@@ -47,7 +47,7 @@ export default async function AccountAnalyticsPage({
         <h2 className="serif text-2xl">Posts</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-[var(--muted)]">
+            <thead className="text-xs text-[var(--muted)]">
               <tr>
                 {["Post", "Likes", "Comments", "Shares", "Reach", "Impressions", "Engagement"].map((heading) => (
                   <th key={heading} className="pb-2 font-medium">{heading}</th>

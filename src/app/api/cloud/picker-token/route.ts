@@ -1,11 +1,12 @@
-import { assertCanImportMedia, AuthError, requireBusiness } from "@/lib/auth";
+import { assertCanImportMedia, requireBusiness } from "@/lib/auth";
 import { usableCloudToken } from "@/lib/cloud-oauth";
+import { requireActivePlan } from "@/lib/plan-access";
+import { routeError } from "@/lib/route-error";
 
 export async function GET() {
   try {
     const ctx = await requireBusiness();
     assertCanImportMedia(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
     const unpaid = requireActivePlan(ctx);
     if (unpaid) return unpaid;
     if (ctx.demo) return Response.json({ error: "Demo mode uses the sample picker." }, { status: 400 });
@@ -26,7 +27,6 @@ export async function GET() {
       .map((file) => ({ id: file.id, name: file.name, mimeType: file.mimeType }));
     return Response.json({ files });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not open Google Drive." }, { status: 500 });
+    return routeError(error, "Could not open Google Drive.");
   }
 }

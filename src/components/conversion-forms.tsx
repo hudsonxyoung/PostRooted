@@ -75,7 +75,7 @@ export function ConversionForms({
           <option value="custom">Custom event</option>
         </select>
         <input name="value" type="number" min="0" step="0.01" placeholder="Optional value" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
-        <button type="submit" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">Save goal</button>
+        <button type="submit" className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white">Save goal</button>
       </form>
       <form onSubmit={saveManual} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
         <h2 className="serif text-2xl">Manual entry</h2>
@@ -91,13 +91,13 @@ export function ConversionForms({
           <option value="">No email campaign</option>
           {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>{campaign.name}</option>)}
         </select>
-        <button type="submit" className="rounded-full border border-[var(--line)] px-4 py-2 text-sm">Record conversion</button>
+        <button type="submit" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Record conversion</button>
       </form>
       <form onSubmit={importCsv} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
         <h2 className="serif text-2xl">CSV import</h2>
         <p className="text-sm text-[var(--muted)]">Columns: goal, value_cents, link_code.</p>
         <input name="file" type="file" accept=".csv,text/csv" required />
-        <button type="submit" className="rounded-full border border-[var(--line)] px-4 py-2 text-sm">Import offline conversions</button>
+        <button type="submit" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Import offline conversions</button>
       </form>
       {message ? <p className="text-sm text-[var(--muted)] lg:col-span-3">{message}</p> : null}
     </div>

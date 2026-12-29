@@ -116,6 +116,28 @@ function expiryFromSeconds(value: unknown): string | null {
   return new Date(Date.now() + seconds * 1000).toISOString();
 }
 
+const TOKEN_ENDPOINTS = {
+  tiktok: { label: "TikTok", url: "https://open.tiktokapis.com/v2/oauth/token/" },
+  google: { label: "Google", url: "https://oauth2.googleapis.com/token" },
+  linkedin: { label: "LinkedIn", url: "https://www.linkedin.com/oauth/v2/accessToken" },
+  x: { label: "X", url: "https://api.x.com/2/oauth2/token" },
+};
+
+async function requestToken(platform: keyof typeof TOKEN_ENDPOINTS, grant: Record<string, string>): Promise<Record<string, unknown>> {
+  const headers: Record<string, string> = { "content-type": "application/x-www-form-urlencoded" };
+  const body = new URLSearchParams(grant);
+  const idName = platform === "tiktok" ? "client_key" : "client_id";
+  const clientId = process.env[`${platform}_${idName}`.toUpperCase()]?.trim() ?? "";
+  const clientSecret = process.env[`${platform}_client_secret`.toUpperCase()]?.trim() ?? "";
+  if (platform === "x") {
+    headers.authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`;
+  } else {
+    body.set(idName, clientId);
+    body.set("client_secret", clientSecret);
+  }
+  return readJson(await fetch(TOKEN_ENDPOINTS[platform].url, { method: "POST", headers, body }));
+}
+
 export async function exchangeCode(platform: PlatformId, code: string, verifier?: string | null): Promise<TokenSet> {
   const redirect = callbackUrl(platform);
   if (platform === "facebook" || platform === "instagram") {
@@ -142,91 +164,18 @@ export async function exchangeCode(platform: PlatformId, code: string, verifier?
       providerUserId: typeof me.id === "string" ? me.id : null,
     };
   }
-  if (platform === "tiktok") {
-    const body = await readJson(
-      await fetch("https://open.tiktokapis.com/v2/oauth/token/", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_key: process.env.TIKTOK_CLIENT_KEY?.trim() ?? "",
-          client_secret: process.env.TIKTOK_CLIENT_SECRET?.trim() ?? "",
-          code,
-          grant_type: "authorization_code",
-          redirect_uri: redirect,
-        }),
-      }),
-    );
-    if (typeof body.access_token !== "string") throw new Error("TikTok did not return an access token.");
-    return {
-      accessToken: body.access_token,
-      refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : null,
-      expiresAt: expiryFromSeconds(body.expires_in),
-      providerUserId: typeof body.open_id === "string" ? body.open_id : null,
-    };
-  }
-  if (platform === "google") {
-    const body = await readJson(
-      await fetch("https://oauth2.googleapis.com/token", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_id: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
-          client_secret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-          code,
-          grant_type: "authorization_code",
-          redirect_uri: redirect,
-        }),
-      }),
-    );
-    if (typeof body.access_token !== "string") throw new Error("Google did not return an access token.");
-    return {
-      accessToken: body.access_token,
-      refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : null,
-      expiresAt: expiryFromSeconds(body.expires_in),
-    };
-  }
-  if (platform === "linkedin") {
-    const body = await readJson(
-      await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: redirect,
-          client_id: process.env.LINKEDIN_CLIENT_ID?.trim() ?? "",
-          client_secret: process.env.LINKEDIN_CLIENT_SECRET?.trim() ?? "",
-        }),
-      }),
-    );
-    if (typeof body.access_token !== "string") throw new Error("LinkedIn did not return an access token.");
-    return {
-      accessToken: body.access_token,
-      refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : null,
-      expiresAt: expiryFromSeconds(body.expires_in),
-    };
-  }
-  const basic = Buffer.from(`${process.env.X_CLIENT_ID?.trim() ?? ""}:${process.env.X_CLIENT_SECRET?.trim() ?? ""}`).toString("base64");
-  const body = await readJson(
-    await fetch("https://api.x.com/2/oauth2/token", {
-      method: "POST",
-      headers: {
-        "content-type": "application/x-www-form-urlencoded",
-        authorization: `Basic ${basic}`,
-      },
-      body: new URLSearchParams({
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: redirect,
-        code_verifier: verifier ?? "",
-      }),
-    }),
-  );
-  if (typeof body.access_token !== "string") throw new Error("X did not return an access token.");
+  const body = await requestToken(platform, {
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: redirect,
+    ...(platform === "x" ? { code_verifier: verifier ?? "" } : {}),
+  });
+  if (typeof body.access_token !== "string") throw new Error(`${TOKEN_ENDPOINTS[platform].label} did not return an access token.`);
   return {
     accessToken: body.access_token,
     refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : null,
     expiresAt: expiryFromSeconds(body.expires_in),
+    ...(platform === "tiktok" ? { providerUserId: typeof body.open_id === "string" ? body.open_id : null } : {}),
   };
 }
 
@@ -384,76 +333,14 @@ export async function saveConnectedAccount(businessId: string, platform: Platfor
   );
 }
 
-export async function refreshAccessToken(platform: PlatformId, refreshToken: string): Promise<TokenSet | null> {
+async function refreshAccessToken(platform: PlatformId, refreshToken: string): Promise<TokenSet | null> {
   if (platform === "facebook" || platform === "instagram") return null;
-  if (platform === "tiktok") {
-    const body = await readJson(
-      await fetch("https://open.tiktokapis.com/v2/oauth/token/", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_key: process.env.TIKTOK_CLIENT_KEY?.trim() ?? "",
-          client_secret: process.env.TIKTOK_CLIENT_SECRET?.trim() ?? "",
-          grant_type: "refresh_token",
-          refresh_token: refreshToken,
-        }),
-      }),
-    );
-    if (typeof body.access_token !== "string") return null;
-    return {
-      accessToken: body.access_token,
-      refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : refreshToken,
-      expiresAt: expiryFromSeconds(body.expires_in),
-    };
-  }
-  if (platform === "google") {
-    const body = await readJson(
-      await fetch("https://oauth2.googleapis.com/token", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_id: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
-          client_secret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-          grant_type: "refresh_token",
-          refresh_token: refreshToken,
-        }),
-      }),
-    );
-    if (typeof body.access_token !== "string") return null;
-    return { accessToken: body.access_token, refreshToken, expiresAt: expiryFromSeconds(body.expires_in) };
-  }
-  if (platform === "linkedin") {
-    const body = await readJson(
-      await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          grant_type: "refresh_token",
-          refresh_token: refreshToken,
-          client_id: process.env.LINKEDIN_CLIENT_ID?.trim() ?? "",
-          client_secret: process.env.LINKEDIN_CLIENT_SECRET?.trim() ?? "",
-        }),
-      }),
-    );
-    if (typeof body.access_token !== "string") return null;
-    return {
-      accessToken: body.access_token,
-      refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : refreshToken,
-      expiresAt: expiryFromSeconds(body.expires_in),
-    };
-  }
-  const basic = Buffer.from(`${process.env.X_CLIENT_ID?.trim() ?? ""}:${process.env.X_CLIENT_SECRET?.trim() ?? ""}`).toString("base64");
-  const body = await readJson(
-    await fetch("https://api.x.com/2/oauth2/token", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", authorization: `Basic ${basic}` },
-      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken }),
-    }),
-  );
+  const body = await requestToken(platform, { grant_type: "refresh_token", refresh_token: refreshToken });
   if (typeof body.access_token !== "string") return null;
   return {
     accessToken: body.access_token,
-    refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : refreshToken,
+    // Google keeps using the original refresh token.
+    refreshToken: platform !== "google" && typeof body.refresh_token === "string" ? body.refresh_token : refreshToken,
     expiresAt: expiryFromSeconds(body.expires_in),
   };
 }

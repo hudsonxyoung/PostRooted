@@ -136,10 +136,6 @@ export const INTEGRATIONS: Integration[] = [
   },
 ];
 
-export function integrationsIn(category: IntegrationCategory): Integration[] {
-  return INTEGRATIONS.filter((item) => item.category === category);
-}
-
 export function socialIntegrations(): Integration[] {
-  return integrationsIn("social");
+  return INTEGRATIONS.filter((item) => item.category === "social");
 }

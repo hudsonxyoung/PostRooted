@@ -1,8 +1,9 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
 import { sqlOne } from "@/lib/db";
+import { detailedRouteError } from "@/lib/route-error";
 
 const KINDS = new Set(["purchase", "signup", "lead", "booking", "custom"]);
 
@@ -30,7 +31,6 @@ export async function POST(request: Request) {
     );
     return Response.json({ ok: true });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not save the goal." }, { status });
+    return detailedRouteError(error, "Could not save the goal.");
   }
 }

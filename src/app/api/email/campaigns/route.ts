@@ -1,19 +1,20 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { emailCap, emailUsage, sanitizeEmailHtml, startCampaign, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
+import { requireActivePlan } from "@/lib/plan-access";
+import { requireVerified } from "@/lib/verify";
+import { detailedRouteError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireVerified } = await import("@/lib/verify");
     const blocked = await requireVerified(ctx);
     if (blocked) return blocked;
     if (ctx.demo) {
       return Response.json({ error: "The demo workspace cannot send campaign email." }, { status: 403 });
     }
-    const { requireActivePlan } = await import("@/lib/plan-access");
     const unpaid = requireActivePlan(ctx);
     if (unpaid) return unpaid;
     const body = (await request.json().catch(() => null)) as {
@@ -51,41 +52,31 @@ export async function POST(request: Request) {
 
     const listId = body?.listId || null;
     const tagId = body?.tagId || null;
+    const values = [
+      campaignId,
+      ctx.business.id,
+      name.slice(0, 120),
+      subject.slice(0, 180),
+      body?.preheader?.trim().slice(0, 180) || null,
+      (body?.fromName?.trim() || ctx.business.name).slice(0, 80),
+      replyTo,
+      listId,
+      tagId,
+      html,
+    ];
     if (existing) {
       await sql(
         `update email_campaigns
          set name = $3, subject = $4, preheader = $5, from_name = $6, reply_to = $7, list_id = $8, tag_id = $9, html = $10
          where id = $1 and business_id = $2`,
-        [
-          campaignId,
-          ctx.business.id,
-          name.slice(0, 120),
-          subject.slice(0, 180),
-          body?.preheader?.trim().slice(0, 180) || null,
-          (body?.fromName?.trim() || ctx.business.name).slice(0, 80),
-          replyTo,
-          listId,
-          tagId,
-          html,
-        ],
+        values,
       );
     } else {
       await sql(
         `insert into email_campaigns
           (id, business_id, name, subject, preheader, from_name, reply_to, list_id, tag_id, html, status)
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'draft')`,
-        [
-          campaignId,
-          ctx.business.id,
-          name.slice(0, 120),
-          subject.slice(0, 180),
-          body?.preheader?.trim().slice(0, 180) || null,
-          (body?.fromName?.trim() || ctx.business.name).slice(0, 80),
-          replyTo,
-          listId,
-          tagId,
-          html,
-        ],
+        values,
       );
     }
 
@@ -122,7 +113,6 @@ export async function POST(request: Request) {
 
     return Response.json({ id: campaignId });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not save the campaign." }, { status });
+    return detailedRouteError(error, "Could not save the campaign.");
   }
 }

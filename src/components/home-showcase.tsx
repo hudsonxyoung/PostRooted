@@ -74,7 +74,7 @@ export function HomeShowcase({
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button
           type="button"
-          className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm"
+          className="rounded-lg border border-[var(--line)] bg-white px-4 py-2 text-sm"
           aria-pressed={paused}
           onClick={() => setPaused((value) => !value)}
         >
@@ -140,9 +140,9 @@ function ShowcaseVisual({
 }) {
   if (id === "plan") {
     return (
-      <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#d7eadc,#f3efe6)] p-4 sm:p-6">
-        <img src="/samples/cafe.jpg" alt="Coffee bar example" className="absolute right-4 top-4 h-28 w-40 rounded-2xl object-cover shadow-lg sm:h-36 sm:w-52" />
-        <video src="/samples/coffee-pour.mp4" muted playsInline autoPlay loop aria-label="Sample video of coffee pouring into a cup" className="absolute bottom-4 right-8 hidden h-28 w-40 rounded-2xl object-cover shadow-lg sm:block" />
+      <div className="relative min-h-[22rem] overflow-hidden rounded-xl bg-[linear-gradient(135deg,#d7eadc,#f3efe6)] p-4 sm:p-6">
+        <img src="/samples/cafe.jpg" alt="Coffee bar example" className="absolute right-4 top-4 h-28 w-40 rounded-sm object-cover shadow-lg sm:h-36 sm:w-52" />
+        <video src="/samples/coffee-pour.mp4" muted playsInline autoPlay loop aria-label="Sample video of coffee pouring into a cup" className="absolute bottom-4 right-8 hidden h-28 w-40 rounded-sm object-cover shadow-lg sm:block" />
         <p className="sr-only">Sample video: coffee pouring into a ceramic cup. No speech.</p>
         <div className="relative max-w-md rounded-3xl border border-[var(--line)] bg-white p-4 shadow-lg">
           <p className="text-xs text-[var(--muted)]">Week of Dec 28</p>
@@ -165,15 +165,15 @@ function ShowcaseVisual({
   }
   if (id === "analyze") {
     return (
-      <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#e7f0e4,#f3efe6)] p-4 sm:p-6">
-        <img src="/samples/restaurant.jpg" alt="Restaurant example" className="absolute bottom-4 right-4 h-28 w-44 rounded-2xl object-cover shadow-lg" />
+      <div className="relative min-h-[22rem] overflow-hidden rounded-xl bg-[linear-gradient(135deg,#e7f0e4,#f3efe6)] p-4 sm:p-6">
+        <img src="/samples/restaurant.jpg" alt="Restaurant example" className="absolute bottom-4 right-4 h-28 w-44 rounded-sm object-cover shadow-lg" />
         <div className="grid gap-3 sm:grid-cols-3">
           {[
             ["Instagram", "4,820", "+126"],
             ["Facebook", "3,140", "+48"],
             ["TikTok", "6,205", "+310"],
           ].map(([name, followers, growth]) => (
-            <div key={name} className="rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm">
+            <div key={name} className="rounded-md border border-[var(--line)] bg-white p-4 shadow-sm">
               <p className="text-xs text-[var(--muted)]">{name}</p>
               <p className="serif mt-1 text-3xl">{followers}</p>
               <p className="text-xs text-[var(--pine)]">{growth} followers</p>
@@ -200,15 +200,15 @@ function ShowcaseVisual({
   }
   if (id === "convert") {
     return (
-      <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#f3efe6,#d7eadc)] p-4 sm:p-6">
-        <img src="/samples/boutique.jpg" alt="Boutique example" className="absolute right-5 top-5 h-28 w-40 rounded-2xl object-cover shadow-lg" />
+      <div className="relative min-h-[22rem] overflow-hidden rounded-xl bg-[linear-gradient(135deg,#f3efe6,#d7eadc)] p-4 sm:p-6">
+        <img src="/samples/boutique.jpg" alt="Boutique example" className="absolute right-5 top-5 h-28 w-40 rounded-sm object-cover shadow-lg" />
         <div className="grid max-w-xl gap-3 sm:grid-cols-3">
           {[
             ["Tracked clicks", clicks],
             ["Conversions", conversions],
             ["Sample revenue", "$1,840"],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-3xl bg-white p-4 shadow-sm">
+            <div key={label} className="rounded-md bg-white p-4 shadow-sm">
               <p className="text-xs text-[var(--muted)]">{label}</p>
               <p className="serif mt-1 text-3xl">{value}</p>
             </div>
@@ -228,8 +228,8 @@ function ShowcaseVisual({
   }
   if (id === "email") {
     return (
-      <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#e7f0e4,#f7f1e4)] p-4 sm:p-6">
-        <img src="/samples/pastry.jpg" alt="Pastry example" className="absolute bottom-4 right-4 h-28 w-40 rounded-2xl object-cover shadow-lg" />
+      <div className="relative min-h-[22rem] overflow-hidden rounded-xl bg-[linear-gradient(135deg,#e7f0e4,#f7f1e4)] p-4 sm:p-6">
+        <img src="/samples/pastry.jpg" alt="Pastry example" className="absolute bottom-4 right-4 h-28 w-40 rounded-sm object-cover shadow-lg" />
         <div className="max-w-lg rounded-3xl border border-[var(--line)] bg-white p-4 shadow-lg">
           <p className="text-xs text-[var(--muted)]">Campaign composer</p>
           <p className="serif mt-2 text-2xl">Holiday hours</p>
@@ -240,7 +240,7 @@ function ShowcaseVisual({
               ["Opens", "612"],
               ["Clicks", "148"],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-[var(--paper)] p-3">
+              <div key={label} className="rounded-md bg-[var(--paper)] p-3">
                 <p className="text-[10px] text-[var(--muted)]">{label}</p>
                 <p className="serif text-xl">{value}</p>
               </div>
@@ -251,15 +251,15 @@ function ShowcaseVisual({
     );
   }
   return (
-    <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#d7eadc,#f3efe6)] p-4 sm:p-6">
-      <img src="/samples/salon.jpg" alt="Salon example" className="absolute right-4 top-4 h-28 w-40 rounded-2xl object-cover shadow-lg" />
-      <img src="/samples/pets-cat.jpg" alt="Cat example" className="absolute bottom-4 right-10 h-24 w-32 rounded-2xl object-cover shadow-lg" />
+    <div className="relative min-h-[22rem] overflow-hidden rounded-xl bg-[linear-gradient(135deg,#d7eadc,#f3efe6)] p-4 sm:p-6">
+      <img src="/samples/salon.jpg" alt="Salon example" className="absolute right-4 top-4 h-28 w-40 rounded-sm object-cover shadow-lg" />
+      <img src="/samples/pets-cat.jpg" alt="Cat example" className="absolute bottom-4 right-10 h-24 w-32 rounded-sm object-cover shadow-lg" />
       <div className="max-w-md rounded-3xl border border-[var(--line)] bg-white p-4 shadow-lg">
         <p className="text-sm font-medium">Ashlyn · PostRooted assistant</p>
-        <p className="mt-3 rounded-2xl bg-[var(--paper)] px-3 py-2 text-sm">A salon can post open chairs, share a booking link, and email clients who opted in.</p>
+        <p className="mt-3 rounded-md bg-[var(--paper)] px-3 py-2 text-sm">A salon can post open chairs, share a booking link, and email clients who opted in.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {["Write 3 caption ideas", "Change tone", "Suggest a photo"].map((item) => (
-            <span key={item} className="rounded-full bg-[var(--paper)] px-3 py-1 text-xs">{item}</span>
+            <span key={item} className="rounded-lg bg-[var(--paper)] px-3 py-1 text-xs">{item}</span>
           ))}
         </div>
       </div>

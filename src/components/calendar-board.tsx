@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { PlatformMark } from "@/components/platform-marks";
+import { ApprovePost } from "@/components/approve-post";
 import { DeletePost } from "@/components/delete-post";
 import { LiquidHeart, TabPill } from "@/components/motion";
 import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
@@ -9,7 +10,8 @@ import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 export type CalendarPost = {
   id: string;
   caption: string;
-  status: string;
+  awaitingApproval: boolean;
+  canApprove: boolean;
   scheduledAt: string | null;
   mediaId: string | null;
   mediaKind: string;
@@ -73,6 +75,8 @@ export function CalendarBoard({
     [posts, platform],
   );
 
+  const toApprove = visible.filter((post) => post.canApprove);
+
   const weekStart = startOfWeek(anchor, timeZone);
   const days = Array.from({ length: 7 }, (_, index) => new Date(weekStart.getTime() + index * 86400000));
   const start = parts(days[0].toISOString(), timeZone);
@@ -99,10 +103,10 @@ export function CalendarBoard({
             ]}
             onChange={(id) => setView(id as "day" | "week" | "month")}
           />
-          <button type="button" className="rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-sm" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
+          <button type="button" className="rounded-lg border border-[var(--line)] bg-white px-3 py-1.5 text-sm" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
             Filters
           </button>
-          <a href="#ashlyn" className="rounded-full border border-[var(--gold)] px-3 py-1.5 text-sm text-[var(--gold)]">
+          <a href="#ashlyn" className="rounded-lg border border-[var(--gold)] px-3 py-1.5 text-sm text-[var(--gold)]">
             AI assist
           </a>
         </div>
@@ -117,6 +121,18 @@ export function CalendarBoard({
             ))}
           </select>
         </label>
+      ) : null}
+
+      {toApprove.length > 0 ? (
+        <section aria-labelledby="to-approve" className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-4">
+          <h2 id="to-approve" className="serif text-2xl">Waiting for approval</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">These posts will not go out until you approve them. If the time has passed, approving posts it right away.</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {toApprove.map((post) => (
+              <li key={post.id}><PostCard post={post} timeZone={timeZone} showDate /></li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <div className="md:hidden">
@@ -220,19 +236,21 @@ function Agenda({ posts, timeZone }: { posts: CalendarPost[]; timeZone: string }
   );
 }
 
-function PostCard({ post, timeZone, compact = false }: { post: CalendarPost; timeZone: string; compact?: boolean }) {
+function PostCard({ post, timeZone, compact = false, showDate = false }: { post: CalendarPost; timeZone: string; compact?: boolean; showDate?: boolean }) {
   const when = post.scheduledAt ? parts(post.scheduledAt, timeZone) : null;
-  const time = when ? new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(post.scheduledAt!)) : "Unscheduled";
+  const time = when ? new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", ...(showDate ? { month: "short", day: "numeric" } : {}) }).format(new Date(post.scheduledAt!)) : "Unscheduled";
   return (
     <article className="rounded-2xl border border-[var(--line)] border-l-4 border-l-[var(--pine-dark)] bg-white p-2 shadow-sm">
       <p className="text-xs font-semibold text-[var(--pine)]">{time}</p>
+      {post.awaitingApproval ? <p className="text-xs text-[var(--gold)]">Waiting for approval</p> : null}
       {post.mediaId && !compact ? (
         <div className="relative mt-2 overflow-hidden rounded-xl">
           <img src={`/api/media/${post.mediaId}`} alt="" className="h-20 w-full object-cover" />
-          {post.mediaKind === "video" ? <span className="absolute left-2 top-2 rounded-full bg-[var(--ink)] px-2 py-0.5 text-[10px] text-white">Video</span> : null}
+          {post.mediaKind === "video" ? <span className="absolute left-2 top-2 rounded-sm bg-[var(--ink)] px-2 py-0.5 text-[10px] text-white">Video</span> : null}
         </div>
       ) : null}
       <p className={`mt-2 text-sm leading-5 ${compact ? "truncate" : "line-clamp-3"}`}>{post.caption}</p>
+      {post.canApprove ? <ApprovePost id={post.id} /> : null}
       <div className="mt-2 flex items-center justify-between gap-2">
         <LiquidHeart />
         <DeletePost id={post.id} />

@@ -5,17 +5,16 @@ import { isPlatform, type PlatformId } from "@/lib/platforms";
 import { sniffMediaMime } from "@/lib/media-store";
 import { limitsFor, postsThisMonth } from "@/lib/plan-guard";
 import { safeHttpUrl } from "@/lib/urls";
+import { requireActivePlan } from "@/lib/plan-access";
+import { requireVerified } from "@/lib/verify";
+import { routeError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireVerified } = await import("@/lib/verify");
-    const blocked = await requireVerified(ctx);
+    const blocked = (await requireVerified(ctx)) ?? requireActivePlan(ctx);
     if (blocked) return blocked;
-    const { requireActivePlan } = await import("@/lib/plan-access");
-    const unpaid = requireActivePlan(ctx);
-    if (unpaid) return unpaid;
     const form = await request.formData();
     const caption = String(form.get("caption") ?? "").trim();
     const brief = String(form.get("brief") ?? "").trim();
@@ -171,8 +170,7 @@ export async function DELETE(request: Request) {
     await sql("delete from posts where id = $1 and business_id = $2", [post.id, ctx.business.id]);
     return Response.json({ ok: true });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not delete the post." }, { status: 500 });
+    return routeError(error, "Could not delete the post.");
   }
 }
 
@@ -188,8 +186,7 @@ export async function GET() {
     );
     return Response.json({ posts });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not load posts." }, { status: 500 });
+    return routeError(error, "Could not load posts.");
   }
 }
 

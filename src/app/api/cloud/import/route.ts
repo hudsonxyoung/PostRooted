@@ -1,4 +1,4 @@
-import { assertCanImportMedia, assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertCanImportMedia, assertWritable, requireBusiness } from "@/lib/auth";
 import { downloadImportItem, updateJob, type ImportItem } from "@/lib/cloud-download";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
@@ -6,17 +6,16 @@ import { limitsFor, storageUsed } from "@/lib/plan-guard";
 import { saveMedia } from "@/lib/media-store";
 import { SAMPLE_LIBRARY } from "@/lib/sample-library";
 import { readFile } from "node:fs/promises";
+import { requireActivePlan } from "@/lib/plan-access";
+import { requireVerified } from "@/lib/verify";
+import { routeError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
     assertCanImportMedia(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
-    const unpaid = requireActivePlan(ctx);
-    if (unpaid) return unpaid;
-    const { requireVerified } = await import("@/lib/verify");
-    const blocked = await requireVerified(ctx);
+    const blocked = requireActivePlan(ctx) ?? (await requireVerified(ctx));
     if (blocked) return blocked;
     const limits = limitsFor(ctx);
     if (!ctx.demo && !limits.cloudImports) {
@@ -36,8 +35,7 @@ export async function POST(request: Request) {
     void runImport(jobId, ctx.business.id, ctx.demo, items);
     return Response.json({ jobId });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not start the import." }, { status: 500 });
+    return routeError(error, "Could not start the import.");
   }
 }
 

@@ -1,11 +1,12 @@
-import { assertCanImportMedia, AuthError, requireBusiness } from "@/lib/auth";
+import { assertCanImportMedia, requireBusiness } from "@/lib/auth";
 import { usableCloudToken } from "@/lib/cloud-oauth";
+import { requireActivePlan } from "@/lib/plan-access";
+import { routeError } from "@/lib/route-error";
 
 export async function POST() {
   try {
     const ctx = await requireBusiness();
     assertCanImportMedia(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
     const unpaid = requireActivePlan(ctx);
     if (unpaid) return unpaid;
     if (ctx.demo) return Response.json({ error: "Demo mode uses the sample picker." }, { status: 400 });
@@ -22,8 +23,7 @@ export async function POST() {
     }
     return Response.json({ id: body.id, pickerUri: `${body.pickerUri}/autoclose`, pollingConfig: body.pollingConfig ?? null });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not start Google Photos." }, { status: 500 });
+    return routeError(error, "Could not start Google Photos.");
   }
 }
 
@@ -31,7 +31,6 @@ export async function GET(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertCanImportMedia(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
     const unpaid = requireActivePlan(ctx);
     if (unpaid) return unpaid;
     const sessionId = new URL(request.url).searchParams.get("id") ?? "";
@@ -80,7 +79,6 @@ export async function GET(request: Request) {
     }).catch(() => undefined);
     return Response.json({ ready: true, items });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not read the Google Photos selection." }, { status: 500 });
+    return routeError(error, "Could not read the Google Photos selection.");
   }
 }

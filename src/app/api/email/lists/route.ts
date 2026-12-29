@@ -1,6 +1,7 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { detailedRouteError, routeError } from "@/lib/route-error";
 
 export async function DELETE(request: Request) {
   try {
@@ -13,8 +14,7 @@ export async function DELETE(request: Request) {
     await sql("delete from email_lists where id = $1 and business_id = $2", [body.id, ctx.business.id]);
     return Response.json({ ok: true });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not remove the list." }, { status: 500 });
+    return routeError(error, "Could not remove the list.");
   }
 }
 
@@ -28,7 +28,6 @@ export async function POST(request: Request) {
     await sql("insert into email_lists (id, business_id, name) values ($1, $2, $3)", [id("lst"), ctx.business.id, name.slice(0, 80)]);
     return Response.json({ ok: true });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not create the list." }, { status });
+    return detailedRouteError(error, "Could not create the list.");
   }
 }

@@ -29,7 +29,7 @@ export default async function OverviewPage() {
           <h1 className="serif text-4xl">Overview</h1>
           <p className="mt-1 text-[var(--muted)]">Last 30 days across every connected account.</p>
         </div>
-        <Link href="/app/compose" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">New post</Link>
+        <Link href="/app/compose" className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white">New post</Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Impressions" value={formatNumber(totals.impressions)} />

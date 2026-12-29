@@ -1,5 +1,6 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { requireBusiness } from "@/lib/auth";
 import { sqlOne } from "@/lib/db";
+import { routeError } from "@/lib/route-error";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
@@ -19,7 +20,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       error: job.error,
     });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not read import progress." }, { status: 500 });
+    return routeError(error, "Could not read import progress.");
   }
 }

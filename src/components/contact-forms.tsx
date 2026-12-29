@@ -92,7 +92,7 @@ export function ContactForms({
         <form onSubmit={addList} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
           <h2 className="serif text-2xl">New list</h2>
           <input name="name" required placeholder="List name" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
-          <button type="submit" className="rounded-full border border-[var(--line)] px-4 py-2 text-sm">Create list</button>
+          <button type="submit" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Create list</button>
         </form>
         <form onSubmit={importCsv} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
           <h2 className="serif text-2xl">Import CSV</h2>
