@@ -1,4 +1,5 @@
-import { PLAN_LIMITS, PLATFORM_META, PLATFORMS } from "@/lib/platforms";
+import { INTEGRATIONS } from "@/lib/integrations";
+import { PLAN_LIMITS } from "@/lib/platforms";
 
 export const HELP_FALLBACK =
   "I'm Ashlyn, PostRooted's assistant. I can help with plans, publishing, analytics, links, email campaigns, and how a shop or studio would use them. Try asking about a bakery, restaurant, or salon, or open the read-only demo. You can also start at /signup or read /privacy.";
@@ -7,10 +8,12 @@ export function helpKnowledge(): string {
   const plans = Object.values(PLAN_LIMITS)
     .map((plan) => `${plan.label}: $${plan.price}/month, ${plan.accounts} accounts, ${plan.seats} seats, ${plan.postsPerMonth ?? "unlimited"} posts a month, ${plan.emails} campaign emails, ${plan.contacts} contacts, analytics ${plan.analyticsDays == null ? "unlimited" : `${plan.analyticsDays} days`}, cloud imports ${plan.cloudImports ? "yes" : "device upload only"}, bio ${plan.bio ? "yes" : "no"}, approvals ${plan.approvals ? "yes" : "no"}. ${plan.blurb}`)
     .join(" ");
-  const platforms = PLATFORMS.map((platform) => PLATFORM_META[platform].name).join(", ");
+  const platforms = INTEGRATIONS.filter((item) => item.status === "available")
+    .map((item) => `${item.name} (${item.description})`)
+    .join(" ");
   return [
     "PostRooted is a social scheduling, analytics, and email campaign app for shops, studios, restaurants, salons, bakeries, and local teams.",
-    `Supported platforms: ${platforms}.`,
+    `Integrations: ${platforms} The full list is at /integrations.`,
     "Publishing: one calendar and queue can schedule a post to connected accounts.",
     "Analytics: engagement, followers, and click-to-conversion figures.",
     "Links: a bio page, tracked links, and conversion tracking. New links add pr_click; older sprout_click links still track.",
@@ -50,8 +53,8 @@ const CANNED: { keys: string[]; answer: string }[] = [
     answer: `Starter is $${PLAN_LIMITS.starter.price}/month: 3 accounts, 1 seat, 30 posts, 30-day analytics, device uploads, 10 links, 1 conversion goal, and ${PLAN_LIMITS.starter.emails.toLocaleString()} emails. Growth is $${PLAN_LIMITS.growth.price}/month and is the most popular plan: 6 accounts, 3 seats, 150 posts, 1 year of analytics, cloud imports, bio page, conversions, and ${PLAN_LIMITS.growth.emails.toLocaleString()} emails. Pro is $${PLAN_LIMITS.pro.price}/month: 12 accounts with more than one per platform, 10 seats, unlimited posts and history, approvals, white-label reports, and ${PLAN_LIMITS.pro.emails.toLocaleString()} emails. Ashlyn gives AI answers on every plan and to signed-out visitors. Compare them at /pricing.`,
   },
   {
-    keys: ["platform", "instagram", "facebook", "tiktok", "linkedin", "google"],
-    answer: "PostRooted supports Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X.",
+    keys: ["platform", "integration", "integrations", "instagram", "facebook", "tiktok", "linkedin", "google", "dropbox", "stripe", "resend"],
+    answer: `PostRooted connects ${INTEGRATIONS.filter((item) => item.category === "social").map((item) => item.name).join(", ")}. Media, email, conversion, and billing connections are listed at /integrations.`,
   },
   {
     keys: ["demo", "sample", "harbor"],

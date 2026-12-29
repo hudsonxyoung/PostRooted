@@ -25,7 +25,8 @@ export default async function HomePage() {
             Schedule the post. See what the click became.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-            PostRooted keeps Instagram, Facebook, TikTok, Google Business Profile, LinkedIn, and X on one calendar, then follows each link through to a conversion.
+            PostRooted keeps all your social channels on one calendar, then follows each link through to a conversion.{" "}
+            <Link href="/integrations" className="text-[var(--pine)] underline">See all integrations →</Link>
           </p>
           <div className="mt-8">
             <Button href="/signup">Start free</Button>

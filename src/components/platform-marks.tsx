@@ -1,4 +1,5 @@
-import { PLATFORM_META, PLATFORMS, type PlatformId } from "@/lib/platforms";
+import { socialIntegrations } from "@/lib/integrations";
+import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 
 function MarkIcon({ platform }: { platform: PlatformId }) {
   const color = PLATFORM_META[platform].color;
@@ -51,10 +52,10 @@ function MarkIcon({ platform }: { platform: PlatformId }) {
 export function PlatformMarks() {
   return (
     <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-6">
-      {PLATFORMS.map((platform) => (
-        <div key={platform} className="flex items-center gap-2 text-sm text-[var(--ink)]">
-          <MarkIcon platform={platform} />
-          <span>{PLATFORM_META[platform].name}</span>
+      {socialIntegrations().map((item) => (
+        <div key={item.id} className="flex items-center gap-2 text-sm text-[var(--ink)]">
+          <MarkIcon platform={item.logo as PlatformId} />
+          <span>{item.name}</span>
         </div>
       ))}
     </div>
