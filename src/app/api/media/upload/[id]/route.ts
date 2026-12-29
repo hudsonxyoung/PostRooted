@@ -6,6 +6,9 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
     const { id } = await context.params;
     const upload = await sqlOne<{ id: string }>("select id from media_uploads where id = $1 and business_id = $2", [id, ctx.business.id]);
     if (!upload) return Response.json({ error: "Upload not found." }, { status: 404 });
@@ -30,6 +33,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
     const { id } = await context.params;
     const upload = await sqlOne<{ filename: string; source: string }>(
       "select filename, source from media_uploads where id = $1 and business_id = $2",

@@ -1,5 +1,6 @@
 import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
+import { decryptSecret } from "@/lib/crypto-store";
 import { saveConnectedAccount, type OAuthChoice } from "@/lib/oauth";
 import { isPlatform } from "@/lib/platforms";
 
@@ -7,6 +8,7 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
+    await sql("delete from oauth_pending where expires_at < now()");
     const body = (await request.json().catch(() => null)) as { pending?: string; externalId?: string } | null;
     const pending = await sqlOne<{ platform: string; payload: string; expires_at: string; user_id: string }>(
       "select platform, payload, expires_at, user_id from oauth_pending where id = $1 and business_id = $2",
@@ -16,7 +18,9 @@ export async function POST(request: Request) {
       return Response.json({ error: "That account choice expired. Connect again." }, { status: 400 });
     }
     if (!isPlatform(pending.platform)) return Response.json({ error: "Unknown platform." }, { status: 400 });
-    const choices = JSON.parse(pending.payload) as OAuthChoice[];
+    const payload = await decryptSecret(pending.payload);
+    if (!payload) return Response.json({ error: "That account choice expired. Connect again." }, { status: 400 });
+    const choices = JSON.parse(payload) as OAuthChoice[];
     const choice = choices.find((item) => item.externalId === body?.externalId);
     if (!choice) return Response.json({ error: "Choose one of the returned accounts." }, { status: 400 });
     await saveConnectedAccount(ctx.business.id, pending.platform, choice);

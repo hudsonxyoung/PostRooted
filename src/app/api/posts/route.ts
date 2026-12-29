@@ -13,9 +13,9 @@ export async function POST(request: Request) {
     const { requireVerified } = await import("@/lib/verify");
     const blocked = await requireVerified(ctx);
     if (blocked) return blocked;
-    if (ctx.business.plan_status !== "active") {
-      return Response.json({ error: "Choose a plan before scheduling posts." }, { status: 402 });
-    }
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
     const form = await request.formData();
     const caption = String(form.get("caption") ?? "").trim();
     const brief = String(form.get("brief") ?? "").trim();

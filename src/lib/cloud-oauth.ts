@@ -102,10 +102,22 @@ export async function usableCloudToken(businessId: string, provider: CloudProvid
     [businessId, provider],
   );
   if (!row) return null;
-  const access = await decryptSecret(row.access_token);
+  const { reencryptSecret } = await import("./crypto-store");
+  const upgradedAccess = await reencryptSecret(row.access_token);
+  const upgradedRefresh = await reencryptSecret(row.refresh_token);
+  if (upgradedAccess !== row.access_token || upgradedRefresh !== row.refresh_token) {
+    await sql(
+      `update cloud_connections set access_token = $3, refresh_token = $4
+       where business_id = $1 and provider = $2
+         and access_token is not distinct from $5
+         and refresh_token is not distinct from $6`,
+      [businessId, provider, upgradedAccess, upgradedRefresh, row.access_token, row.refresh_token],
+    );
+  }
+  const access = await decryptSecret(upgradedAccess);
   const expires = row.expires_at ? new Date(row.expires_at).getTime() : 0;
   if (access && (!expires || expires - Date.now() > 60_000)) return access;
-  const refresh = await decryptSecret(row.refresh_token);
+  const refresh = await decryptSecret(upgradedRefresh);
   if (!refresh) return access;
   const next = await refreshCloudToken(provider, refresh);
   await saveCloudToken(businessId, provider, next.access, next.refresh ?? refresh, next.expiresIn);

@@ -13,9 +13,9 @@ export async function POST(request: Request) {
     if (ctx.demo) {
       return Response.json({ error: "The demo workspace cannot send campaign email." }, { status: 403 });
     }
-    if (ctx.business.plan_status !== "active") {
-      return Response.json({ error: "Choose a plan before sending campaigns." }, { status: 402 });
-    }
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
     const body = (await request.json().catch(() => null)) as {
       id?: string;
       name?: string;

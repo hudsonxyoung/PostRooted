@@ -8,6 +8,12 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
+    const { requireVerified } = await import("@/lib/verify");
+    const unverified = await requireVerified(ctx);
+    if (unverified) return unverified;
     const body = (await request.json().catch(() => null)) as {
       label?: string;
       destination?: string;

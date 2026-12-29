@@ -9,6 +9,11 @@ export async function GET(request: Request, context: { params: Promise<{ provide
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) {
+      return NextResponse.redirect(new URL("/app/billing", request.url));
+    }
     if (!limitsFor(ctx).cloudImports) {
       return NextResponse.redirect(new URL("/app/media?notice=" + encodeURIComponent("Cloud imports are included on Growth and Pro."), request.url));
     }

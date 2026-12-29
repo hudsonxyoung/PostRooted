@@ -1,5 +1,6 @@
 import type { BusinessContext } from "./auth";
 import { allowHit } from "./rate-limit";
+import { planAllowsPaidFeatures } from "./plan-access";
 import { requireVerified } from "./verify";
 
 export const CONFIRM_HOURLY_CAP = 20;
@@ -8,7 +9,7 @@ export const CONFIRM_DAILY_CAP = 100;
 export async function requireContactAccess(ctx: BusinessContext): Promise<Response | null> {
   const unverified = await requireVerified(ctx);
   if (unverified) return unverified;
-  if (!ctx.demo && ctx.business.plan_status !== "active") {
+  if (!planAllowsPaidFeatures(ctx)) {
     return Response.json({ error: "Choose a plan before adding email contacts." }, { status: 402 });
   }
   return null;

@@ -1,11 +1,13 @@
 import { Card } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
-import { sqlOne } from "@/lib/db";
+import { decryptSecret } from "@/lib/crypto-store";
+import { sql, sqlOne } from "@/lib/db";
 import type { OAuthChoice } from "@/lib/oauth";
 import { OAuthSelectForm } from "./select-form";
 
 export default async function OAuthSelectPage({ searchParams }: { searchParams: Promise<{ pending?: string }> }) {
   const ctx = await requireBusiness();
+  await sql("delete from oauth_pending where expires_at < now()");
   const { pending } = await searchParams;
   const row = pending
     ? await sqlOne<{ platform: string; payload: string; user_id: string }>(
@@ -13,7 +15,8 @@ export default async function OAuthSelectPage({ searchParams }: { searchParams: 
         [pending, ctx.business.id],
       )
     : null;
-  const choices = row && row.user_id === ctx.user.id ? (JSON.parse(row.payload) as OAuthChoice[]) : [];
+  const payload = row && row.user_id === ctx.user.id ? await decryptSecret(row.payload) : null;
+  const choices = payload ? (JSON.parse(payload) as OAuthChoice[]) : [];
   return (
     <div className="max-w-xl space-y-4">
       <h1 className="serif text-4xl">Choose an account</h1>
