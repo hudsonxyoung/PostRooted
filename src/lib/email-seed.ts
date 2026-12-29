@@ -15,7 +15,7 @@ export async function ensureEmailDemo(): Promise<void> {
   await sql(
     `update businesses
      set physical_address = coalesce(physical_address, '18 Harbor Street, Portland, ME 04101'),
-         email_from_name = coalesce(email_from_name, 'Harbor & Pine'),
+         email_from_name = coalesce(email_from_name, 'Demo Business'),
          brand_color = '#1f6b4a'
      where id = $1`,
     [DEMO],
@@ -92,9 +92,9 @@ export async function ensureEmailDemo(): Promise<void> {
     `insert into email_campaigns
       (id, business_id, name, subject, preheader, from_name, reply_to, list_id, html, status, scheduled_at, sent_at)
      values
-      ('cmp_holiday', $1, 'Holiday hours', 'Holiday hours at Harbor & Pine', 'Open 7am to 4pm this week', 'Harbor & Pine', 'hello@harborandpine.example', 'lst_regulars',
+      ('cmp_holiday', $1, 'Holiday hours', 'Holiday hours this week', 'Open 7am to 4pm this week', 'Demo Business', 'hello@harborandpine.example', 'lst_regulars',
        '<h1>Holiday hours</h1><p>Hi {{first_name}}, we are open 7am to 4pm this week.</p>', 'sent', $2, $2),
-      ('cmp_class', $1, 'Cupping class', 'Saturday cupping class', 'Eight seats left', 'Harbor & Pine', 'hello@harborandpine.example', 'lst_regulars',
+      ('cmp_class', $1, 'Cupping class', 'Saturday cupping class', 'Eight seats left', 'Demo Business', 'hello@harborandpine.example', 'lst_regulars',
        '<h1>Saturday cupping</h1><p>Hi {{first_name}}, six coffees and no jargon.</p>', 'sent', $3, $3)
      on conflict (id) do nothing`,
     [DEMO, daysAgo(4), daysAgo(9)],

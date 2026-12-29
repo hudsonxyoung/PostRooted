@@ -8,7 +8,7 @@ export function ProductPreview({ sample }: { sample: Sample }) {
   return (
     <div className="overflow-hidden rounded-[2rem] border border-[var(--line)] bg-[var(--card)] shadow-[0_20px_50px_rgba(28,23,20,0.08)]">
       <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-3 text-sm">
-        <span className="font-medium">Harbor & Pine Coffee</span>
+        <span className="font-medium">Demo Business</span>
         <span className="text-[var(--muted)]">Sample workspace</span>
       </div>
       <div className="grid gap-4 p-5 sm:grid-cols-2">
@@ -42,7 +42,7 @@ export function ProductPreview({ sample }: { sample: Sample }) {
 export function CalendarPreview({ sample }: { sample: Sample }) {
   return (
     <div className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-5">
-      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">Harbor & Pine queue</p>
+      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">Demo queue</p>
       <ul className="mt-4 space-y-3">
         {sample.queue.map((post) => (
           <li key={post.caption} className="rounded-2xl bg-[var(--paper)] p-3">
@@ -82,7 +82,7 @@ export function LinksPreview({ sample }: { sample: Sample }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
       <div className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-5 text-center">
-        <p className="serif text-2xl">{sample.bio?.headline ?? "Harbor & Pine Coffee"}</p>
+        <p className="serif text-2xl">{sample.bio?.headline ?? "Demo Business"}</p>
         <p className="mt-2 text-sm text-[var(--muted)]">{sample.bio?.bio}</p>
         <div className="mt-4 space-y-2">
           {sample.bioLinks.map((link) => (
@@ -130,7 +130,7 @@ export function ReportsPreview({ sample }: { sample: Sample }) {
 export function TeamPreview() {
   return (
     <div className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-5">
-      <p className="serif text-2xl">Harbor & Pine team</p>
+      <p className="serif text-2xl">Your team</p>
       <ul className="mt-4 space-y-3 text-sm">
         <li className="flex justify-between"><span>Sample workspace</span><span className="text-[var(--muted)]">Read-only demo</span></li>
         <li className="flex justify-between"><span>Owner</span><span className="text-[var(--muted)]">Plans, invites, accounts</span></li>

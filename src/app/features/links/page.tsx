@@ -16,7 +16,7 @@ export default async function LinksFeaturePage() {
         <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Links and bio</p>
         <h1 className="serif mt-3 max-w-3xl text-5xl leading-tight">A bio page, tracked links, and the conversion that follows.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          Harbor & Pine’s public bio page is <Link href="/b/harbor-pine" className="underline">/b/harbor-pine</Link>. Clicks and conversions below are the sample totals.
+          The demo’s public bio page is <Link href="/b/harbor-pine" className="underline">/b/harbor-pine</Link>. Clicks and conversions below are the sample totals.
         </p>
         <div className="mt-10"><LinksPreview sample={sample} /></div>
       </main>

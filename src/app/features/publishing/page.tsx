@@ -17,7 +17,7 @@ export default async function PublishingFeaturePage() {
         <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Publishing</p>
         <h1 className="serif mt-3 max-w-3xl text-5xl leading-tight">Schedule once, then let the queue publish.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          A post can target any connected account. The sample queue below is the live Harbor & Pine schedule, including the platforms on each post.
+          A post can target any connected account. The sample queue below is the live demo schedule, including the platforms on each post.
         </p>
         <div className="mt-10 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <CalendarPreview sample={sample} />

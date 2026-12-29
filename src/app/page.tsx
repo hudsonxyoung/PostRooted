@@ -1,23 +1,10 @@
 import Link from "next/link";
 import { HelpChat } from "@/components/help-chat";
 import { DemoButton, MarketingHeader } from "@/components/marketing-header";
-import { AnalyticsPreview, LinksPreview, ReportsPreview } from "@/components/marketing-preview";
+import { HeroVisual, LinksExample, ResultsExample, WeekCalendar } from "@/components/home-demo";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui";
-import { loadMarketingSample } from "@/lib/marketing";
-import { PLAN_LIMITS, PLATFORM_META, PLATFORMS, type PlatformId } from "@/lib/platforms";
-import { formatNumber, formatWhen } from "@/lib/queries";
-
-export const dynamic = "force-dynamic";
-
-const POST_PHOTOS = ["coffee", "pastry", "cafe", "bakery"];
-
-const BUSINESSES = [
-  ["coffee", "Coffee shops", "Post the new roast before the morning rush."],
-  ["bakery", "Bakeries", "Show what came out of the oven today."],
-  ["salon", "Salons", "Fill the open chair on a slow afternoon."],
-  ["restaurant", "Restaurants", "Get the weekend special in front of regulars."],
-];
+import { PLAN_LIMITS, PLATFORM_META, PLATFORMS } from "@/lib/platforms";
 
 const EXTRAS = [
   ["/features/email", "Email campaigns", "Send to the list that opted in, and see opens and clicks."],
@@ -36,9 +23,7 @@ function StartButton() {
   );
 }
 
-export default async function HomePage() {
-  const sample = await loadMarketingSample();
-
+export default function HomePage() {
   return (
     <div className="min-h-screen">
       <MarketingHeader />
@@ -56,29 +41,7 @@ export default async function HomePage() {
               <DemoButton />
             </div>
 
-            <figure className="mt-12 rounded-3xl bg-[var(--card)] p-4 text-left text-[var(--ink)] shadow-2xl sm:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="serif text-xl">Harbor &amp; Pine Coffee</p>
-                <p className="text-sm text-[var(--muted)]">
-                  {formatNumber(sample.pipe.clicks)} link clicks and {formatNumber(sample.pipe.conversions)} conversions in the last 30 days
-                </p>
-              </div>
-              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {sample.queue.slice(0, 3).map((post, index) => (
-                  <li key={post.caption} className="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
-                    <img src={`/samples/${POST_PHOTOS[index % POST_PHOTOS.length]}.jpg`} alt="" className="h-28 w-full object-cover sm:h-40" />
-                    <div className="p-3">
-                      <p className="text-xs font-bold text-[var(--pine)]">{formatWhen(post.scheduled_at)}</p>
-                      <p className="mt-1 line-clamp-2 text-sm">{post.caption}</p>
-                      <p className="mt-2 text-xs text-[var(--muted)]">
-                        {post.platforms.split(",").filter(Boolean).map((id) => PLATFORM_META[id as PlatformId]?.name ?? id).join(", ")}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <figcaption className="mt-3 text-xs text-[var(--muted)]">Sample data from our demo workspace.</figcaption>
-            </figure>
+            <HeroVisual />
           </div>
         </section>
 
@@ -91,16 +54,9 @@ export default async function HomePage() {
         </section>
 
         <section className={`${wrap} py-20`}>
-          <h2 className={`${heading} max-w-xl`}>Made for people who run the shop and the social accounts</h2>
-          <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {BUSINESSES.map(([photo, name, line]) => (
-              <li key={name}>
-                <img src={`/samples/${photo}.jpg`} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover" />
-                <h3 className="serif mt-3 text-lg">{name}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{line}</p>
-              </li>
-            ))}
-          </ul>
+          <h2 className={heading}>One calendar for every account you post to</h2>
+          <p className="mt-4 max-w-xl leading-7">Write a post once, pick where it goes, and see your whole week at a glance.</p>
+          <WeekCalendar />
         </section>
 
         <section className="bg-[var(--paper-2)]">
@@ -110,7 +66,7 @@ export default async function HomePage() {
               <p className="mt-4 max-w-lg leading-7">Put tracked links in your posts and bio page, then see which ones led to an order or a booking.</p>
               <Link href="/features/links" className="mt-5 inline-block font-bold text-[var(--pine)] underline underline-offset-4">How links work</Link>
             </div>
-            <LinksPreview sample={sample} />
+            <LinksExample />
           </div>
         </section>
 
@@ -121,10 +77,7 @@ export default async function HomePage() {
               <p className="mt-4 max-w-lg leading-7">Followers, clicks, and your top posts sit side by side, so planning next week takes less guessing.</p>
               <Link href="/features/analytics" className="mt-5 inline-block font-bold text-[var(--pine)] underline underline-offset-4">See analytics</Link>
             </div>
-            <div className="space-y-4">
-              <AnalyticsPreview sample={sample} />
-              <ReportsPreview sample={sample} />
-            </div>
+            <ResultsExample />
           </div>
         </section>
 
@@ -160,7 +113,7 @@ export default async function HomePage() {
         <section className="bg-[var(--pine)] text-white">
           <div className={`${wrap} flex flex-col items-center gap-6 py-16 text-center`}>
             <h2 className={heading}>Have a look around before you sign up</h2>
-            <p className="max-w-lg text-white/90">The demo is a sample coffee shop. Nothing in it is actually posted.</p>
+            <p className="max-w-lg text-white/90">The demo uses sample data. Nothing in it is actually posted.</p>
             <div className="flex flex-wrap justify-center gap-3">
               <StartButton />
               <DemoButton />

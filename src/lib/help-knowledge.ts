@@ -19,7 +19,7 @@ export function helpKnowledge(): string {
     "Team: owners and admins invite teammates. Members see only their business.",
     `Plans: ${plans} There is no annual price in the current config. Prices are placeholders until billing is configured.`,
     "Without Stripe keys, choosing a plan activates it immediately.",
-    "Open Demo starts a read-only Harbor & Pine sample workspace, a coffee shop example. It cannot change plans, teammates, accounts, or real businesses.",
+    "Open Demo starts a read-only sample workspace. It cannot change plans, teammates, accounts, or real businesses.",
     "Getting started: create a business at /signup, choose a plan, then connect accounts.",
     "Live social publishing stays in sample-data mode until each platform's developer app is approved and its keys are added.",
     "Privacy: PostRooted stores account details, business profile, scheduled posts, encrypted connected-account tokens, email contacts a business imports, and analytics needed to run the service. It does not sell personal data. Details are on /privacy, /terms, and /data-deletion.",
@@ -32,12 +32,12 @@ const CANNED: { keys: string[]; answer: string }[] = [
   {
     keys: ["bakery", "baker", "pastry", "cake"],
     answer:
-      "A bakery can queue the morning pastry post to Instagram, Facebook, and the other connected accounts, put the order-ahead link on the bio page, and see which post led to a click. It can also email regulars who opted in about a weekend special, with an unsubscribe link on every campaign. Open the Harbor & Pine demo to see the same flow on sample data, or start at /signup.",
+      "A bakery can queue the morning pastry post to Instagram, Facebook, and the other connected accounts, put the order-ahead link on the bio page, and see which post led to a click. It can also email regulars who opted in about a weekend special, with an unsubscribe link on every campaign. Open the demo to see the same flow on sample data, or start at /signup.",
   },
   {
     keys: ["restaurant", "cafe", "coffee", "menu", "diner"],
     answer:
-      "A restaurant can schedule the week's specials once, track which post or bio link led to an order or reservation click, and send a campaign to guests who opted in. The weekly report pulls those results together. The read-only demo is a coffee shop sample if you want to look around first.",
+      "A restaurant can schedule the week's specials once, track which post or bio link led to an order or reservation click, and send a campaign to guests who opted in. The weekly report pulls those results together. The read-only demo has sample data if you want to look around first.",
   },
   {
     keys: ["salon", "spa", "barber", "stylist", "appointment"],
@@ -54,7 +54,7 @@ const CANNED: { keys: string[]; answer: string }[] = [
   },
   {
     keys: ["demo", "sample", "harbor"],
-    answer: "Open Demo starts a read-only Harbor & Pine sample workspace. It cannot change a real business.",
+    answer: "Open Demo starts a read-only sample workspace. It cannot change a real business.",
   },
   {
     keys: ["start", "signup", "sign up", "getting started", "account"],

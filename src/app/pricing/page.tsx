@@ -17,7 +17,7 @@ const ROWS = [
 
 const FAQ = [
   ["Are these prices final?", "No. Starter, Growth, and Pro are placeholder monthly prices until billing is configured."],
-  ["Can I try it without an account?", "Yes. Open Demo starts a read-only Harbor & Pine sample workspace."],
+  ["Can I try it without an account?", "Yes. Open Demo starts a read-only sample workspace."],
   ["What happens without Stripe keys?", "Choosing a plan activates it immediately so the rest of the product can be tried."],
   ["Do live social networks work yet?", "Publishing stays in sample-data mode until each platform’s developer app is approved and its keys are added."],
 ];

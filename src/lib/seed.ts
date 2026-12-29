@@ -133,6 +133,14 @@ async function refreshDemoPresentation(): Promise<void> {
   await retireLegacySeedAccounts();
   await rotateLegacyDemoSecrets();
   await sql("update businesses set is_demo = true where id = $1", [DEMO_BUSINESS_ID]);
+  // Show a neutral name in the demo, including on databases seeded earlier.
+  await sql("update businesses set name = 'Demo Business' where id = $1", [DEMO_BUSINESS_ID]);
+  await sql("update businesses set email_from_name = 'Demo Business' where id = $1 and email_from_name = 'Harbor & Pine'", [DEMO_BUSINESS_ID]);
+  await sql("update social_accounts set display_name = 'Demo Business' where business_id = $1", [DEMO_BUSINESS_ID]);
+  await sql("update social_accounts set handle = 'yourbusiness' where business_id = $1 and handle in ('harborandpine', 'Harbor & Pine Coffee')", [DEMO_BUSINESS_ID]);
+  await sql("update social_accounts set handle = 'your-business' where business_id = $1 and handle = 'harbor-pine-coffee'", [DEMO_BUSINESS_ID]);
+  await sql("update bio_pages set headline = 'Demo Business', bio = 'A short line about what you do and where to find you.' where business_id = $1", [DEMO_BUSINESS_ID]);
+  await sql("update email_campaigns set from_name = 'Demo Business', subject = replace(subject, 'Harbor & Pine', 'Demo Business') where business_id = $1", [DEMO_BUSINESS_ID]);
   await sql(
     `update posts set caption = $1 where id = 'pst_soon' and caption like 'New year blend drops tomorrow%'`,
     ["The new year blend is ready. Tasting notes and the preorder link go out with this post."],
@@ -176,7 +184,7 @@ export async function ensureSeed(): Promise<void> {
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now(), true, now())`,
     [
       "biz_harbor",
-      "Harbor & Pine Coffee",
+      "Demo Business",
       "harbor-pine",
       "https://example.com/harbor-pine",
       "America/New_York",
@@ -188,12 +196,12 @@ export async function ensureSeed(): Promise<void> {
   );
 
   const accounts: { id: string; platform: PlatformId; handle: string; name: string; followers: number }[] = [
-    { id: "acc_ig", platform: "instagram", handle: "harborandpine", name: "Harbor & Pine", followers: 12840 },
-    { id: "acc_fb", platform: "facebook", handle: "harborandpine", name: "Harbor & Pine Coffee", followers: 9620 },
-    { id: "acc_tt", platform: "tiktok", handle: "harborandpine", name: "Harbor & Pine", followers: 22110 },
-    { id: "acc_gb", platform: "google", handle: "Harbor & Pine Coffee", name: "Harbor & Pine Coffee", followers: 1840 },
-    { id: "acc_li", platform: "linkedin", handle: "harbor-pine-coffee", name: "Harbor & Pine Coffee", followers: 2160 },
-    { id: "acc_x", platform: "x", handle: "harborandpine", name: "Harbor & Pine", followers: 5430 },
+    { id: "acc_ig", platform: "instagram", handle: "yourbusiness", name: "Demo Business", followers: 12840 },
+    { id: "acc_fb", platform: "facebook", handle: "yourbusiness", name: "Demo Business", followers: 9620 },
+    { id: "acc_tt", platform: "tiktok", handle: "yourbusiness", name: "Demo Business", followers: 22110 },
+    { id: "acc_gb", platform: "google", handle: "Demo Business", name: "Demo Business", followers: 1840 },
+    { id: "acc_li", platform: "linkedin", handle: "your-business", name: "Demo Business", followers: 2160 },
+    { id: "acc_x", platform: "x", handle: "yourbusiness", name: "Demo Business", followers: 5430 },
   ];
 
   for (const account of accounts) {
@@ -388,7 +396,7 @@ export async function ensureSeed(): Promise<void> {
 
   await sql(
     `insert into bio_pages (business_id, headline, bio, accent)
-     values ('biz_harbor','Harbor & Pine Coffee','Neighborhood coffee, holiday tins, and a quiet table by the window.','#1f6b4a')`,
+     values ('biz_harbor','Demo Business','A short line about what you do and where to find you.','#1f6b4a')`,
   );
   await sql(
     `insert into bio_links (id, business_id, link_id, label, sort_order) values
