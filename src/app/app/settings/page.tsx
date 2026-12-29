@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/seo";
 import { SettingsSwitches } from "@/components/settings-switches";
 import { Card } from "@/components/ui";
 import { EmailSettingsForm } from "@/components/email-settings-form";
@@ -35,7 +36,7 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="serif text-4xl">Settings</h1>
-        <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. The published default origin is https://postrooted.apps.grok.bot.</p>
+        <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. The published address is {siteUrl()}.</p>
       </div>
       <Card>
         <h2 className="serif text-2xl">Display</h2>
@@ -57,7 +58,7 @@ export default async function SettingsPage() {
           {emailMode() === "mock"
             ? "No Resend key is set, so campaign sends are logged in mock mode."
             : "Campaigns send through Resend."}{" "}
-          Until a domain is verified, mail uses the shared PostRooted sender. Webhook URL: {(base || "https://postrooted.apps.grok.bot") + "/api/email/webhook"}
+          Until a domain is verified, mail uses the shared PostRooted sender. Webhook URL: {(base || siteUrl()) + "/api/email/webhook"}
         </p>
         <div className="mt-4">
           <EmailSettingsForm

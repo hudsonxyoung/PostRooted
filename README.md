@@ -35,6 +35,18 @@ Ashlyn only has public facts and the visitor's question. She has no tools and no
 
 Requests wait in `owner_requests`. Set `OWNER_EMAIL` and `RESEND_API_KEY` to have them emailed to the owner. Keep the owner address in the host's settings, not in this public repository.
 
+## Putting the site online
+
+`render.yaml` describes the hosted setup: one always-on web service and one Postgres database on Render. Every merge to `main` updates the hosted site.
+
+The hosted site shows a password screen (`src/lib/site-lock.ts`) until launch. If `SITE_PASSWORD` is missing or shorter than 12 characters, nobody can get in. Changing it signs everyone out of the preview. Only the health check and the signed Stripe and Resend webhooks skip the lock, so social network reviews and live publishing need the site to be public.
+
+1. In Render, create a Blueprint from this repository and enter `SITE_PASSWORD` when asked.
+2. In the domain's DNS, remove any forwarding, old `A` records, and `AAAA` records. Add an `A` record for `@` with `216.24.57.1`, and a `CNAME` for `www` with the service's `onrender.com` address.
+3. Add other keys, such as `RESEND_API_KEY` and `OWNER_EMAIL`, in Render's Environment page. Never put them in this repository.
+
+To launch, the owner sets `SITE_PUBLIC=1` in Render.
+
 ## Going live on a platform
 
 Leave `SOCIAL_MODE` unset or set it to `mock` for the demo. To use a real network, finish that platform's app review, store the credentials as environment secrets, and set the platform mode to `live`. Connecting an account then starts OAuth. If the keys are missing, Accounts shows that the platform is not configured.
