@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDemo } from "@/components/calendar-demo";
 import { HelpChat } from "@/components/help-chat";
 import { DemoButton, MarketingHeader } from "@/components/marketing-header";
-import { HeroVisual, LinksExample, ResultsExample } from "@/components/home-demo";
+import { LinksExample, ResultsExample } from "@/components/home-demo";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui";
 import { PLAN_LIMITS, PLATFORM_META, PLATFORMS } from "@/lib/platforms";
@@ -42,7 +42,9 @@ export default function HomePage() {
               <DemoButton />
             </div>
 
-            <HeroVisual />
+            <div className="text-left">
+              <CalendarDemo />
+            </div>
           </div>
         </section>
 
@@ -52,12 +54,6 @@ export default function HomePage() {
               <span key={platform}>{PLATFORM_META[platform].name}</span>
             ))}
           </div>
-        </section>
-
-        <section className={`${wrap} py-20`}>
-          <h2 className={heading}>One calendar for every account you post to</h2>
-          <p className="mt-4 max-w-xl leading-7">Write a post once, pick where it goes, and see your whole week at a glance.</p>
-          <CalendarDemo />
         </section>
 
         <section className="bg-[var(--paper-2)]">

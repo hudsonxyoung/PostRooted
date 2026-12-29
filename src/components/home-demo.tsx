@@ -2,23 +2,6 @@
 
 const card = "rounded-2xl border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]";
 
-export function HeroVisual() {
-  return (
-    <figure className="relative mx-auto mt-12 max-w-4xl">
-      <img src="/samples/restaurant.jpg" alt="A server carrying two plates to a table" className="h-64 w-full rounded-3xl object-cover sm:h-96" />
-      <div className={`${card} absolute left-3 top-3 px-4 py-3 text-left shadow-xl sm:-left-6 sm:top-10`}>
-        <p className="serif text-2xl">128</p>
-        <p className="text-xs text-[var(--muted)]">link clicks this week</p>
-      </div>
-      <div className={`${card} absolute bottom-3 right-3 px-4 py-3 text-left shadow-xl sm:-right-6 sm:bottom-10`}>
-        <p className="serif text-2xl">23</p>
-        <p className="text-xs text-[var(--muted)]">orders and bookings</p>
-      </div>
-      <figcaption className="mt-3 text-xs text-white/80">Example figures.</figcaption>
-    </figure>
-  );
-}
-
 export function LinksExample() {
   return (
     <div className={`${card} p-5`}>

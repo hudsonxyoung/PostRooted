@@ -125,7 +125,7 @@ export function CalendarDemo() {
   );
 
   return (
-    <figure className="mt-10">
+    <figure className="mt-12">
       <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-2xl">
         <div className="flex items-center gap-1.5 border-b border-[var(--line)] bg-[var(--paper-2)] px-4 py-2" aria-hidden="true">
           {["#d9776a", "#d9b44a", "#6aa876"].map((color) => <span key={color} className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />)}
@@ -259,7 +259,7 @@ export function CalendarDemo() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 text-xs text-[var(--muted)]">Example calendar. Try the views and filters.</figcaption>
+      <figcaption className="mt-3 text-center text-xs text-white/80">Example calendar. Try the views and filters.</figcaption>
     </figure>
   );
 }
