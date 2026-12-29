@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { planAllowsPaidFeatures } from "@/lib/plan-access";
 import { AppShell } from "@/components/app-shell";
+import { ManageSubscription } from "@/components/manage-subscription";
 import { Tick } from "@/components/tick";
 import { requireBusiness } from "@/lib/auth";
 import { NOINDEX } from "@/lib/seo";
@@ -33,7 +34,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <AppShell business={ctx.business.name} user={ctx.user.name}>
       {grace ? (
         <div className="mb-5 rounded-2xl border border-[var(--clay)] bg-[#f7f1e4] px-4 py-3 text-sm">
-          A recent payment did not go through. Paid features stay on for 3 days. <a href="/api/billing/portal" className="underline">Update billing</a> to keep the plan active.
+          A recent payment did not go through. Paid features stay on for 3 days.{" "}
+          {ctx.role === "owner" || ctx.role === "admin" ? <ManageSubscription /> : <a href="/app/billing" className="underline">Open billing</a>}
         </div>
       ) : null}
       <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">

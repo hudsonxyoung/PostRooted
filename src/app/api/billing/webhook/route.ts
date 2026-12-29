@@ -1,6 +1,9 @@
 import type Stripe from "stripe";
 import { isPlan, planPriceId, stripeClient } from "@/lib/billing";
+import { subscriptionCanReplace } from "@/lib/billing-subscription";
 import { ready, sql, sqlOne } from "@/lib/db";
+
+type ApplyResult = "applied" | "ignored" | "retry";
 
 function planFromSubscription(subscription: Stripe.Subscription): string | null {
   const price = subscription.items.data[0]?.price?.id;
@@ -12,78 +15,82 @@ function planFromSubscription(subscription: Stripe.Subscription): string | null 
   return meta && isPlan(meta) ? meta : null;
 }
 
-async function businessForSubscription(subscription: Stripe.Subscription) {
-  const stored = await sqlOne<{ id: string; stripe_subscription_id: string | null; plan_status: string }>(
-    "select id, stripe_subscription_id, plan_status from businesses where stripe_subscription_id = $1",
-    [subscription.id],
-  );
-  if (stored) return stored;
-  const businessId = subscription.metadata?.businessId;
-  if (!businessId) return null;
-  const pending = await sqlOne<{ id: string; stripe_subscription_id: string | null; plan_status: string }>(
-    "select id, stripe_subscription_id, plan_status from businesses where id = $1",
-    [businessId],
-  );
-  if (!pending) return null;
-  if (pending.stripe_subscription_id && pending.stripe_subscription_id !== subscription.id) return null;
-  return pending;
+function customerId(subscription: Stripe.Subscription): string | null {
+  return typeof subscription.customer === "string" ? subscription.customer : subscription.customer?.id ?? null;
 }
 
-async function applySubscription(stripe: Stripe, subscriptionId: string) {
-  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-  const business = await businessForSubscription(subscription);
-  if (!business) return;
+async function writeSubscription(businessId: string, subscription: Stripe.Subscription, expectedId: string | null) {
   const plan = planFromSubscription(subscription);
-  const customer = typeof subscription.customer === "string" ? subscription.customer : subscription.customer?.id ?? null;
   if (subscription.status === "active" || subscription.status === "trialing") {
-    await sql(
+    const updated = await sql<{ id: string }>(
       `update businesses
        set plan = coalesce($2, plan), plan_status = $3, plan_past_due_at = null,
            stripe_subscription_id = $4, stripe_customer_id = coalesce($5, stripe_customer_id)
-       where id = $1`,
-      [business.id, plan, subscription.status === "trialing" ? "trialing" : "active", subscription.id, customer],
+       where id = $1 and stripe_subscription_id is not distinct from $6
+       returning id`,
+      [businessId, plan, subscription.status === "trialing" ? "trialing" : "active", subscription.id, customerId(subscription), expectedId],
     );
-    return;
+    return updated.length > 0;
   }
   if (subscription.status === "past_due" || subscription.status === "unpaid") {
-    if (!["active", "trialing", "past_due"].includes(business.plan_status) && business.stripe_subscription_id) return;
-    await sql(
+    const updated = await sql<{ id: string }>(
       `update businesses
        set plan_status = 'past_due',
            plan_past_due_at = coalesce(plan_past_due_at, now()),
            stripe_subscription_id = $2
-       where id = $1`,
-      [business.id, subscription.id],
+       where id = $1 and stripe_subscription_id is not distinct from $3
+         and plan_status in ('active', 'trialing', 'past_due')
+       returning id`,
+      [businessId, subscription.id, expectedId],
     );
-    return;
+    return updated.length > 0;
   }
   if (subscription.status === "canceled" || subscription.status === "incomplete_expired") {
-    await sql(
-      `update businesses set plan_status = 'canceled', plan_past_due_at = null where id = $1 and stripe_subscription_id = $2`,
-      [business.id, subscription.id],
+    const updated = await sql<{ id: string }>(
+      `update businesses set plan_status = 'canceled', plan_past_due_at = null
+       where id = $1 and stripe_subscription_id is not distinct from $2
+       returning id`,
+      [businessId, expectedId],
     );
+    return updated.length > 0;
   }
+  return false;
 }
 
-async function activateCheckout(stripe: Stripe, session: Stripe.Checkout.Session) {
-  const businessId = session.metadata?.businessId || session.client_reference_id;
-  let paid = session.payment_status === "paid";
-  const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
-  if (!paid && subscriptionId) {
-    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-    paid = subscription.status === "active" || subscription.status === "trialing";
+async function applySubscription(stripe: Stripe, subscriptionId: string): Promise<ApplyResult> {
+  const incoming = await stripe.subscriptions.retrieve(subscriptionId);
+  const businessId = incoming.metadata?.businessId;
+  const stored = await sqlOne<{ id: string; stripe_subscription_id: string | null; plan_status: string }>(
+    businessId
+      ? "select id, stripe_subscription_id, plan_status from businesses where id = $1"
+      : "select id, stripe_subscription_id, plan_status from businesses where stripe_subscription_id = $1",
+    [businessId || incoming.id],
+  );
+  if (!stored) return businessId ? "retry" : "ignored";
+
+  if (!stored.stripe_subscription_id || stored.stripe_subscription_id === incoming.id) {
+    const wrote = await writeSubscription(stored.id, incoming, stored.stripe_subscription_id);
+    return wrote || incoming.status === "paused" ? "applied" : "ignored";
   }
-  if (!paid || !businessId || !subscriptionId) return;
-  const current = await sqlOne<{ stripe_subscription_id: string | null }>(
-    "select stripe_subscription_id from businesses where id = $1",
-    [businessId],
-  );
-  if (current?.stripe_subscription_id && current.stripe_subscription_id !== subscriptionId) return;
-  await sql(
-    `update businesses set stripe_customer_id = coalesce($2, stripe_customer_id), stripe_subscription_id = $3 where id = $1`,
-    [businessId, typeof session.customer === "string" ? session.customer : null, subscriptionId],
-  );
-  await applySubscription(stripe, subscriptionId);
+
+  const current = await stripe.subscriptions.retrieve(stored.stripe_subscription_id);
+  const decision = subscriptionCanReplace({
+    storedStatus: current.status,
+    incomingStatus: incoming.status,
+    incomingBusinessId: incoming.metadata?.businessId ?? null,
+    businessId: stored.id,
+    storedCreated: current.created,
+    incomingCreated: incoming.created,
+  });
+  if (decision === "ignore") return "ignored";
+  const wrote = await writeSubscription(stored.id, incoming, stored.stripe_subscription_id);
+  return wrote ? "applied" : "retry";
+}
+
+async function activateCheckout(stripe: Stripe, session: Stripe.Checkout.Session): Promise<ApplyResult> {
+  const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+  if (!subscriptionId) return session.payment_status === "paid" ? "retry" : "ignored";
+  return applySubscription(stripe, subscriptionId);
 }
 
 export async function POST(request: Request) {
@@ -106,21 +113,20 @@ export async function POST(request: Request) {
   if (seen) return Response.json({ received: true, duplicate: true });
 
   try {
+    let result: ApplyResult = "applied";
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-      await activateCheckout(stripe, event.data.object);
-    }
-
-    if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
-      await applySubscription(stripe, event.data.object.id);
-    }
-
-    if (event.type === "invoice.payment_failed") {
+      result = await activateCheckout(stripe, event.data.object);
+    } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+      result = await applySubscription(stripe, event.data.object.id);
+    } else if (event.type === "invoice.payment_failed") {
       const invoice = event.data.object;
       const parentSubscription = invoice.parent?.subscription_details?.subscription;
       const subscriptionId = typeof parentSubscription === "string" ? parentSubscription : parentSubscription?.id;
-      if (subscriptionId) await applySubscription(stripe, subscriptionId);
+      result = subscriptionId ? await applySubscription(stripe, subscriptionId) : "ignored";
     }
-
+    if (result === "retry") {
+      return Response.json({ error: "Billing event is not ready to apply." }, { status: 500 });
+    }
     await sql("insert into stripe_events (id) values ($1) on conflict do nothing", [event.id]);
   } catch (error) {
     console.error(error instanceof Error ? error.message : "stripe webhook failed");

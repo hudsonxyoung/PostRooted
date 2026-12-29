@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { subscriptionCanReplace } from "../src/lib/billing-subscription.ts";
 
 const PAST_DUE_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -22,4 +23,34 @@ test("past due stays open only during the grace period", () => {
   assert.equal(planAllowsPaidFeatures({ demo: false, business: { plan_status: "past_due", plan_past_due_at: started } }, during), true);
   assert.equal(planAllowsPaidFeatures({ demo: false, business: { plan_status: "past_due", plan_past_due_at: started } }, after), false);
   assert.equal(planAllowsPaidFeatures({ demo: false, business: { plan_status: "canceled" } }), false);
+});
+
+test("a newer paid subscription replaces a canceled one", () => {
+  assert.equal(subscriptionCanReplace({
+    storedStatus: "canceled",
+    incomingStatus: "active",
+    incomingBusinessId: "biz_1",
+    businessId: "biz_1",
+    storedCreated: 10,
+    incomingCreated: 20,
+  }), "replace");
+});
+
+test("an older or unpaid subscription does not replace the stored one", () => {
+  assert.equal(subscriptionCanReplace({
+    storedStatus: "canceled",
+    incomingStatus: "active",
+    incomingBusinessId: "biz_1",
+    businessId: "biz_1",
+    storedCreated: 30,
+    incomingCreated: 20,
+  }), "ignore");
+  assert.equal(subscriptionCanReplace({
+    storedStatus: "active",
+    incomingStatus: "active",
+    incomingBusinessId: "biz_1",
+    businessId: "biz_1",
+    storedCreated: 10,
+    incomingCreated: 20,
+  }), "ignore");
 });

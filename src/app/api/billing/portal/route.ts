@@ -38,11 +38,5 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  try {
-    const result = await portalUrl(request);
-    if (!result.url) return Response.redirect(new URL(`/app/billing?notice=${encodeURIComponent(result.error ?? "Billing is not available yet.")}`, request.url));
-    return Response.redirect(result.url);
-  } catch {
-    return Response.redirect(new URL("/login", request.url));
-  }
+  return Response.redirect(new URL("/app/billing", request.url));
 }

@@ -1,6 +1,6 @@
 import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { isPlan, planPriceId, stripeClient } from "@/lib/billing";
-import { sqlOne } from "@/lib/db";
+import { sql, sqlOne } from "@/lib/db";
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
@@ -27,11 +27,26 @@ export async function POST(request: Request) {
     if (billing?.stripe_subscription_id && billing.plan_status !== "canceled") {
       return Response.json({ error: "This workspace already has a subscription. Manage it from Billing." }, { status: 409 });
     }
-    if (billing?.stripe_customer_id) {
-      const open = await stripe.checkout.sessions.list({ customer: billing.stripe_customer_id, status: "open", limit: 10 });
-      for (const existing of open.data) {
-        await stripe.checkout.sessions.expire(existing.id);
-      }
+    let customerId = billing?.stripe_customer_id ?? null;
+    if (!customerId) {
+      const customer = await stripe.customers.create(
+        { metadata: { businessId: ctx.business.id } },
+        { idempotencyKey: `postrooted-customer-${ctx.business.id}` },
+      );
+      const saved = await sql<{ stripe_customer_id: string }>(
+        `update businesses set stripe_customer_id = $2
+         where id = $1 and stripe_customer_id is null
+         returning stripe_customer_id`,
+        [ctx.business.id, customer.id],
+      );
+      customerId = saved[0]?.stripe_customer_id ?? (await sqlOne<{ stripe_customer_id: string | null }>(
+        "select stripe_customer_id from businesses where id = $1",
+        [ctx.business.id],
+      ))?.stripe_customer_id ?? customer.id;
+    }
+    const open = await stripe.checkout.sessions.list({ customer: customerId, status: "open", limit: 10 });
+    for (const existing of open.data) {
+      await stripe.checkout.sessions.expire(existing.id);
     }
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
@@ -39,7 +54,7 @@ export async function POST(request: Request) {
       success_url: `${origin}/app/billing?checkout=success`,
       cancel_url: `${origin}/app/billing?checkout=cancel`,
       client_reference_id: ctx.business.id,
-      customer: billing?.stripe_customer_id || undefined,
+      customer: customerId,
       metadata: { businessId: ctx.business.id, plan },
       subscription_data: { metadata: { businessId: ctx.business.id, plan } },
     });
