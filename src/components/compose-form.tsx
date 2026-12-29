@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { CloudPicker, MediaMeta, SourceBadge } from "@/components/cloud-picker";
 import { Button } from "@/components/ui";
 
 const PLATFORMS = [
@@ -14,6 +15,16 @@ const PLATFORMS = [
 ] as const;
 
 type Sample = { id: string; file: string; kind: string; label: string };
+type LibraryItem = {
+  id: string;
+  filename: string;
+  mime: string;
+  source: string;
+  byte_size: number | null;
+  duration_ms: number | null;
+  width: number | null;
+  height: number | null;
+};
 
 export function ComposeForm({
   connected,
@@ -33,18 +44,66 @@ export function ComposeForm({
   const [caption, setCaption] = useState("");
   const [format, setFormat] = useState(video ? "video" : "photo");
   const [picked, setPicked] = useState<string[]>(video ? ["coffee-pour"] : ["coffee"]);
+  const [libraryPicked, setLibraryPicked] = useState<string[]>([]);
+  const [library, setLibrary] = useState<LibraryItem[]>([]);
   const [preview, setPreview] = useState("instagram");
+  const [warnings, setWarnings] = useState<string[]>([]);
 
   const chosen = useMemo(() => samples.filter((sample) => picked.includes(sample.id)), [picked, samples]);
+  const chosenLibrary = useMemo(() => library.filter((item) => libraryPicked.includes(item.id)), [library, libraryPicked]);
+  const visibleLibrary = library.filter((item) => {
+    if (video) return item.mime.startsWith("video/");
+    if (format === "photo" || format === "carousel") return item.mime.startsWith("image/") && item.mime !== "image/svg+xml";
+    return item.mime.startsWith("image/") || item.mime.startsWith("video/");
+  });
   const soon = new Date(Date.now() + 2 * 60 * 1000);
   const localValue = new Date(soon.getTime() - soon.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
+  async function reloadLibrary() {
+    const response = await fetch("/api/media");
+    const data = await response.json();
+    setLibrary((data.media ?? []).filter((item: LibraryItem) => (item.mime.startsWith("image/") && item.mime !== "image/svg+xml") || item.mime.startsWith("video/")));
+  }
+
+  useEffect(() => {
+    void reloadLibrary();
+  }, []);
+
   function toggle(id: string) {
+    setLibraryPicked([]);
     setPicked((current) => {
       if (format !== "carousel") return [id];
       return current.includes(id) ? current.filter((item) => item !== id) : [...current, id].slice(0, 4);
     });
   }
+
+  function toggleLibrary(id: string) {
+    setPicked([]);
+    setLibraryPicked((current) => {
+      if (format !== "carousel") return [id];
+      return current.includes(id) ? current.filter((item) => item !== id) : [...current, id].slice(0, 4);
+    });
+  }
+
+  useEffect(() => {
+    const item = chosenLibrary[0];
+    if (!item?.mime.startsWith("video/")) {
+      setWarnings((current) => (current.length ? [] : current));
+      return;
+    }
+    const next: string[] = [];
+    const seconds = (item.duration_ms ?? 0) / 1000;
+    if (seconds > 90) next.push("Instagram Reels are safest at 90 seconds or less.");
+    if (seconds > 180) next.push("YouTube Shorts are limited to 3 minutes.");
+    if (seconds > 600) next.push("TikTok clips over 10 minutes may be rejected.");
+    if ((item.byte_size ?? 0) > 100 * 1024 * 1024) next.push("This file is over 100 MB. Some platforms reject large videos.");
+    if (item.width && item.height) {
+      const ratio = item.width / item.height;
+      if (ratio < 0.5 || ratio > 0.7) next.push("Reels, TikTok, and Shorts work best at a 9:16 vertical frame.");
+    }
+    if (item.mime === "video/quicktime") next.push("MOV files are stored as uploaded. Some platforms prefer MP4.");
+    setWarnings(next);
+  }, [chosenLibrary]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +113,11 @@ export function ComposeForm({
     const local = String(form.get("scheduledAt") ?? "");
     if (local) form.set("scheduledAt", new Date(local).toISOString());
     if (format !== "text") {
-      for (const id of picked) form.append("sampleIds", id);
+      if (libraryPicked.length) {
+        for (const id of libraryPicked) form.append("mediaIds", id);
+      } else {
+        for (const id of picked) form.append("sampleIds", id);
+      }
     }
     const response = await fetch("/api/posts", { method: "POST", body: form });
     const data = await response.json();
@@ -67,6 +130,8 @@ export function ComposeForm({
     router.push("/app/calendar");
     router.refresh();
   }
+
+  const previewItem = chosenLibrary[0];
 
   return (
     <form className="space-y-4" onSubmit={onSubmit}>
@@ -84,7 +149,16 @@ export function ComposeForm({
         <textarea name="caption" required rows={4} value={caption} onChange={(event) => setCaption(event.target.value)} className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
       </label>
       {format === "text" ? null : (
-        <div>
+        <div className="space-y-3">
+          <CloudPicker
+            demo={demo}
+            accept={video || format === "video" ? "video" : "image"}
+            onImported={(ids) => {
+              void reloadLibrary();
+              setPicked([]);
+              setLibraryPicked(format === "carousel" ? ids.slice(0, 4) : ids.slice(0, 1));
+            }}
+          />
           <p className="text-sm">{video ? "Sample video" : "Sample library"}</p>
           <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
             {samples.map((sample) => (
@@ -97,10 +171,28 @@ export function ComposeForm({
               </button>
             ))}
           </div>
-          <label className="mt-3 block text-sm">
-            Or upload your own
-            <input name="media" type="file" accept={video ? "video/*" : "image/*"} className="mt-1 block w-full text-sm" />
-          </label>
+          {library.length ? (
+            <div>
+              <p className="text-sm">Workspace library</p>
+              <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {visibleLibrary.map((item) => (
+                  <button key={item.id} type="button" onClick={() => toggleLibrary(item.id)} className={`overflow-hidden rounded-2xl border ${libraryPicked.includes(item.id) ? "border-[var(--pine)]" : "border-[var(--line)]"}`}>
+                    {item.mime.startsWith("video/") ? (
+                      <video src={`/api/media/${item.id}`} muted playsInline preload="metadata" className="h-24 w-full object-cover" />
+                    ) : (
+                      <img src={`/api/media/${item.id}`} alt={item.filename} className="h-24 w-full object-cover" />
+                    )}
+                    <span className="block truncate px-1 py-1 text-[10px]">{item.filename}</span>
+                    <span className="flex justify-center pb-1"><SourceBadge source={item.source} /></span>
+                    <span className="block pb-1"><MediaMeta item={item} /></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {warnings.map((warning) => (
+            <p key={warning} className="text-sm text-[var(--clay)]">{warning}</p>
+          ))}
         </div>
       )}
       {video ? (
@@ -137,7 +229,11 @@ export function ComposeForm({
           ))}
         </div>
         <div className={`mx-auto mt-4 overflow-hidden rounded-[2rem] border border-[var(--line)] bg-white ${video || preview === "tiktok" || preview === "instagram" ? "max-w-[240px]" : "max-w-sm"}`}>
-          {chosen[0]?.kind === "video" ? (
+          {previewItem?.mime.startsWith("video/") ? (
+            <video src={`/api/media/${previewItem.id}`} muted playsInline controls className="aspect-[9/16] w-full object-cover" />
+          ) : previewItem ? (
+            <img src={`/api/media/${previewItem.id}`} alt="" className="aspect-square w-full object-cover" />
+          ) : chosen[0]?.kind === "video" ? (
             <video src={`/samples/${chosen[0].file}`} muted playsInline controls className="aspect-[9/16] w-full object-cover" />
           ) : chosen[0] ? (
             <img src={`/samples/${chosen[0].file}`} alt="" className="aspect-square w-full object-cover" />

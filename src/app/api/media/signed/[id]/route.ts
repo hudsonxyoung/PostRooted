@@ -16,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   );
   if (!media) return new Response("Not found", { status: 404 });
   const mime = media.mime.toLowerCase();
-  const allowed = mime === "image/jpeg" || mime === "image/png" || mime === "image/gif" || mime === "image/webp" || mime === "video/mp4" || mime === "video/webm";
+  const allowed = mime === "image/jpeg" || mime === "image/png" || mime === "image/gif" || mime === "image/webp" || mime === "video/mp4" || mime === "video/webm" || mime === "video/quicktime";
   return new Response(Buffer.from(media.bytes), {
     headers: {
       "content-type": allowed ? mime : "application/octet-stream",
