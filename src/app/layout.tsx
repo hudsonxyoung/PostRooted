@@ -20,6 +20,8 @@ const home = pageMetadata(
   "PostRooted helps shops and local teams schedule social posts, read analytics, and see which links become customers.",
 );
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   ...home,
