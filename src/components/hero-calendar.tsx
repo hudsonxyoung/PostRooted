@@ -1,4 +1,5 @@
 import { DemoButton } from "@/components/marketing-header";
+import { LiquidHeart } from "@/components/motion";
 
 const NAV = ["Overview", "Calendar", "Compose", "Media", "Analytics", "Conversions", "Links & bio", "Reports"];
 
@@ -113,7 +114,7 @@ export function HeroCalendar() {
                               </span>
                             </div>
                             <p className="truncate text-[11px] leading-4">{post.caption}</p>
-                            <p className="text-[10px] text-[var(--muted)]">♡ {post.likes} · ◌ · ↗</p>
+                            <LiquidHeart count={post.likes} />
                           </div>
                         </article>
                       ))}

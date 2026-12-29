@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { PlatformMark } from "@/components/platform-marks";
+import { DeletePost } from "@/components/delete-post";
+import { LiquidHeart, TabPill } from "@/components/motion";
 import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 
 export type CalendarPost = {
@@ -87,19 +89,16 @@ export function CalendarBoard({
           <p className="mt-1 text-sm text-[var(--muted)]">Times shown in {timeZone}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-full border border-[var(--line)] bg-white p-1" role="group" aria-label="Calendar view">
-            {(["day", "week", "month"] as const).map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={view === item}
-                onClick={() => setView(item)}
-                className={`rounded-full px-3 py-1.5 text-sm capitalize ${view === item ? "bg-[var(--pine-dark)] text-white" : "text-[var(--ink)]"}`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+          <TabPill
+            label="Calendar view"
+            value={view}
+            items={[
+              { id: "day", label: "Day" },
+              { id: "week", label: "Week" },
+              { id: "month", label: "Month" },
+            ]}
+            onChange={(id) => setView(id as "day" | "week" | "month")}
+          />
           <button type="button" className="rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-sm" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
             Filters
           </button>
@@ -234,6 +233,10 @@ function PostCard({ post, timeZone, compact = false }: { post: CalendarPost; tim
         </div>
       ) : null}
       <p className={`mt-2 text-sm leading-5 ${compact ? "truncate" : "line-clamp-3"}`}>{post.caption}</p>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <LiquidHeart />
+        <DeletePost id={post.id} />
+      </div>
       <div className="mt-2 flex flex-wrap gap-1">
         {post.platforms.map((platform) => (
           <span key={platform} className="inline-flex h-5 w-5 items-center justify-center overflow-hidden rounded-full" title={PLATFORM_META[platform as PlatformId]?.name ?? platform}>

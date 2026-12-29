@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Magnetic } from "@/components/motion";
 
 export function Mark({ tone = "ink" }: { tone?: "ink" | "light" }) {
   return (
@@ -16,6 +17,7 @@ export function Button({
   tone = "pine",
   onClick,
   disabled,
+  magnetic = false,
 }: {
   children: React.ReactNode;
   href?: string;
@@ -23,6 +25,7 @@ export function Button({
   tone?: "pine" | "ghost" | "clay";
   onClick?: () => void;
   disabled?: boolean;
+  magnetic?: boolean;
 }) {
   const cls =
     tone === "pine"
@@ -31,12 +34,12 @@ export function Button({
         ? "bg-[var(--clay)] text-white"
         : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--paper)]";
   const className = `inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50 ${cls}`;
-  if (href) return <Link href={href} className={className}>{children}</Link>;
-  return (
+  const control = href ? <Link href={href} className={className}>{children}</Link> : (
     <button type={type} className={className} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );
+  return magnetic ? <Magnetic>{control}</Magnetic> : control;
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {

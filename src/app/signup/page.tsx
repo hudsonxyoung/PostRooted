@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { SiteFooter } from "@/components/site-footer";
-import { Button, Card, Mark } from "@/components/ui";
+import { ProgressButton } from "@/components/motion";
+import { Card, Mark } from "@/components/ui";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -47,7 +48,7 @@ export default function SignupPage() {
           <label className="block text-sm">Email<input name="email" type="email" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" /></label>
           <label className="block text-sm">Password<input name="password" type="password" minLength={8} required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" /></label>
           {error ? <p className="text-sm text-[var(--clay)]">{error}</p> : null}
-          <Button type="submit" disabled={pending}>{pending ? "Creating…" : "Continue"}</Button>
+          <ProgressButton type="submit">{pending ? "Creating…" : "Continue"}</ProgressButton>
         </form>
       </Card>
       <SiteFooter />

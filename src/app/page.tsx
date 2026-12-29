@@ -31,7 +31,7 @@ export default async function HomePage() {
             <Link href="/integrations" className="font-medium text-[var(--ink)] underline">See all integrations →</Link>
           </p>
           <div className="mt-8">
-            <Button href="/signup">Start free</Button>
+            <Button href="/signup" magnetic>Start free</Button>
           </div>
           <HeroCalendar />
         </section>
@@ -130,7 +130,7 @@ export default async function HomePage() {
               <p className="mt-3 max-w-xl text-[var(--muted)]">Demo mode, nothing is actually posted. A new business gets its own workspace after signup.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button href="/signup">Start free</Button>
+              <Button href="/signup" magnetic>Start free</Button>
               <DemoButton />
             </div>
           </div>

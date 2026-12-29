@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TabPill } from "@/components/motion";
 
 const TABS = [
   {
@@ -80,22 +81,16 @@ export function HomeShowcase({
           {paused ? "Play showcase" : "Pause showcase"}
         </button>
       </div>
-      <div className="mt-8 hidden flex-wrap gap-2 md:flex" role="tablist" aria-label="Product areas">
-        {TABS.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            onClick={() => {
-              setPaused(true);
-              setActive(index);
-            }}
-            className={`rounded-full px-4 py-2 text-sm ${index === active ? "bg-[var(--pine)] text-white" : "border border-[var(--line)] bg-white text-[var(--ink)]"}`}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="mt-8 hidden md:block">
+        <TabPill
+          label="Product areas"
+          value={TABS[active].id}
+          items={TABS.map((item) => ({ id: item.id, label: item.label }))}
+          onChange={(id) => {
+            setPaused(true);
+            setActive(TABS.findIndex((item) => item.id === id));
+          }}
+        />
       </div>
       <p className="mt-5 hidden max-w-2xl text-base leading-7 text-[var(--muted)] md:block">{tab.blurb}</p>
       <div className="mt-8 hidden md:block">

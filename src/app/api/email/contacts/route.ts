@@ -4,10 +4,32 @@ import { normalizeEmail, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
 
+export async function DELETE(request: Request) {
+  try {
+    const ctx = await requireBusiness();
+    assertWritable(ctx);
+    const body = (await request.json().catch(() => null)) as { id?: string } | null;
+    if (!body?.id) return Response.json({ error: "Choose a contact to remove." }, { status: 400 });
+    const contact = await sqlOne<{ id: string }>("select id from email_contacts where id = $1 and business_id = $2", [body.id, ctx.business.id]);
+    if (!contact) return Response.json({ error: "Contact not found." }, { status: 404 });
+    await sql("delete from email_list_members where business_id = $1 and contact_id = $2", [ctx.business.id, contact.id]);
+    await sql("delete from email_contact_tags where business_id = $1 and contact_id = $2", [ctx.business.id, contact.id]);
+    await sql("delete from email_sends where business_id = $1 and contact_id = $2", [ctx.business.id, contact.id]);
+    await sql("delete from email_contacts where id = $1 and business_id = $2", [contact.id, ctx.business.id]);
+    return Response.json({ ok: true });
+  } catch (error) {
+    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
+    return Response.json({ error: "Could not remove the contact." }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireContactAccess } = await import("@/lib/confirm-mail");
+    const blocked = await requireContactAccess(ctx);
+    if (blocked) return blocked;
     const body = (await request.json().catch(() => null)) as {
       email?: string;
       firstName?: string;
@@ -51,7 +73,8 @@ export async function POST(request: Request) {
     );
     const { sendProviderEmail, sharedFromAddress } = await import("@/lib/email-provider");
     const { appPublicUrl } = await import("@/lib/public-url");
-    if (process.env.RESEND_API_KEY?.trim() && !ctx.demo) {
+    const { allowConfirmMail } = await import("@/lib/confirm-mail");
+    if (process.env.RESEND_API_KEY?.trim() && !ctx.demo && (await allowConfirmMail(ctx.business.id, email))) {
       const base = appPublicUrl() || "http://127.0.0.1:3000";
       await sendProviderEmail({
         from: sharedFromAddress(),

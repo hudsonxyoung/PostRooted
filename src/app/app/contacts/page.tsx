@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui";
 import { ContactForms } from "@/components/contact-forms";
+import { RemoveContact, RemoveList } from "@/components/contact-deletes";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 
@@ -15,13 +16,14 @@ export default async function ContactsPage() {
     [ctx.business.id],
   );
   const contacts = await sql<{
+    id: string;
     email: string;
     first_name: string | null;
     last_name: string | null;
     status: string;
     tags: string | null;
   }>(
-    `select c.email, c.first_name, c.last_name, c.status,
+    `select c.id, c.email, c.first_name, c.last_name, c.status,
             (select string_agg(t.name, ', ') from email_contact_tags ct join email_tags t on t.id = ct.tag_id where ct.contact_id = c.id) as tags
      from email_contacts c
      where c.business_id = $1
@@ -46,6 +48,7 @@ export default async function ContactsPage() {
           <Card key={list.id}>
             <h2 className="serif text-2xl">{list.name}</h2>
             <p className="mt-2 text-sm text-[var(--muted)]">{list.members} contacts</p>
+            <div className="mt-3"><RemoveList id={list.id} name={list.name} /></div>
           </Card>
         ))}
       </div>
@@ -53,9 +56,12 @@ export default async function ContactsPage() {
         <h2 className="serif text-2xl">People</h2>
         <ul className="mt-4 space-y-2 text-sm">
           {contacts.map((contact) => (
-            <li key={contact.email} className="flex flex-wrap justify-between gap-2">
+            <li key={contact.id} className="flex flex-wrap items-center justify-between gap-2">
               <span>{contact.first_name} {contact.last_name} · {contact.email}</span>
-              <span className="text-[var(--muted)]">{contact.status}{contact.tags ? ` · ${contact.tags}` : ""}</span>
+              <span className="flex items-center gap-3">
+                <span className="text-[var(--muted)]">{contact.status}{contact.tags ? ` · ${contact.tags}` : ""}</span>
+                <RemoveContact id={contact.id} email={contact.email} />
+              </span>
             </li>
           ))}
         </ul>
