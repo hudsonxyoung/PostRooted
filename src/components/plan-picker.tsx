@@ -1,13 +1,14 @@
 "use client";
 
+import { PLAN_LIMITS } from "@/lib/platforms";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Card } from "@/components/ui";
 
 const PLANS = [
-  { id: "starter", name: "Starter", price: "$29", detail: "Three accounts, 30 posts a month, 30-day analytics, 2,000 emails." },
-  { id: "growth", name: "Growth", price: "$79", detail: "Six platforms, cloud imports, bio page, conversions, 15,000 emails." },
-  { id: "pro", name: "Pro", price: "$149", detail: "Multiple accounts per platform, approvals, white-label reports, 50,000 emails." },
+  { id: "starter", name: "Starter", price: `$${PLAN_LIMITS.starter.price}`, detail: "Three accounts, 30 posts a month, 30-day analytics, 2,000 emails." },
+  { id: "growth", name: "Growth", price: `$${PLAN_LIMITS.growth.price}`, detail: "Six platforms, cloud imports, bio page, conversions, 15,000 emails." },
+  { id: "pro", name: "Pro", price: `$${PLAN_LIMITS.pro.price}`, detail: "Multiple accounts per platform, approvals, white-label reports, 50,000 emails." },
 ];
 
 export function PlanPicker({ current }: { current?: string | null }) {
