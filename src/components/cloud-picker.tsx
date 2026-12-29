@@ -53,6 +53,9 @@ export function CloudPicker({
   const [busy, setBusy] = useState(false);
   const [mockOpen, setMockOpen] = useState(false);
   const [mockPicked, setMockPicked] = useState<string[]>([]);
+  const [driveOpen, setDriveOpen] = useState(false);
+  const [driveFiles, setDriveFiles] = useState<{ id: string; name: string; mimeType: string }[]>([]);
+  const [drivePicked, setDrivePicked] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -151,44 +154,14 @@ export function CloudPicker({
       return;
     }
     if (source === "google-drive") {
-      const tokenRes = await fetch("/api/cloud/picker-token");
-      const tokenData = await tokenRes.json();
-      if (!tokenRes.ok) {
-        setNotice(tokenData.error || "Could not open Google Drive.");
+      const listRes = await fetch("/api/cloud/picker-token");
+      const listData = await listRes.json();
+      if (!listRes.ok) {
+        setNotice(listData.error || "Could not open Google Drive.");
         return;
       }
-      await loadScript("https://apis.google.com/js/api.js");
-      await new Promise<void>((resolve) => window.gapi?.load("picker", () => resolve()));
-      const pickerNs = window.google?.picker as {
-        PickerBuilder: new () => {
-          addView: (view: unknown) => unknown;
-          enableFeature: (feature: unknown) => unknown;
-          setOAuthToken: (token: string) => unknown;
-          setDeveloperKey: (key: string) => unknown;
-          setCallback: (cb: (data: { action: string; docs?: { id: string; name: string; mimeType: string }[] }) => void) => unknown;
-          build: () => { setVisible: (value: boolean) => void };
-        };
-        ViewId: { DOCS_IMAGES: unknown; DOCS_VIDEOS: unknown };
-        Feature: { MULTISELECT_ENABLED: unknown };
-        Action: { PICKED: string };
-      };
-      const builder = new pickerNs.PickerBuilder();
-      if (accept !== "video") builder.addView(pickerNs.ViewId.DOCS_IMAGES);
-      if (accept !== "image") builder.addView(pickerNs.ViewId.DOCS_VIDEOS);
-      builder.enableFeature(pickerNs.Feature.MULTISELECT_ENABLED);
-      builder.setOAuthToken(tokenData.token);
-      builder.setDeveloperKey(tokenData.apiKey);
-      builder.setCallback((data) => {
-        if (data.action !== pickerNs.Action.PICKED) return;
-        void startImport((data.docs ?? []).map((doc) => ({
-          source: "google-drive",
-          fileId: doc.id,
-          filename: doc.name,
-          mime: doc.mimeType,
-          video: doc.mimeType.startsWith("video/"),
-        })));
-      });
-      builder.build().setVisible(true);
+      setDriveFiles(listData.files ?? []);
+      setDriveOpen(true);
       return;
     }
     if (source === "dropbox") {
@@ -318,6 +291,40 @@ export function CloudPicker({
               Import selected
             </ProgressButton>
           </div>
+        </div>
+      ) : null}
+      {driveOpen ? (
+        <div className="rounded-2xl border border-[var(--line)] bg-white p-3">
+          <p className="text-sm">Choose photos or videos from the connected Google Drive.</p>
+          <ul className="mt-2 max-h-56 space-y-1 overflow-auto">
+            {driveFiles
+              .filter((file) => accept === "both" || (accept === "video" ? file.mimeType.startsWith("video/") : file.mimeType.startsWith("image/")))
+              .map((file) => (
+                <li key={file.id}>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={drivePicked.includes(file.id)}
+                      onChange={() => setDrivePicked((current) => current.includes(file.id) ? current.filter((id) => id !== file.id) : [...current, file.id])}
+                    />
+                    {file.name}
+                  </label>
+                </li>
+              ))}
+          </ul>
+          <button
+            type="button"
+            className="mt-3 rounded-full bg-[var(--pine)] px-3 py-1 text-sm text-white"
+            onClick={() => {
+              setDriveOpen(false);
+              void startImport(drivePicked.map((id) => {
+                const file = driveFiles.find((item) => item.id === id);
+                return { source: "google-drive", fileId: id, filename: file?.name ?? id, mime: file?.mimeType, video: Boolean(file?.mimeType.startsWith("video/")) };
+              }));
+            }}
+          >
+            Import selected
+          </button>
         </div>
       ) : null}
     </div>
