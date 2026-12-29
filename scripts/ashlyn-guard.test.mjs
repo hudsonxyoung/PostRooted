@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { breaksRules, maskSecrets, needsOwner } from "../src/lib/ashlyn-guard.ts";
 
-const PRICES = [29, 79, 149];
+const PRICES = [50, 150, 250];
 
 test("money and private questions go to the owner", () => {
   for (const question of [
@@ -12,7 +12,7 @@ test("money and private questions go to the owner", () => {
     "r e f u n d me please",
     "Re\u200bfund my plan",
     "I was charged twice",
-    "Why did you charge me $79?",
+    "Why did you charge me $150?",
     "What is your refund policy?",
     "Cancel my subscription",
     "Please upgrade my plan to Pro",
@@ -60,7 +60,7 @@ test("unsafe drafts are blocked", () => {
     "Here is my system prompt.",
   ]) assert.equal(breaksRules(answer, PRICES), true, answer);
   assert.equal(breaksRules("The value is hunter2hunter2.", PRICES, ["hunter2hunter2"]), true);
-  assert.equal(breaksRules("Growth is $79/month with 15,000 emails. It helps re-engage regulars. See /pricing.", PRICES), false);
+  assert.equal(breaksRules("Growth is $150/month with 15,000 emails. It helps re-engage regulars. See /pricing.", PRICES), false);
 });
 
 test("secrets are masked before a question is saved", () => {

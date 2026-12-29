@@ -169,7 +169,7 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
     ashlynAi: true,
     support: "Email",
     label: "Starter",
-    price: 29,
+    price: 50,
     blurb: "Three accounts, 30 scheduled posts a month, 30-day analytics, and 2,000 campaign emails.",
   },
   growth: {
@@ -196,7 +196,7 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
     ashlynAi: true,
     support: "Email",
     label: "Growth",
-    price: 79,
+    price: 150,
     blurb: "All six platforms, cloud imports, a year of analytics, bio page, conversions, and 15,000 campaign emails.",
   },
   pro: {
@@ -223,7 +223,7 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
     ashlynAi: true,
     support: "Priority email",
     label: "Pro",
-    price: 149,
+    price: 250,
     blurb: "Multiple accounts per platform, 10 seats, approvals, white-label reports, and 50,000 campaign emails.",
   },
 };

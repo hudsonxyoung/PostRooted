@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata(
 );
 
 const FAQ = [
-  ["Are these prices final?", "The monthly prices stay at $29, $79, and $149. They remain placeholders until Stripe prices are configured."],
+  ["Are these prices final?", `The monthly prices are $${PLAN_LIMITS.starter.price}, $${PLAN_LIMITS.growth.price}, and $${PLAN_LIMITS.pro.price}. They remain placeholders until Stripe prices are configured.`],
   ["Can I try it without an account?", "Yes. Open Demo starts a Harbor & Pine sample workspace on the Pro plan so every feature is visible."],
   ["What happens without Stripe keys?", "Billing is not available yet. A paid plan is granted only after Stripe confirms the subscription. The demo workspace keeps its own Pro access."],
   ["Do live social networks work yet?", "Publishing stays in sample-data mode until each platform’s developer app is approved and its keys are added."],
