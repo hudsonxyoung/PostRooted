@@ -1,8 +1,9 @@
-import { assertWritable, AuthError, demoAddressAllowed, requireBusiness } from "@/lib/auth";
+import { assertWritable, demoAddressAllowed, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { normalizeEmail, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
+import { detailedRouteError } from "@/lib/route-error";
 
 function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireContactAccess, allowConfirmMail } = await import("@/lib/confirm-mail");
+    const { fileContact, requireContactAccess, sendConfirmMail } = await import("@/lib/confirm-mail");
     const blocked = await requireContactAccess(ctx);
     if (blocked) return blocked;
     const form = await request.formData();
@@ -106,19 +107,7 @@ export async function POST(request: Request) {
           contactConfirmHash(confirmToken),
         ],
       );
-      if (!existing && process.env.RESEND_API_KEY?.trim() && !ctx.demo && (await allowConfirmMail(ctx.business.id, email))) {
-        const { sendProviderEmail, sharedFromAddress } = await import("@/lib/email-provider");
-        const { appPublicUrl } = await import("@/lib/public-url");
-        const base = appPublicUrl() || "http://127.0.0.1:3000";
-        await sendProviderEmail({
-          from: sharedFromAddress(),
-          to: email,
-          subject: `Confirm your subscription to ${ctx.business.name}`,
-          html: `<p>Confirm that you want email from ${ctx.business.name}.</p><p><a href="${base}/confirm-contact?token=${encodeURIComponent(confirmToken)}">Confirm subscription</a></p>`,
-          headers: {},
-          tags: [{ name: "kind", value: "confirm" }],
-        }).catch(() => undefined);
-      }
+      if (!existing) await sendConfirmMail(ctx, email, confirmToken).catch(() => undefined);
       const saved = await sqlOne<{ id: string; status: string }>(
         "select id, status from email_contacts where business_id = $1 and email = $2",
         [ctx.business.id, email],
@@ -127,38 +116,11 @@ export async function POST(request: Request) {
         skipped += 1;
         continue;
       }
-      if (listId) {
-        const list = await sqlOne("select id from email_lists where id = $1 and business_id = $2", [listId, ctx.business.id]);
-        if (list) {
-          await sql(
-            `insert into email_list_members (list_id, contact_id, business_id) values ($1, $2, $3) on conflict do nothing`,
-            [listId, saved.id, ctx.business.id],
-          );
-        }
-      }
-      const tagName = tagCol >= 0 ? row[tagCol]?.trim().slice(0, 40) : "";
-      if (tagName) {
-        await sql(`insert into email_tags (id, business_id, name) values ($1, $2, $3) on conflict (business_id, name) do nothing`, [
-          id("tag"),
-          ctx.business.id,
-          tagName,
-        ]);
-        const tag = await sqlOne<{ id: string }>("select id from email_tags where business_id = $1 and name = $2", [
-          ctx.business.id,
-          tagName,
-        ]);
-        if (tag) {
-          await sql(
-            `insert into email_contact_tags (contact_id, tag_id, business_id) values ($1, $2, $3) on conflict do nothing`,
-            [saved.id, tag.id, ctx.business.id],
-          );
-        }
-      }
+      await fileContact(ctx.business.id, saved.id, listId, tagCol >= 0 ? row[tagCol]?.trim().slice(0, 40) : "");
       imported += 1;
     }
     return Response.json({ imported, skipped });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not import contacts." }, { status });
+    return detailedRouteError(error, "Could not import contacts.");
   }
 }

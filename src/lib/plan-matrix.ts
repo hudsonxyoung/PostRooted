@@ -1,4 +1,4 @@
-import { PLAN_LIMITS, type PlanId } from "./platforms";
+import { PLAN_LIMITS } from "./platforms";
 
 function yn(value: boolean): string {
   return value ? "✓" : "—";
@@ -39,5 +39,3 @@ export const PLAN_MATRIX: [string, string, string, string][] = [
   ["Ashlyn AI help", "AI answers", "AI answers", "AI answers"],
   ["Support", PLAN_LIMITS.starter.support, PLAN_LIMITS.growth.support, PLAN_LIMITS.pro.support],
 ];
-
-export const PLAN_ORDER: PlanId[] = ["starter", "growth", "pro"];

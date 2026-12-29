@@ -1,7 +1,8 @@
-import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
+import { assertOwnerControls, requireBusiness } from "@/lib/auth";
 import { stripeClient } from "@/lib/billing";
 import { portalConfigurationId } from "@/lib/billing-portal";
 import { sqlOne } from "@/lib/db";
+import { routeError } from "@/lib/route-error";
 
 async function portalUrl(request: Request) {
   const ctx = await requireBusiness();
@@ -32,8 +33,7 @@ export async function POST(request: Request) {
     if (!result.url) return Response.json({ error: result.error }, { status: result.status });
     return Response.json({ url: result.url });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not open subscription management." }, { status: 500 });
+    return routeError(error, "Could not open subscription management.");
   }
 }
 

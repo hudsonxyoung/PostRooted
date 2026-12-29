@@ -314,7 +314,7 @@ export function CloudPicker({
           </ul>
           <button
             type="button"
-            className="mt-3 rounded-full bg-[var(--pine)] px-3 py-1 text-sm text-white"
+            className="mt-3 rounded-lg bg-[var(--pine)] px-3 py-1 text-sm text-white"
             onClick={() => {
               setDriveOpen(false);
               void startImport(drivePicked.map((id) => {
@@ -333,7 +333,7 @@ export function CloudPicker({
 
 export function SourceBadge({ source }: { source: string }) {
   const label = source === "google-photos" ? "Google Photos" : source === "google-drive" ? "Google Drive" : source === "dropbox" ? "Dropbox" : source === "icloud" ? "Camera roll" : source === "demo" ? "Demo" : "Upload";
-  return <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[var(--muted)]">{label}</span>;
+  return <span className="rounded-sm bg-[var(--paper)] px-2 py-0.5 text-[10px] text-[var(--muted)]">{label}</span>;
 }
 
 export function MediaMeta({ item }: { item: MediaRow }) {

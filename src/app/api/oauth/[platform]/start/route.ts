@@ -3,12 +3,12 @@ import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { authorizeUrl, createPkce, newOAuthState, oauthReady } from "@/lib/oauth";
 import { isPlatform, requestedMode } from "@/lib/platforms";
+import { requireVerified } from "@/lib/verify";
 
 export async function GET(_request: Request, context: { params: Promise<{ platform: string }> }) {
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
-    const { requireVerified } = await import("@/lib/verify");
     const blocked = await requireVerified(ctx);
     if (blocked) return blocked;
     if (ctx.role !== "owner" && ctx.role !== "admin") {

@@ -31,7 +31,7 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-6 py-12">
-      <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Shared weekly report</p>
+      <p className="text-sm text-[var(--pine)]">Shared weekly report</p>
       <h1 className="serif text-4xl">{business.name}</h1>
       <div className="grid gap-4 sm:grid-cols-2">
         <Stat label="Impressions" value={formatNumber(totals.impressions)} />

@@ -1,18 +1,17 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { limitsFor, storageUsed } from "@/lib/plan-guard";
+import { requireActivePlan } from "@/lib/plan-access";
+import { requireVerified } from "@/lib/verify";
+import { routeError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
-    const unpaid = requireActivePlan(ctx);
-    if (unpaid) return unpaid;
-    const { requireVerified } = await import("@/lib/verify");
-    const unverified = await requireVerified(ctx);
-    if (unverified) return unverified;
+    const blocked = requireActivePlan(ctx) ?? (await requireVerified(ctx));
+    if (blocked) return blocked;
     const limits = limitsFor(ctx);
     const { userIsVerified, UNVERIFIED_UPLOAD_BYTES } = await import("@/lib/verify");
     if (!ctx.demo && !(await userIsVerified(ctx.user.id)) && (await storageUsed(ctx.business.id)) >= UNVERIFIED_UPLOAD_BYTES) {
@@ -31,7 +30,6 @@ export async function POST(request: Request) {
     );
     return Response.json({ uploadId });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not start the upload." }, { status: 500 });
+    return routeError(error, "Could not start the upload.");
   }
 }

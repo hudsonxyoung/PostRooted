@@ -1,7 +1,8 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
+import { detailedRouteError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
@@ -51,7 +52,6 @@ export async function POST(request: Request) {
     }
     return Response.json({ imported });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not import conversions." }, { status });
+    return detailedRouteError(error, "Could not import conversions.");
   }
 }

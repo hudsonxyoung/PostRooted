@@ -28,7 +28,7 @@ export default async function CampaignsPage() {
             {emailMode() === "mock" ? " Sending is in mock mode until a Resend key is added." : ""}
           </p>
         </div>
-        <Link href="/app/campaigns/new" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">New campaign</Link>
+        <Link href="/app/campaigns/new" className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white">New campaign</Link>
       </div>
       <div className="space-y-3">
         {rows.map((campaign) => (

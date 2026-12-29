@@ -74,7 +74,7 @@ export function HeroCalendar() {
                 {NAV.map((item) => (
                   <div
                     key={item}
-                    className={`rounded-full px-3 py-1.5 text-xs ${item === "Calendar" ? "bg-[var(--pine)] text-white" : "text-[var(--muted)]"}`}
+                    className={`rounded-md px-3 py-1.5 text-xs ${item === "Calendar" ? "bg-[var(--pine)] text-white" : "text-[var(--muted)]"}`}
                   >
                     {item}
                   </div>
@@ -88,11 +88,11 @@ export function HeroCalendar() {
                   <p className="text-[11px] text-[var(--muted)]">Times shown in America/New_York</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="rounded-full border border-[var(--line)] bg-white px-2.5 py-1">‹</span>
-                  <span className="rounded-full bg-[var(--pine)] px-3 py-1 text-white">Today</span>
-                  <span className="rounded-full border border-[var(--line)] bg-white px-2.5 py-1">›</span>
-                  <span className="rounded-full border border-[var(--line)] bg-white px-3 py-1">Filter</span>
-                  <span className="rounded-full border border-[var(--line)] bg-white px-3 py-1">Week</span>
+                  <span className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1">‹</span>
+                  <span className="rounded-md bg-[var(--pine)] px-3 py-1 text-white">Today</span>
+                  <span className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1">›</span>
+                  <span className="rounded-md border border-[var(--line)] bg-white px-3 py-1">Filter</span>
+                  <span className="rounded-md border border-[var(--line)] bg-white px-3 py-1">Week</span>
                 </div>
               </div>
               <div className="mt-4 flex gap-2 overflow-x-auto pb-2 lg:grid lg:grid-cols-7 lg:overflow-visible">
@@ -109,7 +109,7 @@ export function HeroCalendar() {
                           <div className="space-y-1 p-2">
                             <div className="flex items-center justify-between gap-1">
                               <span className="text-[10px] text-[var(--muted)]">{post.time}</span>
-                              <span className="rounded-full px-1.5 py-0.5 text-[9px] font-medium text-white" style={{ background: post.color }}>
+                              <span className="rounded-sm px-1.5 py-0.5 text-[9px] font-medium text-white" style={{ background: post.color }}>
                                 {post.platform}
                               </span>
                             </div>
@@ -135,9 +135,9 @@ export function HeroCalendar() {
           <div className="pointer-events-none absolute bottom-3 right-3 hidden w-48 rounded-2xl border border-[var(--line)] bg-white p-3 shadow-lg lg:block">
             <p className="text-xs font-medium">Ashlyn suggestions</p>
             <div className="mt-2 space-y-1.5">
-              <p className="rounded-full bg-[var(--paper)] px-3 py-1.5 text-[11px]">Write 3 caption ideas</p>
-              <p className="rounded-full bg-[var(--paper)] px-3 py-1.5 text-[11px]">Change tone</p>
-              <p className="rounded-full bg-[var(--paper)] px-3 py-1.5 text-[11px]">Suggest a photo</p>
+              <p className="rounded-md bg-[var(--paper)] px-3 py-1.5 text-[11px]">Write 3 caption ideas</p>
+              <p className="rounded-md bg-[var(--paper)] px-3 py-1.5 text-[11px]">Change tone</p>
+              <p className="rounded-md bg-[var(--paper)] px-3 py-1.5 text-[11px]">Suggest a photo</p>
             </div>
           </div>
         </div>

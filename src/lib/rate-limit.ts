@@ -20,19 +20,3 @@ export async function allowHit(key: string, limit: number, windowSql: string): P
   await sql("insert into help_hits (id, client_key) values ($1, $2)", [id("hit"), key]);
   return true;
 }
-
-export function publicHttpUrl(value: string): string | null {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-    const host = url.hostname.toLowerCase();
-    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null;
-    if (host === "metadata.google.internal" || host === "169.254.169.254") return null;
-    if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return null;
-    if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) return null;
-    if (host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80")) return null;
-    return url.toString();
-  } catch {
-    return null;
-  }
-}

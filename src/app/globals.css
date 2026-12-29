@@ -53,7 +53,7 @@ button, input, textarea, select {
   left: 1rem;
   top: -3rem;
   z-index: 80;
-  border-radius: 999px;
+  border-radius: 0.5rem;
   background: var(--ink);
   color: white;
   padding: 0.6rem 1rem;
@@ -65,6 +65,7 @@ button, input, textarea, select {
 
 .magnetic, .magnetic [data-magnetic-label] { transition: transform 160ms ease; }
 .tab-pill-glide { background: var(--pine-dark); transition: left 280ms cubic-bezier(.2,.9,.2,1), width 420ms cubic-bezier(.2,.8,.2,1); }
+.nav-glide { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--paper-2); opacity: 0; pointer-events: none; transition: left 320ms cubic-bezier(.2,.9,.2,1), width 320ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease; }
 .skeleton-handoff { position: absolute; inset: 0; z-index: 2; background: var(--paper); pointer-events: none; }
 .skeleton-handoff.is-revealing { animation: skeleton-sweep 700ms ease 280ms forwards; }
 @keyframes skeleton-sweep {
@@ -73,7 +74,7 @@ button, input, textarea, select {
 }
 .progress-button {
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 7.5rem; border-radius: 999px; background: var(--pine); color: white;
+  min-width: 7.5rem; border-radius: 0.5rem; background: var(--pine); color: white;
   padding: 0.5rem 1rem; font-size: 0.875rem; transition: width 280ms ease, border-radius 280ms ease, min-width 280ms ease;
 }
 .progress-button.is-busy { min-width: 7.5rem; width: 7.5rem; height: 0.55rem; padding: 0; color: transparent; background: linear-gradient(90deg, var(--pine), var(--pine-dark), var(--pine)); background-size: 200% 100%; animation: progress-slide 900ms linear infinite; }

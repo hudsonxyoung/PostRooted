@@ -1,6 +1,7 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { requireBusiness } from "@/lib/auth";
 import { cloudConfigured } from "@/lib/cloud-import";
 import { cloudConnected, cloudOauthReady } from "@/lib/cloud-oauth";
+import { routeError } from "@/lib/route-error";
 
 export async function GET() {
   try {
@@ -20,7 +21,6 @@ export async function GET() {
       },
     });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not load cloud status." }, { status: 500 });
+    return routeError(error, "Could not load cloud status.");
   }
 }

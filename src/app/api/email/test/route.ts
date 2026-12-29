@@ -1,19 +1,18 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { addEmailUsage, emailCap, emailToken, emailUsage, publicBase, renderCampaignHtml, sanitizeEmailHtml, senderFor, validEmail } from "@/lib/email";
 import { sendProviderEmail } from "@/lib/email-provider";
 import { id } from "@/lib/ids";
+import { requireActivePlan } from "@/lib/plan-access";
+import { requireVerified } from "@/lib/verify";
+import { detailedRouteError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireVerified } = await import("@/lib/verify");
-    const blocked = await requireVerified(ctx);
+    const blocked = (await requireVerified(ctx)) ?? requireActivePlan(ctx);
     if (blocked) return blocked;
-    const { requireActivePlan } = await import("@/lib/plan-access");
-    const unpaid = requireActivePlan(ctx);
-    if (unpaid) return unpaid;
     const body = (await request.json().catch(() => null)) as {
       to?: string;
       subject?: string;
@@ -72,7 +71,6 @@ export async function POST(request: Request) {
     }, ctx.demo);
     return Response.json({ ok: true, mode: ctx.demo || !process.env.RESEND_API_KEY?.trim() ? "mock" : "live" });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not send the test." }, { status });
+    return detailedRouteError(error, "Could not send the test.");
   }
 }

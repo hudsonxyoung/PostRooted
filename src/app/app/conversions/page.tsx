@@ -70,8 +70,8 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
             ["Link clicks", pipe.clicks, formatPct(pipe.clickRate)],
             ["Conversions", breakdown.totals.n, formatPct(rate)],
           ].map(([label, value, share]) => (
-            <div key={String(label)} className="rounded-2xl bg-[var(--paper)] p-4">
-              <p className="text-xs uppercase tracking-wide text-[var(--muted)]">{label}</p>
+            <div key={String(label)} className="rounded-md bg-[var(--paper)] p-4">
+              <p className="text-xs text-[var(--muted)]">{label}</p>
               <p className="serif mt-1 text-3xl">{formatNumber(Number(value))}</p>
               <p className="text-sm text-[var(--muted)]">{share}</p>
             </div>

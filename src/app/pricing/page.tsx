@@ -25,15 +25,15 @@ export default function PricingPage() {
     <div className="min-h-screen">
       <MarketingHeader />
       <main className="mx-auto max-w-6xl px-6 py-12">
-        <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Pricing</p>
+        <p className="text-sm text-[var(--pine)]">Pricing</p>
         <h1 className="serif mt-3 text-5xl">Compare the monthly plans.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">Starter, Growth, and Pro keep the current monthly prices. Growth is the most popular plan for a shop that wants links, conversions, and cloud imports. Ashlyn gives AI answers on every plan.</p>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           {(["starter", "growth", "pro"] as const).map((id) => {
             const plan = PLAN_LIMITS[id];
             return (
-              <article key={id} className={`rounded-3xl border bg-[var(--card)] p-6 ${id === "growth" ? "border-[var(--pine)] ring-2 ring-[var(--pine)]" : "border-[var(--line)]"}`}>
-                {id === "growth" ? <p className="text-xs uppercase tracking-[0.14em] text-[var(--pine)]">Most popular</p> : <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">{plan.label}</p>}
+              <article key={id} className={`rounded-xl border bg-[var(--card)] p-6 ${id === "growth" ? "border-[var(--pine)] ring-2 ring-[var(--pine)]" : "border-[var(--line)]"}`}>
+                {id === "growth" ? <p className="text-xs text-[var(--pine)]">Most popular</p> : <p className="text-xs text-[var(--muted)]">{plan.label}</p>}
                 <h2 className="mt-2 text-sm text-[var(--muted)]">{plan.label}</h2>
                 <p className="serif mt-2 text-4xl">${plan.price}<span className="text-base text-[var(--muted)]">/mo</span></p>
                 <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{plan.blurb}</p>

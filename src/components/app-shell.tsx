@@ -57,7 +57,7 @@ export function AppShell({
             <summary className="cursor-pointer text-sm">Menu</summary>
             <nav className="mt-3 flex flex-col gap-2" aria-label="Calendar">
               {calendarNav.map(([href, label]) => (
-                <Link key={href} href={href} className={`rounded-full px-3 py-2 text-sm ${pathname === href ? "bg-[#3e9a70] text-[var(--ink)]" : "text-white"}`}>
+                <Link key={href} href={href} className={`rounded-lg px-3 py-2 text-sm ${pathname === href ? "bg-[#3e9a70] text-[var(--ink)]" : "text-white"}`}>
                   {label}
                 </Link>
               ))}
@@ -70,7 +70,7 @@ export function AppShell({
                 <Link
                   key={href}
                   href={href}
-                  className={`whitespace-nowrap rounded-full px-3 py-2 text-sm ${active ? "bg-[#3e9a70] text-[var(--ink)]" : "text-white hover:bg-white/10"}`}
+                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm ${active ? "bg-[#3e9a70] text-[var(--ink)]" : "text-white hover:bg-white/10"}`}
                 >
                   {label}
                 </Link>
@@ -100,7 +100,7 @@ export function AppShell({
               <Link
                 key={href}
                 href={href}
-                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm ${active ? "bg-[var(--pine)] text-white" : "text-[var(--muted)] hover:bg-[var(--paper)]"}`}
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm ${active ? "bg-[var(--pine)] text-white" : "text-[var(--muted)] hover:bg-[var(--paper)]"}`}
               >
                 {label}
               </Link>

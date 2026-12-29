@@ -6,10 +6,6 @@ export function limitsFor(ctx: BusinessContext): PlanLimits {
   return planLimits(ctx.business.plan, ctx.demo);
 }
 
-export function upgradeMessage(feature: string, plan: string): string {
-  return `${feature} is not included on ${plan}. Upgrade on Billing to unlock it.`;
-}
-
 export async function countRows(sqlText: string, params: unknown[]): Promise<number> {
   const row = await sqlOne<{ n: number }>(sqlText, params);
   return row?.n ?? 0;

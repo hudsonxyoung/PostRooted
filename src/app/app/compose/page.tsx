@@ -19,7 +19,7 @@ export default async function ComposePage() {
           <h1 className="serif text-4xl">Compose</h1>
           <p className="text-[var(--muted)]">Pick a photo, carousel, video, or text post, then preview each platform before you schedule it.</p>
         </div>
-        <Link href="/app/compose/video" className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm">Compose video</Link>
+        <Link href="/app/compose/video" className="rounded-lg border border-[var(--line)] bg-white px-4 py-2 text-sm">Compose video</Link>
       </div>
       <Card>
         <ComposeForm connected={accounts.map((row) => row.platform)} samples={SAMPLE_LIBRARY.filter((item) => item.kind === "image")} demo={ctx.demo} cloudLocked={!limitsFor(ctx).cloudImports} />

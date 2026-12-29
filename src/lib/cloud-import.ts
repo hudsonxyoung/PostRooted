@@ -1,4 +1,4 @@
-import { decryptSecret, encryptSecret } from "./crypto-store";
+import { encryptSecret } from "./crypto-store";
 import { sql, sqlOne } from "./db";
 import { appPublicUrl } from "./public-url";
 
@@ -30,14 +30,6 @@ export async function saveCloudToken(businessId: string, provider: CloudProvider
       expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null,
     ],
   );
-}
-
-export async function cloudAccessToken(businessId: string, provider: CloudProvider): Promise<string | null> {
-  const row = await sqlOne<{ access_token: string }>(
-    "select access_token from cloud_connections where business_id = $1 and provider = $2",
-    [businessId, provider],
-  );
-  return decryptSecret(row?.access_token ?? null);
 }
 
 export function allowedDownloadHost(url: string): boolean {

@@ -34,10 +34,10 @@ export function CookieConsent() {
         PostRooted uses essential sign-in cookies. Optional help and conversion tracking stay off until you accept. See the draft privacy policy.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white" onClick={() => save("accepted")}>
+        <button type="button" className="rounded-lg bg-[var(--pine)] px-4 py-2 text-sm text-white" onClick={() => save("accepted")}>
           Accept optional cookies
         </button>
-        <button type="button" className="rounded-full border border-[var(--line)] px-4 py-2 text-sm" onClick={() => save("rejected")}>
+        <button type="button" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm" onClick={() => save("rejected")}>
           Reject optional cookies
         </button>
       </div>

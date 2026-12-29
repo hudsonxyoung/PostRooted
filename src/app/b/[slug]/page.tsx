@@ -39,7 +39,7 @@ export default async function BioPage({ params }: { params: Promise<{ slug: stri
             <a
               key={link.code}
               href={`/l/${link.code}?src=bio`}
-              className="block rounded-full px-4 py-3 text-sm"
+              className="block rounded-lg px-4 py-3 text-sm"
               style={{ background: page?.accent ?? "#1f6b4a", color: "#fffdf9" }}
             >
               {link.label}

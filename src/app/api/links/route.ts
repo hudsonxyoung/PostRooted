@@ -1,19 +1,18 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id, shortCode } from "@/lib/ids";
 import { limitsFor } from "@/lib/plan-guard";
 import { safeHttpUrl } from "@/lib/urls";
+import { requireActivePlan } from "@/lib/plan-access";
+import { requireVerified } from "@/lib/verify";
+import { routeError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
-    const { requireActivePlan } = await import("@/lib/plan-access");
-    const unpaid = requireActivePlan(ctx);
-    if (unpaid) return unpaid;
-    const { requireVerified } = await import("@/lib/verify");
-    const unverified = await requireVerified(ctx);
-    if (unverified) return unverified;
+    const blocked = requireActivePlan(ctx) ?? (await requireVerified(ctx));
+    if (blocked) return blocked;
     const body = (await request.json().catch(() => null)) as {
       label?: string;
       destination?: string;
@@ -58,7 +57,6 @@ export async function POST(request: Request) {
     }
     return Response.json({ ok: true, code });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not create the link." }, { status: 500 });
+    return routeError(error, "Could not create the link.");
   }
 }

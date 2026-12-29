@@ -1,5 +1,6 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { routeError } from "@/lib/route-error";
 
 export async function DELETE(request: Request) {
   try {
@@ -11,8 +12,7 @@ export async function DELETE(request: Request) {
     await sql("delete from media_assets where business_id = $1 and id = $2", [ctx.business.id, body.id]);
     return Response.json({ ok: true });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not delete that file." }, { status: 500 });
+    return routeError(error, "Could not delete that file.");
   }
 }
 
@@ -37,7 +37,6 @@ export async function GET() {
     );
     return Response.json({ media: rows });
   } catch (error) {
-    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
-    return Response.json({ error: "Could not load the media library." }, { status: 500 });
+    return routeError(error, "Could not load the media library.");
   }
 }

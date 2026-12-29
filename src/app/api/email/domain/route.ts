@@ -1,7 +1,8 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertWritable, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { createProviderDomain, refreshProviderDomain } from "@/lib/email-provider";
 import { limitsFor } from "@/lib/plan-guard";
+import { detailedRouteError } from "@/lib/route-error";
 
 export async function POST(request: Request) {
   try {
@@ -50,7 +51,6 @@ export async function POST(request: Request) {
     );
     return Response.json({ ok: true, records: created.records });
   } catch (error) {
-    const status = error instanceof AuthError ? error.status : 500;
-    return Response.json({ error: error instanceof Error ? error.message : "Could not save the domain." }, { status });
+    return detailedRouteError(error, "Could not save the domain.");
   }
 }
