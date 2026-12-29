@@ -27,7 +27,7 @@ export function helpKnowledge(): string {
     "Live social publishing stays in sample-data mode until each platform's developer app is approved and its keys are added.",
     "Privacy: PostRooted stores account details, business profile, scheduled posts, encrypted connected-account tokens, email contacts a business imports, and analytics needed to run the service. It does not sell personal data. Details are on /privacy, /terms, and /data-deletion.",
     "Ashlyn gives AI answers to signed-out visitors and on every plan, including Starter. Anonymous visitors can ask about 20 questions an hour. If a limit is hit or the AI key is unavailable, Ashlyn falls back to short FAQ answers.",
-    "The assistant cannot see customer workspaces, posts, or account data.",
+    "The assistant cannot see customer workspaces, posts, account data, or payments. The owner personally answers questions about refunds, billing, and private information.",
     "Use-case guidance: apply only the features above. A bakery can schedule the morning pastry post, put the order link in the bio page, and email opted-in regulars about a weekend special. A restaurant can queue the week's specials, track which post drove a reservation or order click, and send a campaign to a consented guest list. A salon can schedule appointment openings, share a booking link, and email clients who opted in. Do not invent integrations, results, prices, or policies.",
   ].join(" ");
 }

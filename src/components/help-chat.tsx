@@ -13,6 +13,7 @@ const TEASERS = [
 
 export function HelpChat() {
   const [open, setOpen] = useState(false);
+  const [replyKey, setReplyKey] = useState("");
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState("");
   const [teaser, setTeaser] = useState<string | null>(null);
@@ -81,15 +82,27 @@ export function HelpChat() {
     const question = draft.trim();
     if (!question || pending) return;
     setDraft("");
-    setMessages((current) => [...current, { role: "user", text: question }]);
+    await send({ question }, question);
+  }
+
+  async function onReplyEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+    if (!email || pending) return;
+    await send({ replyKey, email }, email);
+  }
+
+  async function send(body: Record<string, string>, text: string) {
+    setMessages((current) => [...current, { role: "user", text }]);
     setPending(true);
     const response = await fetch("/api/help", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question }),
-    });
-    const data = await response.json().catch(() => null);
+      body: JSON.stringify(body),
+    }).catch(() => null);
+    const data = await response?.json().catch(() => null);
     setPending(false);
+    if (response?.ok) setReplyKey(data?.replyKey ?? "");
     setMessages((current) => [
       ...current,
       { role: "assistant", text: data?.answer ?? data?.error ?? "I couldn't answer that just now. Try /signup or /privacy." },
@@ -109,6 +122,13 @@ export function HelpChat() {
               <p key={index} className={message.role === "user" ? "text-right" : "text-[var(--muted)]"}>{message.text}</p>
             ))}
           </div>
+          {replyKey ? (
+            <form className="flex gap-2 border-t border-[var(--line)] bg-[var(--paper)] p-3" onSubmit={onReplyEmail}>
+              <label className="sr-only" htmlFor="reply-email">Your email, so the owner can reply</label>
+              <input id="reply-email" name="email" type="email" required autoComplete="email" placeholder="Your email for a reply" className="min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm" />
+              <button type="submit" className="rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm" disabled={pending}>Leave email</button>
+            </form>
+          ) : null}
           <form className="flex gap-2 border-t border-[var(--line)] p-3" onSubmit={onSubmit}>
             <label className="sr-only" htmlFor="help-question">Question</label>
             <input
