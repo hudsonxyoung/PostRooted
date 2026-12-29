@@ -49,7 +49,6 @@ export function ComposeForm({
   const [libraryPicked, setLibraryPicked] = useState<string[]>([]);
   const [library, setLibrary] = useState<LibraryItem[]>([]);
   const [preview, setPreview] = useState("instagram");
-  const [warnings, setWarnings] = useState<string[]>([]);
 
   const chosen = useMemo(() => samples.filter((sample) => picked.includes(sample.id)), [picked, samples]);
   const chosenLibrary = useMemo(() => library.filter((item) => libraryPicked.includes(item.id)), [library, libraryPicked]);
@@ -70,7 +69,16 @@ export function ComposeForm({
   }
 
   useEffect(() => {
-    void reloadLibrary();
+    let cancelled = false;
+    void fetch("/api/media")
+      .then((response) => response.json())
+      .then((data: { media?: LibraryItem[] }) => {
+        if (cancelled) return;
+        setLibrary((data.media ?? []).filter((item) => (item.mime.startsWith("image/") && item.mime !== "image/svg+xml") || item.mime.startsWith("video/")));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function toggle(id: string) {
@@ -89,12 +97,9 @@ export function ComposeForm({
     });
   }
 
-  useEffect(() => {
+  const warnings = useMemo(() => {
     const item = chosenLibrary[0];
-    if (!item?.mime.startsWith("video/")) {
-      setWarnings((current) => (current.length ? [] : current));
-      return;
-    }
+    if (!item?.mime.startsWith("video/")) return [];
     const next: string[] = [];
     const seconds = (item.duration_ms ?? 0) / 1000;
     if (seconds > 90) next.push("Instagram Reels are safest at 90 seconds or less.");
@@ -106,7 +111,7 @@ export function ComposeForm({
       if (ratio < 0.5 || ratio > 0.7) next.push("Reels, TikTok, and Shorts work best at a 9:16 vertical frame.");
     }
     if (item.mime === "video/quicktime") next.push("MOV files are stored as uploaded. Some platforms prefer MP4.");
-    setWarnings(next);
+    return next;
   }, [chosenLibrary]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {

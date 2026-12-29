@@ -22,7 +22,15 @@ export function MediaLibrary({ demo, cloudLocked = false }: { demo: boolean; clo
   }
 
   useEffect(() => {
-    void reload();
+    let cancelled = false;
+    void fetch("/api/media")
+      .then((response) => response.json())
+      .then((data: { media?: MediaRow[] }) => {
+        if (!cancelled) setMedia(data.media ?? []);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
