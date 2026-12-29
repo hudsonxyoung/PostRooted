@@ -39,6 +39,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireContactAccess, allowConfirmMail } = await import("@/lib/confirm-mail");
+    const blocked = await requireContactAccess(ctx);
+    if (blocked) return blocked;
     const form = await request.formData();
     if (String(form.get("consent") ?? "") !== "yes") {
       return Response.json({ error: "Confirm these contacts opted in before importing." }, { status: 400 });
@@ -103,7 +106,7 @@ export async function POST(request: Request) {
           contactConfirmHash(confirmToken),
         ],
       );
-      if (!existing && process.env.RESEND_API_KEY?.trim() && !ctx.demo) {
+      if (!existing && process.env.RESEND_API_KEY?.trim() && !ctx.demo && (await allowConfirmMail(ctx.business.id, email))) {
         const { sendProviderEmail, sharedFromAddress } = await import("@/lib/email-provider");
         const { appPublicUrl } = await import("@/lib/public-url");
         const base = appPublicUrl() || "http://127.0.0.1:3000";

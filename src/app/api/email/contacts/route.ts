@@ -27,6 +27,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireContactAccess } = await import("@/lib/confirm-mail");
+    const blocked = await requireContactAccess(ctx);
+    if (blocked) return blocked;
     const body = (await request.json().catch(() => null)) as {
       email?: string;
       firstName?: string;
@@ -70,7 +73,8 @@ export async function POST(request: Request) {
     );
     const { sendProviderEmail, sharedFromAddress } = await import("@/lib/email-provider");
     const { appPublicUrl } = await import("@/lib/public-url");
-    if (process.env.RESEND_API_KEY?.trim() && !ctx.demo) {
+    const { allowConfirmMail } = await import("@/lib/confirm-mail");
+    if (process.env.RESEND_API_KEY?.trim() && !ctx.demo && (await allowConfirmMail(ctx.business.id, email))) {
       const base = appPublicUrl() || "http://127.0.0.1:3000";
       await sendProviderEmail({
         from: sharedFromAddress(),
