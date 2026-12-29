@@ -1,16 +1,8 @@
+import { FaFacebook, FaGoogle, FaInstagram, FaLinkedin, FaTiktok, FaXTwitter } from "react-icons/fa6";
+
 // Static example content for the homepage. No business names, and each photo appears once.
 
 const card = "rounded-2xl border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]";
-
-const WEEK = [
-  { day: "Mon", time: "9:00 AM", photo: "coffee", text: "Fresh start to the week. Doors are open.", on: "Instagram, Facebook" },
-  { day: "Tue", time: "11:30 AM", photo: "boutique", text: "New arrivals are on the shelves.", on: "Instagram, TikTok" },
-  { day: "Wed", time: "8:00 AM", photo: "pastry", text: "Today's special, while it lasts.", on: "Facebook, Google" },
-  { day: "Thu", time: "2:00 PM", photo: "garden", text: "A look at what we're working on.", on: "LinkedIn, Facebook" },
-  { day: "Fri", time: "12:15 PM", photo: "salon", text: "A few spots left this afternoon.", on: "Instagram, X" },
-  { day: "Sat", time: "10:00 AM", photo: "bakery", text: "Weekend favorites are ready.", on: "Instagram, Facebook" },
-  { day: "Sun", time: "4:00 PM", photo: "cafe", text: "Holiday hours for the week ahead.", on: "Google, Facebook" },
-];
 
 export function HeroVisual() {
   return (
@@ -29,25 +21,125 @@ export function HeroVisual() {
   );
 }
 
+const PLATFORM_ICONS = {
+  instagram: { name: "Instagram", Icon: FaInstagram, color: "#C13584" },
+  facebook: { name: "Facebook", Icon: FaFacebook, color: "#1877F2" },
+  tiktok: { name: "TikTok", Icon: FaTiktok, color: "#111111" },
+  google: { name: "Google Business Profile", Icon: FaGoogle, color: "#4285F4" },
+  linkedin: { name: "LinkedIn", Icon: FaLinkedin, color: "#0A66C2" },
+  x: { name: "X", Icon: FaXTwitter, color: "#111111" },
+};
+
+type Post = { at: number; text: string; on: (keyof typeof PLATFORM_ICONS)[]; photo?: string };
+
+// "at" is the time of day in hours on a 24-hour clock (13.5 is 1:30 PM).
+const WEEK: { day: string; posts: Post[] }[] = [
+  { day: "Mon", posts: [
+    { at: 9, text: "Fresh start to the week.", on: ["instagram", "facebook"], photo: "coffee" },
+    { at: 13.5, text: "Now booking for January.", on: ["linkedin"] },
+  ] },
+  { day: "Tue", posts: [
+    { at: 8, text: "Good morning, we're open.", on: ["google"] },
+    { at: 11.5, text: "New arrivals are on the shelves.", on: ["instagram", "tiktok"], photo: "boutique" },
+    { at: 16, text: "Quick tip from the team.", on: ["x"] },
+  ] },
+  { day: "Wed", posts: [
+    { at: 8.5, text: "Today's special, while it lasts.", on: ["facebook", "google"], photo: "pastry" },
+    { at: 14, text: "Meet the people behind the counter.", on: ["instagram"] },
+  ] },
+  { day: "Thu", posts: [
+    { at: 10, text: "We're hiring part-time help.", on: ["linkedin", "facebook"] },
+    { at: 14.5, text: "A look at what we're working on.", on: ["tiktok"], photo: "garden" },
+  ] },
+  { day: "Fri", posts: [
+    { at: 9, text: "Weekend plans start here.", on: ["x", "facebook"] },
+    { at: 12.25, text: "A few spots left this afternoon.", on: ["instagram", "x"], photo: "salon" },
+    { at: 17, text: "Open late tonight.", on: ["google"] },
+  ] },
+  { day: "Sat", posts: [
+    { at: 10, text: "Weekend favorites are ready.", on: ["instagram", "facebook"], photo: "bakery" },
+    { at: 15, text: "Behind the scenes.", on: ["tiktok"] },
+  ] },
+  { day: "Sun", posts: [
+    { at: 11, text: "Thanks for a great week.", on: ["facebook"] },
+    { at: 15.5, text: "Holiday hours for the week ahead.", on: ["google", "instagram"], photo: "cafe" },
+  ] },
+];
+
+const FIRST_HOUR = 8;
+const HOUR_HEIGHT = 64;
+const HOURS = Array.from({ length: 11 }, (_, index) => FIRST_HOUR + index);
+
+function clock(at: number) {
+  const hour = Math.floor(at);
+  const minutes = String(Math.round((at - hour) * 60)).padStart(2, "0");
+  return `${hour % 12 || 12}:${minutes} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+function PostCard({ post }: { post: Post }) {
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-lg border border-l-4 border-[var(--line)] border-l-[var(--pine)] bg-white p-1.5">
+      <p className="text-[11px] font-bold text-[var(--pine)]">{clock(post.at)}</p>
+      {post.photo ? <img src={`/samples/${post.photo}.jpg`} alt="" loading="lazy" className="my-1 h-14 w-full shrink-0 rounded object-cover" /> : null}
+      <p className="line-clamp-2 text-xs leading-4">{post.text}</p>
+      <ul className="mt-auto flex gap-1.5 pt-1" aria-label="Posting to">
+        {post.on.map((id) => {
+          const { name, Icon, color } = PLATFORM_ICONS[id];
+          return (
+            <li key={id} title={name}>
+              <Icon aria-label={name} role="img" className="h-3.5 w-3.5" style={{ color }} />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function WeekCalendar() {
   return (
     <figure className={`${card} mt-10 p-4 shadow-xl sm:p-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="serif text-xl">This week</p>
-        <p className="text-sm text-[var(--muted)]">7 posts scheduled</p>
-      </div>
-      <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        {WEEK.map((post) => (
-          <li key={post.day} className="rounded-xl bg-[var(--paper)] p-2">
-            <p className="serif pb-2 text-sm">{post.day}</p>
-            <div className="overflow-hidden rounded-lg border border-[var(--line)] bg-white">
-              <p className="px-2 py-1 text-xs font-bold text-[var(--pine)]">{post.time}</p>
-              <img src={`/samples/${post.photo}.jpg`} alt="" loading="lazy" className="aspect-square w-full object-cover" />
-              <div className="p-2">
-                <p className="text-xs leading-5 lg:min-h-20">{post.text}</p>
-                <p className="mt-2 text-[11px] leading-4 text-[var(--muted)]">{post.on}</p>
+      <p className="serif text-xl">This week</p>
+
+      {/* Wide screens: a time grid. */}
+      <div className="mt-4 hidden lg:block">
+        <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-[var(--line)] pb-2">
+          <span />
+          {WEEK.map(({ day }) => <p key={day} className="serif text-center text-sm">{day}</p>)}
+        </div>
+        <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] pt-3">
+          <div aria-hidden="true">
+            {HOURS.map((hour) => (
+              <div key={hour} style={{ height: HOUR_HEIGHT }}>
+                <p className="-mt-2 text-[11px] leading-4 text-[var(--muted)]">{clock(hour).replace(":00", "")}</p>
               </div>
-            </div>
+            ))}
+          </div>
+          {WEEK.map(({ day, posts }) => (
+            <ol
+              key={day}
+              aria-label={day}
+              className="relative border-l border-[var(--line)]"
+              style={{ height: HOURS.length * HOUR_HEIGHT, backgroundImage: `repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px ${HOUR_HEIGHT}px)` }}
+            >
+              {posts.map((post) => (
+                <li key={post.at} className="absolute inset-x-1" style={{ top: (post.at - FIRST_HOUR) * HOUR_HEIGHT, height: post.photo ? 150 : 80 }}>
+                  <PostCard post={post} />
+                </li>
+              ))}
+            </ol>
+          ))}
+        </div>
+      </div>
+
+      {/* Phones and tablets: a day-by-day list. */}
+      <ol className="mt-4 space-y-4 lg:hidden">
+        {WEEK.map(({ day, posts }) => (
+          <li key={day} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2">
+            <p className="serif pt-1 text-sm">{day}</p>
+            <ol className="space-y-2">
+              {posts.map((post) => <li key={post.at}><PostCard post={post} /></li>)}
+            </ol>
           </li>
         ))}
       </ol>
