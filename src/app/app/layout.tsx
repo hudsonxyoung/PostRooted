@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect("/login");
   }
   if (ctx.business.plan_status !== "active") redirect("/onboarding");
-  if (!building) await publishDuePosts();
+  if (!building) await publishDuePosts(10, ctx.business.id);
   return (
     <AppShell business={ctx.business.name} user={ctx.user.name}>
       <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">

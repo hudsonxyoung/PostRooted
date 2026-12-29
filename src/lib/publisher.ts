@@ -33,18 +33,19 @@ async function publicMediaUrl(mediaId: string | null): Promise<string | null> {
   return `${base}/api/media/signed/${mediaId}?exp=${expiresAt}&sig=${encodeURIComponent(signature)}`;
 }
 
-export async function publishDuePosts(limit = 10): Promise<number> {
+export async function publishDuePosts(limit = 10, businessId?: string): Promise<number> {
   const due = await sql<DuePost>(
     `update posts
      set status = 'publishing'
      where id in (
        select id from posts
        where status = 'scheduled' and scheduled_at <= now()
+         and ($2::text is null or business_id = $2)
        order by scheduled_at asc
        limit $1
      )
      returning id, business_id, caption, media_id, media_kind`,
-    [limit],
+    [limit, businessId ?? null],
   );
 
   for (const post of due) {
