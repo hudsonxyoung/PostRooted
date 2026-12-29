@@ -1,4 +1,4 @@
-import { AuthError, currentUser, requireBusiness } from "@/lib/auth";
+import { AuthError, requireBusiness } from "@/lib/auth";
 import { ready, sql, sqlOne } from "@/lib/db";
 import { requireActivePlan } from "@/lib/plan-access";
 
@@ -32,21 +32,19 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   await ready();
   const { id } = await context.params;
+  let businessId = "";
   try {
     const ctx = await requireBusiness();
     const unpaid = requireActivePlan(ctx);
     if (unpaid) return unpaid;
+    businessId = ctx.business.id;
   } catch (error) {
     if (error instanceof AuthError) return Response.json({ error: "Sign in required" }, { status: 401 });
     throw error;
   }
-  const user = await currentUser();
-  if (!user) return Response.json({ error: "Sign in required" }, { status: 401 });
   const media = await sqlOne<{ id: string }>(
-    `select m.id from media_assets m
-     join memberships mem on mem.business_id = m.business_id
-     where m.id = $1 and mem.user_id = $2`,
-    [id, user.id],
+    "select id from media_assets where id = $1 and business_id = $2",
+    [id, businessId],
   );
   if (!media) return Response.json({ error: "Not found" }, { status: 404 });
   const bytes = Buffer.from(await request.arrayBuffer());
@@ -60,8 +58,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
          duration_ms = coalesce($3, duration_ms),
          width = coalesce($4, width),
          height = coalesce($5, height)
-     where id = $1`,
-    [id, bytes, Number(meta.get("durationMs") || "") || null, Number(meta.get("width") || "") || null, Number(meta.get("height") || "") || null],
+     where id = $1 and business_id = $6`,
+    [id, bytes, Number(meta.get("durationMs") || "") || null, Number(meta.get("width") || "") || null, Number(meta.get("height") || "") || null, businessId],
   );
   return Response.json({ ok: true });
 }

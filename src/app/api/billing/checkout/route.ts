@@ -27,6 +27,12 @@ export async function POST(request: Request) {
     if (billing?.stripe_subscription_id && billing.plan_status !== "canceled") {
       return Response.json({ error: "This workspace already has a subscription. Manage it from Billing." }, { status: 409 });
     }
+    if (billing?.stripe_customer_id) {
+      const open = await stripe.checkout.sessions.list({ customer: billing.stripe_customer_id, status: "open", limit: 10 });
+      for (const existing of open.data) {
+        await stripe.checkout.sessions.expire(existing.id);
+      }
+    }
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],

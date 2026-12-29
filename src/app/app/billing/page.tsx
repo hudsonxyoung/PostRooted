@@ -1,4 +1,6 @@
+import { ManageSubscription } from "@/components/manage-subscription";
 import { PlanPicker } from "@/components/plan-picker";
+import { sqlOne } from "@/lib/db";
 import { UsageMeter } from "@/components/plan-lock";
 import { requireBusiness } from "@/lib/auth";
 import { stripeClient } from "@/lib/billing";
@@ -8,6 +10,10 @@ import { planLimits } from "@/lib/platforms";
 export default async function BillingPage() {
   const ctx = await requireBusiness();
   const stripeReady = Boolean(stripeClient());
+  const billing = await sqlOne<{ stripe_customer_id: string | null; stripe_subscription_id: string | null }>(
+    "select stripe_customer_id, stripe_subscription_id from businesses where id = $1",
+    [ctx.business.id],
+  );
   const usage = await workspaceUsage(ctx.business.id, ctx.business.plan, ctx.demo);
   const plan = planLimits(ctx.business.plan, ctx.demo);
   return (
@@ -28,8 +34,17 @@ export default async function BillingPage() {
       </div>
       {ctx.demo ? (
         <p className="text-sm text-[var(--muted)]">The demo stays on Pro so every feature is visible. Demo mode cannot change the plan.</p>
+      ) : !stripeReady ? (
+        <p className="text-sm text-[var(--muted)]">Billing is not available yet. Subscription changes stay closed until Stripe is configured.</p>
       ) : ctx.role === "owner" || ctx.role === "admin" ? (
-        <PlanPicker current={ctx.business.plan} />
+        <div className="space-y-4">
+          {billing?.stripe_customer_id ? <ManageSubscription /> : null}
+          {billing?.stripe_subscription_id && ctx.business.plan_status !== "canceled" ? (
+            <p className="text-sm text-[var(--muted)]">This workspace already has a subscription. Use Manage subscription to change the plan, update the payment method, or cancel.</p>
+          ) : (
+            <PlanPicker current={ctx.business.plan} />
+          )}
+        </div>
       ) : (
         <p className="text-sm text-[var(--muted)]">Owners and admins can change the plan.</p>
       )}

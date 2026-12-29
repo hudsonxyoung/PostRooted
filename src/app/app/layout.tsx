@@ -33,7 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <AppShell business={ctx.business.name} user={ctx.user.name}>
       {grace ? (
         <div className="mb-5 rounded-2xl border border-[var(--clay)] bg-[#f7f1e4] px-4 py-3 text-sm">
-          A recent payment did not go through. Paid features stay on for 3 days. Update billing to keep the plan active.
+          A recent payment did not go through. Paid features stay on for 3 days. <a href="/api/billing/portal" className="underline">Update billing</a> to keep the plan active.
         </div>
       ) : null}
       <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">

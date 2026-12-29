@@ -107,8 +107,11 @@ export async function usableCloudToken(businessId: string, provider: CloudProvid
   const upgradedRefresh = await reencryptSecret(row.refresh_token);
   if (upgradedAccess !== row.access_token || upgradedRefresh !== row.refresh_token) {
     await sql(
-      "update cloud_connections set access_token = $3, refresh_token = $4 where business_id = $1 and provider = $2",
-      [businessId, provider, upgradedAccess, upgradedRefresh],
+      `update cloud_connections set access_token = $3, refresh_token = $4
+       where business_id = $1 and provider = $2
+         and access_token is not distinct from $5
+         and refresh_token is not distinct from $6`,
+      [businessId, provider, upgradedAccess, upgradedRefresh, row.access_token, row.refresh_token],
     );
   }
   const access = await decryptSecret(upgradedAccess);

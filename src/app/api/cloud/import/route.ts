@@ -47,6 +47,14 @@ async function runImport(jobId: string, businessId: string, demo: boolean, items
   try {
     for (const [index, item] of items.entries()) {
       if (demo || item.source === "demo") {
+        const business = await sqlOne<{ plan_status: string; plan_past_due_at: string | null; is_demo: boolean }>(
+          "select plan_status, plan_past_due_at, is_demo from businesses where id = $1",
+          [businessId],
+        );
+        const { planAllowsPaidFeatures } = await import("@/lib/plan-access");
+        if (!business || !planAllowsPaidFeatures({ demo: business.is_demo, business })) {
+          throw new Error("This workspace plan is not active.");
+        }
         const sample = SAMPLE_LIBRARY.find((entry) => entry.file === item.filename || entry.id === item.fileId);
         if (!sample) throw new Error("Choose a sample from the demo library.");
         const bytes = await readFile(`public/samples/${sample.file}`);

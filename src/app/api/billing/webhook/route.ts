@@ -67,21 +67,23 @@ async function applySubscription(stripe: Stripe, subscriptionId: string) {
 
 async function activateCheckout(stripe: Stripe, session: Stripe.Checkout.Session) {
   const businessId = session.metadata?.businessId || session.client_reference_id;
-  const plan = session.metadata?.plan;
   let paid = session.payment_status === "paid";
   const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
   if (!paid && subscriptionId) {
     const subscription = await stripe.subscriptions.retrieve(subscriptionId);
     paid = subscription.status === "active" || subscription.status === "trialing";
   }
-  if (paid && businessId && plan && isPlan(plan)) {
-    await sql(
-      `update businesses
-       set plan = $2, plan_status = 'active', plan_past_due_at = null, stripe_customer_id = $3, stripe_subscription_id = $4
-       where id = $1`,
-      [businessId, plan, typeof session.customer === "string" ? session.customer : null, subscriptionId ?? null],
-    );
-  }
+  if (!paid || !businessId || !subscriptionId) return;
+  const current = await sqlOne<{ stripe_subscription_id: string | null }>(
+    "select stripe_subscription_id from businesses where id = $1",
+    [businessId],
+  );
+  if (current?.stripe_subscription_id && current.stripe_subscription_id !== subscriptionId) return;
+  await sql(
+    `update businesses set stripe_customer_id = coalesce($2, stripe_customer_id), stripe_subscription_id = $3 where id = $1`,
+    [businessId, typeof session.customer === "string" ? session.customer : null, subscriptionId],
+  );
+  await applySubscription(stripe, subscriptionId);
 }
 
 export async function POST(request: Request) {
