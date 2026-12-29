@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { OriginMenu, ProgressButton } from "@/components/motion";
 import { SAMPLE_LIBRARY } from "@/lib/sample-library";
 
 type MediaRow = {
@@ -46,7 +47,6 @@ export function CloudPicker({
   cloudLocked?: boolean;
   onImported: (ids: string[]) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [notice, setNotice] = useState("");
   const [progress, setProgress] = useState(0);
@@ -258,18 +258,15 @@ export function CloudPicker({
 
   return (
     <div className="space-y-2">
-      <button type="button" onClick={() => setOpen((value) => !value)} className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm">
-        Import from
-      </button>
-      {open ? (
-        <div className="flex flex-wrap gap-2">
+      <OriginMenu label="Import from">
+        <div className="flex flex-col gap-1">
           {SOURCES.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => void openSource(id)} className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">
+            <button key={id} type="button" role="menuitem" onClick={() => void openSource(id)} className="rounded-xl px-3 py-1.5 text-left text-sm hover:bg-[var(--paper)]">
               {label}
             </button>
           ))}
         </div>
-      ) : null}
+      </OriginMenu>
       <p className="text-xs text-[var(--muted)]">
         iCloud / Camera roll uses this device’s file picker. On iPhone, iPad, and Mac that opens the Photos library. iCloud has no public API, so PostRooted cannot sync shared albums.
       </p>
@@ -307,19 +304,20 @@ export function CloudPicker({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className="mt-3 rounded-full bg-[var(--pine)] px-3 py-1 text-sm text-white"
-            onClick={() => {
-              setMockOpen(false);
-              void startImport(mockPicked.map((id) => {
-                const sample = SAMPLE_LIBRARY.find((item) => item.id === id);
-                return { source: "demo", fileId: id, filename: sample?.file ?? id, video: sample?.kind === "video" };
-              }));
-            }}
-          >
-            Import selected
-          </button>
+          <div className="mt-3">
+            <ProgressButton
+              onAction={async () => {
+                setMockOpen(false);
+                await startImport(mockPicked.map((id) => {
+                  const sample = SAMPLE_LIBRARY.find((item) => item.id === id);
+                  return { source: "demo", fileId: id, filename: sample?.file ?? id, video: sample?.kind === "video" };
+                }));
+                return true;
+              }}
+            >
+              Import selected
+            </ProgressButton>
+          </div>
         </div>
       ) : null}
     </div>

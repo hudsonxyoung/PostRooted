@@ -1,15 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { SearchExpand } from "@/components/motion";
 import { IntegrationLogo } from "@/components/integration-logo";
 import { INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationCategory } from "@/lib/integrations";
 
 export function IntegrationsGrid() {
   const [category, setCategory] = useState<IntegrationCategory | "all">("all");
-  const items = category === "all" ? INTEGRATIONS : INTEGRATIONS.filter((item) => item.category === category);
+  const [query, setQuery] = useState("");
+  const items = (category === "all" ? INTEGRATIONS : INTEGRATIONS.filter((item) => item.category === category))
+    .filter((item) => `${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <div>
+      <div className="mt-6">
+        <SearchExpand value={query} onChange={setQuery} placeholder="Search integrations" />
+      </div>
       <div className="mt-8 flex flex-wrap gap-2">
         <button
           type="button"

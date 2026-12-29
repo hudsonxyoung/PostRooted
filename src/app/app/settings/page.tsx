@@ -1,3 +1,4 @@
+import { SettingsSwitches } from "@/components/settings-switches";
 import { Card } from "@/components/ui";
 import { EmailSettingsForm } from "@/components/email-settings-form";
 import { requireBusiness } from "@/lib/auth";
@@ -36,6 +37,11 @@ export default async function SettingsPage() {
         <h1 className="serif text-4xl">Settings</h1>
         <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. The published default origin is https://postrooted.apps.grok.bot.</p>
       </div>
+      <Card>
+        <h2 className="serif text-2xl">Display</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">These switches stay on this browser.</p>
+        <SettingsSwitches />
+      </Card>
       <Card>
         <h2 className="serif text-2xl">Plan usage</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">{ctx.demo ? "Demo workspace on Pro" : `${plan.label} · ${plan.support} support`}</p>

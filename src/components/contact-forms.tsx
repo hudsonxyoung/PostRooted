@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ProgressButton } from "@/components/motion";
 
 export function ContactForms({
   lists,
@@ -74,16 +75,18 @@ export function ContactForms({
           <input name="firstName" placeholder="First name" className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
           <input name="lastName" placeholder="Last name" className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
         </div>
-        <select name="listId" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm">
-          <option value="">No list</option>
-          {lists.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}
-        </select>
+        <label className="block text-sm">List
+          <select name="listId" className="mt-1 w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm">
+            <option value="">No list</option>
+            {lists.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}
+          </select>
+        </label>
         <input name="tag" placeholder="Tag" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="consent" value="yes" required />
           This person opted in to email from this business.
         </label>
-        <button type="submit" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">Save contact</button>
+        <ProgressButton type="submit">Save contact</ProgressButton>
       </form>
       <div className="space-y-4">
         <form onSubmit={addList} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
@@ -93,7 +96,7 @@ export function ContactForms({
         </form>
         <form onSubmit={importCsv} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
           <h2 className="serif text-2xl">Import CSV</h2>
-          <input name="file" type="file" accept=".csv,text/csv" required onChange={(event) => void previewFile(event.target.files?.[0])} />
+          <label className="block text-sm">CSV file<input name="file" type="file" accept=".csv,text/csv" required onChange={(event) => void previewFile(event.target.files?.[0])} className="mt-1 block" /></label>
           {headers.length > 0 ? (
             <div className="grid gap-2 sm:grid-cols-2">
               {[
@@ -112,15 +115,17 @@ export function ContactForms({
               ))}
             </div>
           ) : null}
-          <select name="listId" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm">
-            <option value="">No list</option>
-            {lists.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}
-          </select>
+          <label className="block text-sm">List
+            <select name="listId" className="mt-1 w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm">
+              <option value="">No list</option>
+              {lists.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}
+            </select>
+          </label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="consent" value="yes" required />
             I confirm every imported contact opted in to email from this business.
           </label>
-          <button type="submit" className="rounded-full bg-[var(--pine)] px-4 py-2 text-sm text-white">Import</button>
+          <ProgressButton type="submit">Import</ProgressButton>
         </form>
       </div>
       {message ? <p className="text-sm text-[var(--muted)] lg:col-span-2">{message}</p> : null}

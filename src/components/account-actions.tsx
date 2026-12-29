@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { HoldConfirm } from "@/components/motion";
 
 export function AccountActions({
   platform,
@@ -58,7 +59,7 @@ export function AccountActions({
           </button>
         ) : null}
         {connected ? (
-          <button type="button" onClick={disconnect} className="text-sm text-[var(--muted)]">Disconnect</button>
+          <HoldConfirm label="Hold to disconnect" confirmLabel="Disconnect this account?" onConfirm={disconnect} />
         ) : null}
       </div>
       {error ? <p className="mt-1 text-xs text-[var(--clay)]">{error}</p> : null}

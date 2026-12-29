@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SkeletonHandoff } from "@/components/motion";
 import { Card, Stat } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -21,6 +22,7 @@ export default async function OverviewPage() {
   );
 
   return (
+    <SkeletonHandoff>
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -61,5 +63,6 @@ export default async function OverviewPage() {
         </Card>
       </div>
     </div>
+    </SkeletonHandoff>
   );
 }
