@@ -211,7 +211,7 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
     goals: null,
     attribution: "full",
     conversionImport: true,
-    links: null,
+    links: 1000,
     bio: true,
     emails: 50000,
     contacts: 25000,

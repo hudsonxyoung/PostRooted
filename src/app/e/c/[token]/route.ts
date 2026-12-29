@@ -6,9 +6,18 @@ import { safeHttpUrl } from "@/lib/urls";
 export async function GET(request: Request, context: { params: Promise<{ token: string }> }) {
   const { token } = await context.params;
   const destination = safeHttpUrl(new URL(request.url).searchParams.get("u") ?? "");
-  if (!destination) return new Response("That link is not valid.", { status: 400 });
+  if (!destination || destination.startsWith("/")) return new Response("That link is not valid.", { status: 400 });
   const sendId = await readEmailToken(token);
   if (!sendId) return new Response("That link is not valid.", { status: 400 });
+  if (!sendId.startsWith("test_")) {
+    const campaign = await sqlOne<{ html: string }>(
+      `select c.html from email_sends s join email_campaigns c on c.id = s.campaign_id where s.id = $1`,
+      [sendId],
+    );
+    if (!campaign?.html.includes(destination) && !campaign?.html.includes(destination.replace(/&/g, "&amp;"))) {
+      return new Response("That link is not valid.", { status: 400 });
+    }
+  }
   if (!sendId.startsWith("test_")) {
     const send = await sqlOne<{ id: string; business_id: string; campaign_id: string }>(
       "select id, business_id, campaign_id from email_sends where id = $1",

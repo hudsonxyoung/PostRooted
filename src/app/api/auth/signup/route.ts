@@ -1,6 +1,7 @@
 import { createSession, hashPassword, setSessionCookie, uniqueSlug } from "@/lib/auth";
 import { ready, sql, sqlOne } from "@/lib/db";
 import { id, token } from "@/lib/ids";
+import { allowHit, clientIp } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   await ready();
@@ -14,6 +15,9 @@ export async function POST(request: Request) {
   const email = body?.email?.trim().toLowerCase() ?? "";
   const password = body?.password ?? "";
   const business = body?.business?.trim() ?? "";
+  if (!(await allowHit(`signup:${clientIp(request)}`, 5, "1 hour"))) {
+    return Response.json({ error: "Too many sign-up attempts. Try again later." }, { status: 429 });
+  }
   if (name.length < 2 || name.length > 80 || business.length < 2 || business.length > 80 || /[<>]/.test(name) || /[<>]/.test(business) || !email.includes("@") || password.length < 8) {
     return Response.json(
       { error: "Enter your name, business, a valid email, and a password of at least 8 characters." },

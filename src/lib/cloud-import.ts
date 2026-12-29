@@ -42,7 +42,9 @@ export async function cloudAccessToken(businessId: string, provider: CloudProvid
 
 export function allowedDownloadHost(url: string): boolean {
   try {
-    const host = new URL(url).hostname;
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname;
     return (
       host === "dl.dropboxusercontent.com" ||
       host.endsWith(".dropboxusercontent.com") ||

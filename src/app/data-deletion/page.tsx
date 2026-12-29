@@ -14,7 +14,7 @@ export default function DataDeletionPage() {
     <main className="mx-auto max-w-2xl px-6 py-12">
       <Mark />
       <h1 className="serif mt-8 text-4xl">Data deletion</h1>
-      <p className="mt-2 text-sm text-[var(--muted)]">Placeholder instructions for PostRooted. Contact: [contact email].</p>
+      <p className="mt-2 text-sm text-[var(--muted)]">Draft instructions for PostRooted. Contact is still missing: [contact email].</p>
       <div className="mt-6 space-y-4 text-sm leading-7">
         <p>To delete a PostRooted workspace, email [contact email] from the account owner’s address and name the business.</p>
         <p>If you connected Facebook or Instagram, you can also remove PostRooted from your Meta account settings. Meta then calls PostRooted’s data deletion callback, which removes stored Meta tokens and returns a confirmation code.</p>

@@ -101,7 +101,7 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
         <Card>
           <h2 className="serif text-2xl">Pixel and webhook</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-            After a purchase or form submit, send the click id from <code>pr_click</code>. Older links that still use <code>sprout_click</code> keep tracking. A server can post the same payload to the webhook.
+            After a purchase or form submit, send the click id from <code>pr_click</code>. Older tracking links keep working. A server can post the same payload to the webhook.
           </p>
           <pre className="mt-3 overflow-x-auto rounded-2xl bg-[var(--paper)] p-4 text-xs">{`fetch("${origin}/api/conversions", {
   method: "POST",

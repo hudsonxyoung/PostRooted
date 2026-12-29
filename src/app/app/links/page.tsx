@@ -77,7 +77,7 @@ export default async function LinksPage() {
         <Card>
           <h2 className="serif text-2xl">Conversion snippet</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            Fire this from the site after a purchase or form submit. Pass the click id PostRooted adds to the destination as <code>pr_click</code>. Older links that still use <code>sprout_click</code> keep tracking.
+            Fire this from the site after a purchase or form submit. Pass the click id PostRooted adds to the destination as <code>pr_click</code>. Older tracking links keep working.
           </p>
           <pre className="mt-3 overflow-x-auto rounded-2xl bg-[var(--paper)] p-4 text-xs">{`fetch("/api/conversions", {
   method: "POST",

@@ -1,6 +1,6 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { downloadImportItem, updateJob, type ImportItem } from "@/lib/cloud-download";
-import { sql } from "@/lib/db";
+import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { limitsFor, storageUsed } from "@/lib/plan-guard";
 import { saveMedia } from "@/lib/media-store";
@@ -52,6 +52,15 @@ async function runImport(jobId: string, businessId: string, demo: boolean, items
         mediaIds.push(saved.id);
         warnings.push(...saved.warnings);
       } else {
+        const { storageUsed } = await import("@/lib/plan-guard");
+        const { planLimits } = await import("@/lib/platforms");
+        const business = await sqlOne<{ plan: string | null; is_demo: boolean }>(
+          "select plan, is_demo from businesses where id = $1",
+          [businessId],
+        );
+        if ((await storageUsed(businessId)) >= planLimits(business?.plan, business?.is_demo).storageBytes) {
+          throw new Error("This plan's media storage is full.");
+        }
         const saved = await downloadImportItem(businessId, item);
         mediaIds.push(saved.id);
         warnings.push(...saved.warnings);

@@ -1,9 +1,13 @@
 import { ready, sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { allowHit, clientIp } from "@/lib/rate-limit";
 import { safeHttpUrl } from "@/lib/urls";
 
 export async function GET(request: Request, context: { params: Promise<{ code: string }> }) {
   await ready();
+  if (!(await allowHit(`link:${clientIp(request)}`, 120, "1 minute"))) {
+    return new Response("Too many requests", { status: 429 });
+  }
   const { code } = await context.params;
   const link = await sqlOne<{
     id: string;
