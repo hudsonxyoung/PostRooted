@@ -135,7 +135,7 @@ export async function ensureDemoWorkspace(): Promise<void> {
 async function refreshDemoPresentation(): Promise<void> {
   await retireLegacySeedAccounts();
   await rotateLegacyDemoSecrets();
-  await sql("update businesses set is_demo = true where id = $1", [DEMO_BUSINESS_ID]);
+  await sql("update businesses set is_demo = true, plan = 'pro', plan_status = 'active' where id = $1", [DEMO_BUSINESS_ID]);
   await sql(
     `update posts set caption = $1 where id = 'pst_soon' and caption like 'New year blend drops tomorrow%'`,
     ["The new year blend is ready. Tasting notes and the preorder link go out with this post."],
@@ -183,7 +183,7 @@ export async function ensureSeed(): Promise<void> {
       "harbor-pine",
       "https://example.com/harbor-pine",
       "America/New_York",
-      "growth",
+      "pro",
       "active",
       token(18),
       token(18),

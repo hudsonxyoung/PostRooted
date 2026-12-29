@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Button, Card } from "@/components/ui";
 
 const PLANS = [
-  { id: "starter", name: "Starter", price: "$29", detail: "Three accounts, scheduling, weekly reports." },
-  { id: "growth", name: "Growth", price: "$79", detail: "All six platforms, tracked links, bio page, funnel." },
-  { id: "pro", name: "Pro", price: "$149", detail: "Growth plus extra seats and shareable client reports." },
+  { id: "starter", name: "Starter", price: "$29", detail: "Three accounts, 30 posts a month, 30-day analytics, 2,000 emails." },
+  { id: "growth", name: "Growth", price: "$79", detail: "Six platforms, cloud imports, bio page, conversions, 15,000 emails." },
+  { id: "pro", name: "Pro", price: "$149", detail: "Multiple accounts per platform, approvals, white-label reports, 50,000 emails." },
 ];
 
 export function PlanPicker({ current }: { current?: string | null }) {

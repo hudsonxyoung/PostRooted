@@ -7,6 +7,9 @@ import { credentialsPresent, PLATFORMS, PLATFORM_META, requestedMode } from "@/l
 import { cloudCallback } from "@/lib/cloud-import";
 import { cloudOauthReady } from "@/lib/cloud-oauth";
 import { appPublicUrl, callbackUrl, legalUrls } from "@/lib/public-url";
+import { workspaceUsage } from "@/lib/plan-usage";
+import { UsageMeter } from "@/components/plan-lock";
+import { planLimits } from "@/lib/platforms";
 
 export default async function SettingsPage() {
   const ctx = await requireBusiness();
@@ -25,12 +28,23 @@ export default async function SettingsPage() {
     [ctx.business.id],
   );
   const records = domain ? (JSON.parse(domain.records_json) as { type: string; name: string; value: string; record: string }[]) : [];
+  const usage = await workspaceUsage(ctx.business.id, ctx.business.plan, ctx.demo);
+  const plan = planLimits(ctx.business.plan, ctx.demo);
   return (
     <div className="space-y-6">
       <div>
         <h1 className="serif text-4xl">Settings</h1>
         <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. The published default origin is https://postrooted.apps.grok.bot.</p>
       </div>
+      <Card>
+        <h2 className="serif text-2xl">Plan usage</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">{ctx.demo ? "Demo workspace on Pro" : `${plan.label} · ${plan.support} support`}</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {usage.meters.map((meter) => (
+            <UsageMeter key={meter.label} label={meter.label} used={meter.used} cap={meter.cap} />
+          ))}
+        </div>
+      </Card>
       <Card>
         <h2 className="serif text-2xl">Email sender</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">

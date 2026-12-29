@@ -4,6 +4,8 @@ import { BioForm, LinkForm } from "@/components/link-form";
 import { requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { formatNumber } from "@/lib/queries";
+import { limitsFor } from "@/lib/plan-guard";
+import { PlanLock } from "@/components/plan-lock";
 
 export default async function LinksPage() {
   const ctx = await requireBusiness();
@@ -34,13 +36,17 @@ export default async function LinksPage() {
       <div>
         <h1 className="serif text-4xl">Links and bio</h1>
         <p className="mt-1 text-[var(--muted)]">
-          Bio page: <Link className="underline" href={`/b/${ctx.business.slug}`}>/b/{ctx.business.slug}</Link>
+          {limitsFor(ctx).bio ? (
+            <>Bio page: <Link className="underline" href={`/b/${ctx.business.slug}`}>/b/{ctx.business.slug}</Link></>
+          ) : (
+            "Tracked links are included. The bio page starts on Growth."
+          )}
         </p>
       </div>
       {false && ctx.demo ? null : (
         <Card>
           <h2 className="serif text-2xl">New tracked link</h2>
-          <div className="mt-4"><LinkForm /></div>
+          <div className="mt-4"><LinkForm allowBio={limitsFor(ctx).bio} /></div>
         </Card>
       )}
       <Card>
@@ -57,13 +63,15 @@ export default async function LinksPage() {
           ))}
         </ul>
       </Card>
-      {false && ctx.demo ? null : (
+      {limitsFor(ctx).bio ? (
         <Card>
           <h2 className="serif text-2xl">Link-in-bio page</h2>
           <div className="mt-4">
             <BioForm headline={bio?.headline ?? ctx.business.name} bio={bio?.bio ?? ""} />
           </div>
         </Card>
+      ) : (
+        <PlanLock feature="The bio page" plan={limitsFor(ctx).label} />
       )}
       {false && ctx.demo ? null : (
         <Card>

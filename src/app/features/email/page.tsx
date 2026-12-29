@@ -19,7 +19,7 @@ export default function EmailFeaturePage() {
           {Object.values(PLAN_LIMITS).map((plan) => (
             <li key={plan.label} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
               <h2 className="serif text-2xl">{plan.label}</h2>
-              <p className="mt-2 text-sm text-[var(--muted)]">{plan.emails.toLocaleString()} campaign emails a month.</p>
+              <p className="mt-2 text-sm text-[var(--muted)]">{plan.emails.toLocaleString()} campaign emails a month · {plan.contacts.toLocaleString()} contacts · {plan.senderDomain ? "sender domain verification" : "shared sender only"}.</p>
             </li>
           ))}
         </ul>

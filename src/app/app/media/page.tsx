@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui";
 import { MediaLibrary } from "@/components/media-library";
 import { requireBusiness } from "@/lib/auth";
+import { limitsFor } from "@/lib/plan-guard";
 
 export default async function MediaPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const ctx = await requireBusiness();
@@ -13,7 +14,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         {notice ? <p className="mt-3 text-sm text-[var(--clay)]">{notice}</p> : null}
       </div>
       <Card>
-        <MediaLibrary demo={ctx.demo} />
+        <MediaLibrary demo={ctx.demo} cloudLocked={!limitsFor(ctx).cloudImports} />
       </Card>
     </div>
   );

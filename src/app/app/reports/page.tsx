@@ -7,6 +7,8 @@ import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { businessEmailStats } from "@/lib/email";
 import { businessTotals, formatMoney, formatNumber, formatPct, funnel } from "@/lib/queries";
 import { PLATFORM_META } from "@/lib/platforms";
+import { limitsFor } from "@/lib/plan-guard";
+import { PlanLock } from "@/components/plan-lock";
 
 export default async function ReportsPage() {
   const ctx = await requireBusiness();
@@ -84,14 +86,18 @@ export default async function ReportsPage() {
           ))}
         </ul>
       </Card>
-      {ctx.demo ? null : (
-        <Card>
-          <h2 className="serif text-2xl">Share this report</h2>
-          <p className="mt-2 text-sm text-[var(--muted)]">Anyone with the link can open the weekly view. On a private published app, they still need access to the app.</p>
-          <p className="mt-3 text-sm">
-            <Link className="underline" href={`/r/${ctx.business.report_token}`}>/r/{ctx.business.report_token}</Link>
-          </p>
-        </Card>
+      {limitsFor(ctx).shareReports ? (
+        ctx.demo ? null : (
+          <Card>
+            <h2 className="serif text-2xl">Share this report</h2>
+            <p className="mt-2 text-sm text-[var(--muted)]">Anyone with the link can open the weekly view. On a private published app, they still need access to the app.</p>
+            <p className="mt-3 text-sm">
+              <Link className="underline" href={`/r/${ctx.business.report_token}`}>/r/{ctx.business.report_token}</Link>
+            </p>
+          </Card>
+        )
+      ) : (
+        <PlanLock feature="Shareable report links" plan={limitsFor(ctx).label} />
       )}
     </div>
   );

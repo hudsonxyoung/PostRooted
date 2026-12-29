@@ -363,8 +363,8 @@ export async function saveConnectedAccount(businessId: string, platform: Platfor
   const access = await encryptSecret(choice.accessToken);
   const refresh = choice.refreshToken ? await encryptSecret(choice.refreshToken) : null;
   const existing = await sqlOne<{ id: string }>(
-    "select id from social_accounts where business_id = $1 and platform = $2",
-    [businessId, platform],
+    "select id from social_accounts where business_id = $1 and platform = $2 and external_id = $3",
+    [businessId, platform, choice.externalId],
   );
   if (existing) {
     await sql(

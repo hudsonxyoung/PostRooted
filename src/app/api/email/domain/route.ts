@@ -1,6 +1,7 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { createProviderDomain, refreshProviderDomain } from "@/lib/email-provider";
+import { limitsFor } from "@/lib/plan-guard";
 
 export async function POST(request: Request) {
   try {
@@ -8,6 +9,9 @@ export async function POST(request: Request) {
     assertWritable(ctx);
     if (ctx.role !== "owner" && ctx.role !== "admin") {
       return Response.json({ error: "Owners and admins can set the sending domain." }, { status: 403 });
+    }
+    if (!limitsFor(ctx).senderDomain) {
+      return Response.json({ error: "Sender domain verification is included on Growth and Pro. Upgrade on Billing." }, { status: 402 });
     }
     const body = (await request.json().catch(() => null)) as { domain?: string; action?: "save" | "refresh"; address?: string; fromName?: string } | null;
     if (body?.address !== undefined || body?.fromName !== undefined) {

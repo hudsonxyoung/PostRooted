@@ -15,7 +15,7 @@ export default async function ReportsFeaturePage() {
         <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Reports</p>
         <h1 className="serif mt-3 max-w-3xl text-5xl leading-tight">A weekly report you can export as CSV or PDF.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          The sample report ranks Harbor & Pine posts by interactions. Signed-in workspaces can download the same view.
+          The sample report ranks Harbor & Pine posts by interactions. Every plan can export CSV and PDF. Growth adds a shareable link. Pro adds white-label reports and weekly delivery.
         </p>
         <div className="mt-10"><ReportsPreview sample={sample} /></div>
       </main>

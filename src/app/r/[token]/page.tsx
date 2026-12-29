@@ -7,11 +7,13 @@ import { businessTotals, formatNumber, formatPct, funnel } from "@/lib/queries";
 export default async function SharedReportPage({ params }: { params: Promise<{ token: string }> }) {
   await ready();
   const { token } = await params;
-  const business = await sqlOne<{ id: string; name: string }>(
-    "select id, name from businesses where report_token = $1",
+  const business = await sqlOne<{ id: string; name: string; plan: string | null; is_demo: boolean }>(
+    "select id, name, plan, is_demo from businesses where report_token = $1",
     [token],
   );
   if (!business) notFound();
+  const { planLimits } = await import("@/lib/platforms");
+  if (!planLimits(business.plan, business.is_demo).shareReports) notFound();
   const totals = await businessTotals(business.id, 7);
   const pipe = await funnel(business.id, 7);
   const email = await businessEmailStats(business.id, 7);

@@ -8,6 +8,8 @@ import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { sql } from "@/lib/db";
 import { appPublicUrl } from "@/lib/public-url";
 import { formatMoney, formatNumber, formatPct, funnel } from "@/lib/queries";
+import { limitsFor } from "@/lib/plan-guard";
+import { PlanLock } from "@/components/plan-lock";
 
 function Breakdown({ title, rows }: { title: string; rows: { label: string; n: number; value: number }[] }) {
   return (
@@ -28,7 +30,8 @@ function Breakdown({ title, rows }: { title: string; rows: { label: string; n: n
 
 export default async function ConversionsPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const ctx = await requireBusiness();
-  const days = rangeDays((await searchParams).range);
+  const limits = limitsFor(ctx);
+  const days = rangeDays((await searchParams).range, limits.analyticsDays);
   const pipe = await funnel(ctx.business.id, days);
   const breakdown = await conversionBreakdown(ctx.business.id, days);
   const goals = await sql<{ id: string; name: string; kind: string; value_cents: number }>(
@@ -46,9 +49,9 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
         <h1 className="serif text-4xl">Conversions</h1>
         <p className="mt-1 text-[var(--muted)]">Goals, attributed value, and the path from impression to conversion.</p>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          {[7, 30, 90].map((value) => (
+          {[7, 30, 90, 365, 3650].filter((value) => limits.analyticsDays == null || value <= limits.analyticsDays).map((value) => (
             <Link key={value} href={`/app/conversions?range=${value}`} className={`rounded-full px-3 py-1 ${days === value ? "bg-[var(--pine)] text-white" : "border border-[var(--line)]"}`}>
-              Last {value} days
+              {value === 3650 ? "All history" : value === 365 ? "Last year" : `Last ${value} days`}
             </Link>
           ))}
         </div>
@@ -78,11 +81,12 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
       </Card>
       <div className="grid gap-4 lg:grid-cols-2">
         <Breakdown title="By goal" rows={breakdown.byGoal} />
-        <Breakdown title="By platform" rows={breakdown.byPlatform} />
-        <Breakdown title="By account" rows={breakdown.byAccount} />
-        <Breakdown title="By post" rows={breakdown.byPost} />
-        <Breakdown title="By email campaign" rows={breakdown.byCampaign} />
-        <Breakdown title="By link" rows={breakdown.byLink} />
+        {limits.attribution !== "goal" ? <Breakdown title="By platform" rows={breakdown.byPlatform} /> : null}
+        {limits.attribution !== "goal" ? <Breakdown title="By account" rows={breakdown.byAccount} /> : null}
+        {limits.attribution !== "goal" ? <Breakdown title="By post" rows={breakdown.byPost} /> : null}
+        {limits.attribution === "full" ? <Breakdown title="By email campaign" rows={breakdown.byCampaign} /> : null}
+        {limits.attribution === "full" ? <Breakdown title="By link" rows={breakdown.byLink} /> : null}
+        {limits.attribution !== "full" ? <PlanLock feature={limits.attribution === "goal" ? "Platform, account, and post attribution" : "Campaign and link attribution"} plan={limits.label} /> : null}
       </div>
       <Card>
         <h2 className="serif text-2xl">Goals</h2>

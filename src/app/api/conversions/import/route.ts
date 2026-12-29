@@ -1,11 +1,15 @@
 import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { limitsFor } from "@/lib/plan-guard";
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    if (!limitsFor(ctx).conversionImport) {
+      return Response.json({ error: "CSV conversion import is included on Growth and Pro. Upgrade on Billing." }, { status: 402 });
+    }
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File) || file.size === 0) return Response.json({ error: "Choose a CSV file." }, { status: 400 });

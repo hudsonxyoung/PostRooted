@@ -3,11 +3,15 @@ import { assertOwnerControls, AuthError, requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { newOAuthState } from "@/lib/oauth";
 import { cloudAuthorizeUrl, cloudOauthReady, isCloudProvider } from "@/lib/cloud-oauth";
+import { limitsFor } from "@/lib/plan-guard";
 
 export async function GET(request: Request, context: { params: Promise<{ provider: string }> }) {
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
+    if (!limitsFor(ctx).cloudImports) {
+      return NextResponse.redirect(new URL("/app/media?notice=" + encodeURIComponent("Cloud imports are included on Growth and Pro."), request.url));
+    }
     if (ctx.role !== "owner" && ctx.role !== "admin") {
       return NextResponse.json({ error: "Only owners and admins can connect cloud libraries." }, { status: 403 });
     }

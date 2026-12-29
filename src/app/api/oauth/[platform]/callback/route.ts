@@ -4,6 +4,8 @@ import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
 import { exchangeCode, listChoices, saveConnectedAccount } from "@/lib/oauth";
 import { isPlatform } from "@/lib/platforms";
+import { limitsFor } from "@/lib/plan-guard";
+import { sqlOne as countOne } from "@/lib/db";
 
 export async function GET(request: Request, context: { params: Promise<{ platform: string }> }) {
   const { platform } = await context.params;
@@ -33,6 +35,18 @@ export async function GET(request: Request, context: { params: Promise<{ platfor
     const tokens = await exchangeCode(platform, code, saved.code_verifier);
     const choices = await listChoices(platform, tokens);
     if (choices.length === 0) return fail("No publishable account was returned for this login.");
+    const limits = limitsFor(ctx);
+    const total = await countOne<{ n: number }>("select count(*)::int as n from social_accounts where business_id = $1", [ctx.business.id]);
+    const perPlatform = await countOne<{ n: number }>("select count(*)::int as n from social_accounts where business_id = $1 and platform = $2", [ctx.business.id, platform]);
+    const already = choices.length === 1
+      ? await countOne<{ n: number }>(
+          "select count(*)::int as n from social_accounts where business_id = $1 and platform = $2 and external_id = $3",
+          [ctx.business.id, platform, choices[0].externalId],
+        )
+      : { n: 0 };
+    if ((already?.n ?? 0) === 0 && ((total?.n ?? 0) >= limits.accounts || (perPlatform?.n ?? 0) >= limits.accountsPerPlatform)) {
+      return fail(`The ${limits.label} plan cannot add another ${platform} account.`);
+    }
     if (choices.length === 1) {
       await saveConnectedAccount(ctx.business.id, platform, choices[0]);
       return NextResponse.redirect(new URL("/app/accounts?notice=Account%20connected", request.url));

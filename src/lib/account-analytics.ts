@@ -18,10 +18,13 @@ export type AccountSummary = {
   trend: number[];
 };
 
-export function rangeDays(value: string | string[] | undefined): number {
+export function rangeDays(value: string | string[] | undefined, maxDays: number | null = 90): number {
   const raw = Array.isArray(value) ? value[0] : value;
   const days = Number(raw);
-  return days === 7 || days === 90 ? days : 30;
+  const allowed = [7, 30, 90, 365, 3650];
+  const chosen = allowed.includes(days) ? days : 30;
+  if (maxDays != null && chosen > maxDays) return maxDays;
+  return chosen;
 }
 
 export async function accountSummaries(businessId: string, days: number): Promise<AccountSummary[]> {

@@ -146,13 +146,15 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm uppercase tracking-[0.16em] text-[var(--pine)]">Pricing</p>
-              <h2 className="serif mt-3 text-4xl">Monthly plans, billed as placeholders for now.</h2>
+              <h2 className="serif mt-3 text-4xl">Starter, Growth, and Pro, with Growth as the most popular plan.</h2>
             </div>
             <Link href="/pricing" className="text-sm text-[var(--pine)] underline">See full pricing</Link>
+            <p className="mt-2 text-sm text-[var(--muted)]">Ashlyn gives AI answers on every plan, including to visitors who have not signed up.</p>
           </div>
           <div className="mt-8 grid gap-4 lg:grid-cols-3">
             {Object.entries(PLAN_LIMITS).map(([id, plan]) => (
-              <article key={id} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6">
+              <article key={id} className={`rounded-3xl border bg-[var(--card)] p-6 ${id === "growth" ? "border-[var(--pine)] ring-2 ring-[var(--pine)]" : "border-[var(--line)]"}`}>
+                {id === "growth" ? <p className="text-xs uppercase tracking-[0.14em] text-[var(--pine)]">Most popular</p> : null}
                 <h3 className="text-sm text-[var(--muted)]">{plan.label}</h3>
                 <p className="serif mt-2 text-4xl">${plan.price}<span className="text-base text-[var(--muted)]">/mo</span></p>
                 <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{plan.blurb}</p>

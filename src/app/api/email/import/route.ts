@@ -2,6 +2,7 @@ import { assertWritable, AuthError, demoAddressAllowed, requireBusiness } from "
 import { sql, sqlOne } from "@/lib/db";
 import { normalizeEmail, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
+import { limitsFor } from "@/lib/plan-guard";
 
 function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -59,6 +60,8 @@ export async function POST(request: Request) {
     let imported = 0;
     let skipped = 0;
     const seen = new Set<string>();
+    const limits = limitsFor(ctx);
+    let contactCount = (await sqlOne<{ n: number }>("select count(*)::int as n from email_contacts where business_id = $1", [ctx.business.id]))?.n ?? 0;
     for (const row of rows.slice(1)) {
       const email = normalizeEmail(row[emailCol] ?? "");
       if (!validEmail(email) || seen.has(email) || (ctx.demo && !demoAddressAllowed(email))) {
@@ -74,6 +77,12 @@ export async function POST(request: Request) {
         skipped += 1;
         continue;
       }
+      const existing = await sqlOne("select id from email_contacts where business_id = $1 and email = $2", [ctx.business.id, email]);
+      if (!existing && contactCount >= limits.contacts) {
+        skipped += 1;
+        continue;
+      }
+      if (!existing) contactCount += 1;
       await sql(
         `insert into email_contacts (id, business_id, email, first_name, last_name, status, consent_source, consented_at)
          values ($1, $2, $3, $4, $5, 'subscribed', 'import', now())

@@ -31,11 +31,13 @@ export function ComposeForm({
   samples,
   demo,
   video = false,
+  cloudLocked = false,
 }: {
   connected: string[];
   samples: readonly Sample[];
   demo: boolean;
   video?: boolean;
+  cloudLocked?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -152,6 +154,7 @@ export function ComposeForm({
         <div className="space-y-3">
           <CloudPicker
             demo={demo}
+            cloudLocked={cloudLocked}
             accept={video || format === "video" ? "video" : "image"}
             onImported={(ids) => {
               void reloadLibrary();

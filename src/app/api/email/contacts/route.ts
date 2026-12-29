@@ -2,6 +2,7 @@ import { assertWritable, AuthError, demoAddressAllowed, requireBusiness } from "
 import { sql, sqlOne } from "@/lib/db";
 import { normalizeEmail, validEmail } from "@/lib/email";
 import { id } from "@/lib/ids";
+import { limitsFor } from "@/lib/plan-guard";
 
 export async function POST(request: Request) {
   try {
@@ -21,6 +22,12 @@ export async function POST(request: Request) {
       return Response.json({ error: "Demo contacts must use an example address, such as name@example.com." }, { status: 400 });
     }
     if (!body?.consent) return Response.json({ error: "Confirm this contact opted in." }, { status: 400 });
+    const limits = limitsFor(ctx);
+    const existingContact = await sqlOne<{ id: string }>("select id from email_contacts where business_id = $1 and email = $2", [ctx.business.id, email]);
+    const contactCount = await sqlOne<{ n: number }>("select count(*)::int as n from email_contacts where business_id = $1", [ctx.business.id]);
+    if (!existingContact && (contactCount?.n ?? 0) >= limits.contacts) {
+      return Response.json({ error: `The ${limits.label} plan includes ${limits.contacts.toLocaleString()} contacts. Upgrade on Billing for more.` }, { status: 402 });
+    }
     const suppressed = await sqlOne("select id from email_suppressions where business_id = $1 and email = $2", [
       ctx.business.id,
       email,

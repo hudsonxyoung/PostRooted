@@ -3,6 +3,9 @@ import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { formatWhen, zonedParts } from "@/lib/queries";
 import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
+import { ApprovePost } from "@/components/approve-post";
+import { limitsFor } from "@/lib/plan-guard";
+import { PlanLock } from "@/components/plan-lock";
 
 export default async function CalendarPage() {
   const ctx = await requireBusiness();
@@ -72,6 +75,11 @@ export default async function CalendarPage() {
           ))}
         </div>
       </Card>
+      {limitsFor(ctx).approvals ? (
+        <p className="text-sm text-[var(--muted)]">Pro approvals are on. Posts from members wait for an owner or admin before they schedule.</p>
+      ) : (
+        <PlanLock feature="Post approvals" plan={limitsFor(ctx).label} />
+      )}
       <Card>
         <h2 className="serif text-2xl">Queue</h2>
         <ul className="mt-4 divide-y divide-[var(--line)]">
@@ -79,7 +87,10 @@ export default async function CalendarPage() {
             <li key={post.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="max-w-2xl text-sm">{post.caption}</p>
-                <span className="rounded-full bg-[var(--paper)] px-2 py-1 text-xs uppercase tracking-wide">{post.status}</span>
+                <span className="flex items-center gap-2">
+                  <span className="rounded-full bg-[var(--paper)] px-2 py-1 text-xs uppercase tracking-wide">{post.status}</span>
+                  {post.status === "pending_approval" && (ctx.role === "owner" || ctx.role === "admin" || ctx.demo) ? <ApprovePost id={post.id} /> : null}
+                </span>
               </div>
               <p className="mt-1 text-xs text-[var(--muted)]">
                 {formatWhen(post.scheduled_at ?? post.published_at, ctx.business.timezone)} ·{" "}
