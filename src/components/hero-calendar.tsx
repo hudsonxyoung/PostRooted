@@ -1,61 +1,75 @@
 import { DemoButton } from "@/components/marketing-header";
 import { LiquidHeart } from "@/components/motion";
+import { PlatformMark } from "@/components/platform-marks";
+import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 
 const NAV = ["Overview", "Calendar", "Compose", "Media", "Analytics", "Conversions", "Links & bio", "Reports"];
 
-const DAYS = [
+type Post = { time: string; platforms: PlatformId[]; caption: string; photo: string; likes: string };
+
+const DAYS: { label: string; highlight?: boolean; posts: Post[] }[] = [
   {
     label: "Mon 28",
     posts: [
-      { time: "8:10 AM", platform: "IG", color: "#C13584", caption: "Maple latte is back", photo: "/samples/coffee.jpg", likes: "128" },
-      { time: "12:40 PM", platform: "FB", color: "#0d5bd1", caption: "Holiday hours this week", photo: "/samples/cafe.jpg", likes: "64" },
+      { time: "8:10 AM", platforms: ["instagram", "facebook"], caption: "Maple latte is back 🍁 #latte #coffeetime", photo: "/samples/coffee.jpg", likes: "128" },
+      { time: "12:40 PM", platforms: ["facebook", "google"], caption: "Holiday hours are here. We are open 7am to 4pm all week, and closed on New Year’s Day so the whole team can sleep in for once.", photo: "/samples/cafe.jpg", likes: "64" },
     ],
   },
   {
     label: "Tue 29",
     posts: [
-      { time: "9:00 AM", platform: "TT", color: "#111111", caption: "Cardamom bun pull", photo: "/samples/pastry.jpg", likes: "210" },
-      { time: "4:15 PM", platform: "GB", color: "#1a5fbf", caption: "Open until 4 today", photo: "/samples/bakery.jpg", likes: "31" },
+      { time: "9:00 AM", platforms: ["tiktok", "instagram"], caption: "Wait for the cardamom bun pull #bakerytok", photo: "/samples/pastry.jpg", likes: "210" },
+      { time: "4:15 PM", platforms: ["google"], caption: "Open until 4 today", photo: "/samples/bakery.jpg", likes: "31" },
     ],
   },
   {
     label: "Wed 30",
     highlight: true,
     posts: [
-      { time: "7:45 AM", platform: "IG", color: "#C13584", caption: "First pour of the day", photo: "/samples/coffee.jpg", likes: "186" },
-      { time: "11:30 AM", platform: "LI", color: "#0A66C2", caption: "Hiring a weekend barista", photo: "/samples/cafe.jpg", likes: "42" },
-      { time: "5:20 PM", platform: "X", color: "#111111", caption: "New year blend tasting", photo: "/samples/restaurant.jpg", likes: "57" },
+      { time: "7:45 AM", platforms: ["instagram", "tiktok"], caption: "First pour of the day ☕ #latteart #harborandpine", photo: "/samples/coffee.jpg", likes: "186" },
+      { time: "11:30 AM", platforms: ["linkedin", "facebook"], caption: "We’re hiring a weekend barista. No experience needed, just an early alarm, a good playlist, and a real love of talking to neighbors.", photo: "/samples/cafe.jpg", likes: "42" },
+      { time: "5:20 PM", platforms: ["x"], caption: "New year blend tasting at 5 #freshroast", photo: "/samples/restaurant.jpg", likes: "57" },
     ],
   },
   {
     label: "Thu 31",
     posts: [
-      { time: "10:00 AM", platform: "IG", color: "#C13584", caption: "Salon chair is open", photo: "/samples/salon.jpg", likes: "93" },
-      { time: "3:00 PM", platform: "FB", color: "#0d5bd1", caption: "Puppy adoption Saturday", photo: "/samples/pets-puppies.jpg", likes: "144" },
+      { time: "10:00 AM", platforms: ["instagram"], caption: "A chair just opened at 2pm #salonlife", photo: "/samples/salon.jpg", likes: "93" },
+      { time: "3:00 PM", platforms: ["facebook", "instagram"], caption: "Puppy adoption day is this Saturday! Come meet Biscuit, Olive, and the rest of the litter on our patio from 10 until everyone has a home.", photo: "/samples/pets-puppies.jpg", likes: "144" },
     ],
   },
   {
     label: "Fri 1",
     posts: [
-      { time: "8:30 AM", platform: "TT", color: "#111111", caption: "Garden starts are in", photo: "/samples/garden.jpg", likes: "77" },
-      { time: "1:10 PM", platform: "IG", color: "#C13584", caption: "Boutique window drop", photo: "/samples/boutique.jpg", likes: "119" },
+      { time: "8:30 AM", platforms: ["tiktok", "x"], caption: "Garden starts are in 🌱 #growyourown", photo: "/samples/garden.jpg", likes: "77" },
+      { time: "1:10 PM", platforms: ["instagram", "facebook"], caption: "New window, new drop. Linen shirts, hand-dyed scarves, and a few one-off pieces we could only get one of, so come by early.", photo: "/samples/boutique.jpg", likes: "119" },
     ],
   },
   {
     label: "Sat 2",
     posts: [
-      { time: "9:20 AM", platform: "IG", color: "#C13584", caption: "Cat cafe morning", photo: "/samples/pets-cat.jpg", likes: "201" },
-      { time: "6:00 PM", platform: "FB", color: "#0d5bd1", caption: "Dinner for two tonight", photo: "/samples/restaurant.jpg", likes: "88" },
+      { time: "9:20 AM", platforms: ["instagram", "tiktok"], caption: "Cat cafe morning 🐾 #caturday #catcafe", photo: "/samples/pets-cat.jpg", likes: "201" },
+      { time: "6:00 PM", platforms: ["facebook"], caption: "Dinner for two tonight #datenight", photo: "/samples/restaurant.jpg", likes: "88" },
     ],
   },
   {
     label: "Sun 3",
     posts: [
-      { time: "10:15 AM", platform: "GB", color: "#1a5fbf", caption: "Sunday pastry case", photo: "/samples/bakery.jpg", likes: "46" },
-      { time: "2:00 PM", platform: "LI", color: "#0A66C2", caption: "A quiet week ahead", photo: "/samples/garden.jpg", likes: "22" },
+      { time: "10:15 AM", platforms: ["google", "instagram"], caption: "Sunday pastry case is full #sundaybakes", photo: "/samples/bakery.jpg", likes: "46" },
+      { time: "2:00 PM", platforms: ["linkedin"], caption: "A quiet week ahead, so here is what we learned from our busiest December yet and the three things we plan to change before spring.", photo: "/samples/garden.jpg", likes: "22" },
     ],
   },
 ];
+
+function Caption({ text }: { text: string }) {
+  return (
+    <p className="line-clamp-3 break-words text-[11px] leading-[1.45] text-[var(--ink)]">
+      {text.split(/(#\w+)/).map((part, index) =>
+        part.startsWith("#") ? <span key={index} className="font-medium text-[var(--pine)]">{part}</span> : part,
+      )}
+    </p>
+  );
+}
 
 export function HeroCalendar() {
   return (
@@ -105,15 +119,19 @@ export function HeroCalendar() {
                     <div className="mt-2 space-y-2">
                       {day.posts.map((post) => (
                         <article key={`${day.label}-${post.time}`} className="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
-                          <img src={post.photo} alt={post.caption} className="h-14 w-full object-cover" />
-                          <div className="space-y-1 p-2">
+                          <img src={post.photo} alt="" className="h-14 w-full object-cover" />
+                          <div className="space-y-1.5 p-2">
                             <div className="flex items-center justify-between gap-1">
                               <span className="text-[10px] text-[var(--muted)]">{post.time}</span>
-                              <span className="rounded-sm px-1.5 py-0.5 text-[9px] font-medium text-white" style={{ background: post.color }}>
-                                {post.platform}
+                              <span className="flex items-center gap-0.5">
+                                {post.platforms.map((platform) => (
+                                  <span key={platform} role="img" aria-label={PLATFORM_META[platform].name} title={PLATFORM_META[platform].name}>
+                                    <PlatformMark platform={platform} className="h-4 w-4" />
+                                  </span>
+                                ))}
                               </span>
                             </div>
-                            <p className="truncate text-[11px] leading-4">{post.caption}</p>
+                            <Caption text={post.caption} />
                             <LiquidHeart count={post.likes} />
                           </div>
                         </article>
