@@ -8,7 +8,7 @@ const PLAN_POLICY = [
   /\b(stop|stopping|end|ending|quit|quitting|leave|leaving|pause|pausing|terminat(e|ing)|unsubscrib(e|ing)|get out of)\s+(from\s+)?((my|our|your|the|a|this)\s+)?(\w+\s+)?(plan|subscription|membership|contract|paying|payments|postrooted|starter|growth|pro)\b/,
   // A studio may still promote its own trial class.
   /\btrials?\b(?!\s+(class|lesson|session|workout))/,
-  /\bfree trail\b|\btry (it|us|out|this|postrooted|starter|growth|pro)\b(?!.{0,20}\bdemo\b).{0,30}\bfree\b|\b(try|test) (\w+ ){0,2}(for )?free\b|\bfree for (\d+|a|one|two|the first)\b|\b(days?|weeks?|months?) (is |are )?(for )?free\b/,
+  /\bfree trail\b|\btry (it|us|out|this|postrooted|starter|growth|pro)\b(?!.{0,20}\bdemo\b).{0,30}\bfree\b|\b(try|test) (?!.{0,12}\bdemo\b)(\w+ ){0,2}(for )?free\b|\bfree for (\d+|a|one|two|the first)\b|\b(days?|weeks?|months?) (is |are )?(for )?free\b/,
 ];
 
 const OWNER_TOPICS = [
