@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { ready, sql, sqlOne } from "./db";
 import { id } from "./ids";
 
-const COOKIE = "sprout_session";
+const COOKIE = "postrooted_session";
+const LEGACY_COOKIE = "sprout_session";
 const SESSION_DAYS = 14;
 
 export type SessionUser = {
@@ -72,17 +73,18 @@ export async function setSessionCookie(token: string): Promise<void> {
 
 export async function clearSessionCookie(): Promise<void> {
   const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
+  const token = jar.get(COOKIE)?.value || jar.get(LEGACY_COOKIE)?.value;
   if (token) {
     await sql("delete from sessions where id = $1", [hashToken(token)]);
   }
   jar.delete(COOKIE);
+  jar.delete(LEGACY_COOKIE);
 }
 
 export async function currentUser(): Promise<SessionUser | null> {
   await ready();
   const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
+  const token = jar.get(COOKIE)?.value || jar.get(LEGACY_COOKIE)?.value;
   if (!token) return null;
   const row = await sqlOne<SessionUser & { expires_at: string }>(
     `select u.id, u.email, u.name, s.expires_at

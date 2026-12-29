@@ -41,6 +41,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       [id],
     );
     const bytes = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk.bytes)));
+    if (bytes.length > 200 * 1024 * 1024) return Response.json({ error: "Media must be 200 MB or smaller." }, { status: 400 });
+    const { limitsFor, storageUsed } = await import("@/lib/plan-guard");
+    if ((await storageUsed(ctx.business.id)) + bytes.length > limitsFor(ctx).storageBytes) {
+      return Response.json({ error: "This plan's media storage is full. Upgrade on Billing for more space." }, { status: 402 });
+    }
     const meta = (await request.json().catch(() => ({}))) as { durationMs?: number; width?: number; height?: number };
     const saved = await saveMedia({
       businessId: ctx.business.id,

@@ -17,11 +17,13 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid signature." }, { status: 400 });
   }
   await ready();
+  const seen = await sql("insert into stripe_events (id) values ($1) on conflict do nothing returning id", [event.id]);
+  if (seen.length === 0) return Response.json({ received: true, duplicate: true });
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     const businessId = session.metadata?.businessId || session.client_reference_id;
     const plan = session.metadata?.plan;
-    if (businessId && plan) {
+    if (businessId && (plan === "starter" || plan === "growth" || plan === "pro")) {
       await sql(
         `update businesses
          set plan = $2, plan_status = 'active', stripe_customer_id = $3, stripe_subscription_id = $4

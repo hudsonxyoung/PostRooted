@@ -26,11 +26,16 @@ export async function POST(request: Request) {
   if (!providerUserId) return Response.json({ error: "Missing user id." }, { status: 400 });
 
   await sql(
-    `update social_accounts
-     set access_token = null, refresh_token = null, token_expires_at = null, status = 'disconnected'
-     where provider_user_id = $1`,
+    `delete from follower_snapshots
+     where social_account_id in (select id from social_accounts where provider_user_id = $1)`,
     [providerUserId],
   );
+  await sql(
+    `update post_targets set social_account_id = null
+     where social_account_id in (select id from social_accounts where provider_user_id = $1)`,
+    [providerUserId],
+  );
+  await sql(`delete from social_accounts where provider_user_id = $1`, [providerUserId]);
   const confirmation = id("del");
   await sql(
     `insert into data_deletion_requests (confirmation_code, provider_user_id, status, completed_at)

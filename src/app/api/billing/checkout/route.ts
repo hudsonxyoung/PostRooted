@@ -15,7 +15,8 @@ export async function POST(request: Request) {
 
     const stripe = stripeClient();
     const price = planPriceId(plan);
-    const origin = new URL(request.url).origin;
+    const { appPublicUrl } = await import("@/lib/public-url");
+    const origin = appPublicUrl() || new URL(request.url).origin;
 
     if (stripe && price) {
       const session = await stripe.checkout.sessions.create({

@@ -51,8 +51,22 @@ export async function downloadImportItem(businessId: string, item: ImportItem): 
 }
 
 async function streamDownload(url: string, headers: Record<string, string>, method = "GET"): Promise<Buffer> {
-  const response = await fetch(url, { method, headers, redirect: "follow" });
-  if (!response.ok || !response.body) throw new Error("The cloud file could not be downloaded.");
+  let current = url;
+  let response: Response | null = null;
+  for (let hop = 0; hop < 4; hop += 1) {
+    if (!allowedDownloadHost(current) && !current.startsWith("https://www.googleapis.com/") && !current.startsWith("https://content.dropboxapi.com/")) {
+      throw new Error("That download host is not allowed.");
+    }
+    response = await fetch(current, { method: hop === 0 ? method : "GET", headers, redirect: "manual" });
+    if (response.status >= 300 && response.status < 400) {
+      const next = response.headers.get("location");
+      if (!next) throw new Error("The cloud file could not be downloaded.");
+      current = new URL(next, current).toString();
+      continue;
+    }
+    break;
+  }
+  if (!response || !response.ok || !response.body) throw new Error("The cloud file could not be downloaded.");
   const reader = response.body.getReader();
   const chunks: Buffer[] = [];
   let received = 0;

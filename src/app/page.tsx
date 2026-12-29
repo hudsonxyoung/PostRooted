@@ -93,7 +93,7 @@ export default async function HomePage() {
               <h2 className="serif mt-3 text-4xl leading-tight">Give every post a link you can follow.</h2>
               <ul className="mt-6 space-y-3 text-sm leading-6">
                 {[
-                  "Tracked links record the click and keep older sprout_click URLs working.",
+                  "Tracked links record the click and keep older tracking URLs working.",
                   "The bio page gathers the order, booking, and menu links in one place.",
                   "Conversion goals show which post, link, or campaign led to the result.",
                   "The sample shop at /demo/shop can record an order from the demo.",

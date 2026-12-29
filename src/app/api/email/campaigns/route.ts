@@ -7,6 +7,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    if (ctx.demo) {
+      return Response.json({ error: "The demo workspace cannot send campaign email." }, { status: 403 });
+    }
     if (ctx.business.plan_status !== "active") {
       return Response.json({ error: "Choose a plan before sending campaigns." }, { status: 402 });
     }

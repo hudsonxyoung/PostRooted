@@ -79,6 +79,10 @@ export async function POST(request: Request) {
         return Response.json({ error: "Media must be 200 MB or smaller." }, { status: 400 });
       }
       const bytes = Buffer.from(await file.arrayBuffer());
+      const { storageUsed } = await import("@/lib/plan-guard");
+      if ((await storageUsed(ctx.business.id)) + bytes.length > limits.storageBytes) {
+        return Response.json({ error: "This plan's media storage is full. Upgrade on Billing for more space." }, { status: 402 });
+      }
       const mime = sniffMediaMime(bytes);
       if (!mime) {
         return Response.json({ error: "Upload a JPEG, PNG, GIF, WebP, MP4, MOV, or WebM file." }, { status: 400 });

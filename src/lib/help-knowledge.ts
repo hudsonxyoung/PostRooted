@@ -16,7 +16,7 @@ export function helpKnowledge(): string {
     `Integrations: ${platforms} The full list is at /integrations.`,
     "Publishing: one calendar and queue can schedule a post to connected accounts.",
     "Analytics: engagement, followers, and click-to-conversion figures.",
-    "Links: a bio page, tracked links, and conversion tracking. New links add pr_click; older sprout_click links still track.",
+    "Links: a bio page, tracked links, and conversion tracking. New links add pr_click; older tracking links still work.",
     "Reports: weekly report with CSV and PDF export.",
     "Email campaigns: contacts, lists, tags, consent, unsubscribe links, and monthly send caps. See /features/email.",
     "Team: owners and admins invite teammates. Members see only their business.",

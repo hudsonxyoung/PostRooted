@@ -174,7 +174,13 @@ export async function startCampaign(campaignId: string, businessId: string): Pro
 
   const used = await emailUsage(businessId);
   const cap = emailCap(business.plan);
-  if (used + recipients.length > cap) {
+  const daily = await sqlOne<{ n: number }>(
+    "select count(*)::int as n from email_sends where business_id = $1 and sent_at >= date_trunc('day', now())",
+    [businessId],
+  );
+  const sendCap = business.plan === "pro" ? 5000 : business.plan === "growth" ? 2000 : 500;
+  const dayCap = business.plan === "pro" ? 10000 : business.plan === "growth" ? 3000 : 500;
+  if (recipients.length > sendCap || used + recipients.length > cap || (daily?.n ?? 0) + recipients.length > dayCap) {
     await sql("update email_campaigns set status = 'draft' where id = $1", [campaignId]);
     return;
   }

@@ -1,6 +1,7 @@
 import { attributeClick } from "@/lib/conversion-analytics";
 import { ready, sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
+import { allowHit, clientIp } from "@/lib/rate-limit";
 
 async function record(request: Request, key: string, goal: string, clickId: string | null, valueCents: number, campaignId: string | null) {
   await ready();
@@ -34,6 +35,9 @@ async function record(request: Request, key: string, goal: string, clickId: stri
 }
 
 export async function POST(request: Request) {
+  if (!(await allowHit(`pixel:${clientIp(request)}`, 60, "1 minute"))) {
+    return Response.json({ error: "Too many conversion events." }, { status: 429 });
+  }
   const body = (await request.json().catch(() => null)) as {
     key?: string;
     goal?: string;
@@ -50,6 +54,9 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  if (!(await allowHit(`pixel:${clientIp(request)}`, 60, "1 minute"))) {
+    return new Response("Too many requests", { status: 429 });
+  }
   const url = new URL(request.url);
   const key = url.searchParams.get("key")?.trim() ?? "";
   const goal = url.searchParams.get("goal")?.trim() || "conversion";

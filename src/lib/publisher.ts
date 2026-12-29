@@ -28,7 +28,7 @@ async function publicMediaUrl(mediaId: string | null): Promise<string | null> {
   if (!mediaId) return null;
   const base = appPublicUrl();
   if (!base) return null;
-  const expiresAt = Math.floor(Date.now() / 1000) + 60 * 60;
+  const expiresAt = Math.floor(Date.now() / 1000) + 15 * 60;
   const signature = await signMedia(mediaId, expiresAt);
   return `${base}/api/media/signed/${mediaId}?exp=${expiresAt}&sig=${encodeURIComponent(signature)}`;
 }
