@@ -469,6 +469,12 @@ export async function usableAccessToken(accountId: string): Promise<string | nul
   const access = await decryptSecret(row.access_token);
   const expires = row.token_expires_at ? new Date(row.token_expires_at).getTime() : 0;
   const refresh = await decryptSecret(row.refresh_token);
+  const { reencryptSecret } = await import("./crypto-store");
+  const nextAccess = await reencryptSecret(row.access_token);
+  const nextRefresh = await reencryptSecret(row.refresh_token);
+  if (nextAccess !== row.access_token || nextRefresh !== row.refresh_token) {
+    await sql("update social_accounts set access_token = $2, refresh_token = $3 where id = $1", [accountId, nextAccess, nextRefresh]);
+  }
   if (access && (!expires || expires - Date.now() > 60_000)) return access;
   if (!refresh) return access;
   const next = await refreshAccessToken(row.platform, refresh);

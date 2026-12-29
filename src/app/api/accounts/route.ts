@@ -20,9 +20,9 @@ export async function POST(request: Request) {
     const { requireVerified } = await import("@/lib/verify");
     const blocked = await requireVerified(ctx);
     if (blocked) return blocked;
-    if (ctx.business.plan_status !== "active") {
-      return Response.json({ error: "Choose a plan before connecting accounts." }, { status: 402 });
-    }
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
     const body = (await request.json().catch(() => null)) as { platform?: string; handle?: string } | null;
     const platform = body?.platform ?? "";
     if (!isPlatform(platform)) return Response.json({ error: "Unknown platform." }, { status: 400 });

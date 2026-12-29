@@ -5,6 +5,9 @@ export async function GET() {
   try {
     const ctx = await requireBusiness();
     assertCanImportMedia(ctx);
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
     if (ctx.demo) return Response.json({ error: "Demo mode uses the sample picker." }, { status: 400 });
     const token = await usableCloudToken(ctx.business.id, "google-drive");
     if (!token) return Response.json({ error: "Connect Google Drive first." }, { status: 400 });

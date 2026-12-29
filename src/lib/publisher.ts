@@ -41,6 +41,12 @@ export async function publishDuePosts(limit = 10, businessId?: string): Promise<
        select id from posts
        where status = 'scheduled' and scheduled_at <= now()
          and ($2::text is null or business_id = $2)
+         and business_id in (
+           select id from businesses
+           where is_demo = true
+              or plan_status in ('active', 'trialing')
+              or (plan_status = 'past_due' and plan_past_due_at > now() - interval '3 days')
+         )
        order by scheduled_at asc
        limit $1
      )

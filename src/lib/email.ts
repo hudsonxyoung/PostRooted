@@ -200,9 +200,15 @@ export async function startCampaign(campaignId: string, businessId: string): Pro
 
 export async function processEmailQueue(): Promise<void> {
   const due = await sql<{ id: string; business_id: string }>(
-    `select id, business_id from email_campaigns
-     where status = 'scheduled' and scheduled_at <= now()
-     order by scheduled_at asc
+    `select c.id, c.business_id from email_campaigns c
+     join businesses b on b.id = c.business_id
+     where c.status = 'scheduled' and c.scheduled_at <= now()
+       and (
+         b.is_demo = true
+         or b.plan_status in ('active', 'trialing')
+         or (b.plan_status = 'past_due' and b.plan_past_due_at > now() - interval '3 days')
+       )
+     order by c.scheduled_at asc
      limit 5`,
   );
   for (const campaign of due) {
@@ -217,10 +223,16 @@ export async function processEmailQueue(): Promise<void> {
     email: string;
     attempts: number;
   }>(
-    `select id, campaign_id, business_id, contact_id, email, attempts
-     from email_sends
-     where status = 'queued' or (status = 'failed' and attempts < 3)
-     order by id
+    `select s.id, s.campaign_id, s.business_id, s.contact_id, s.email, s.attempts
+     from email_sends s
+     join businesses b on b.id = s.business_id
+     where (s.status = 'queued' or (s.status = 'failed' and s.attempts < 3))
+       and (
+         b.is_demo = true
+         or b.plan_status in ('active', 'trialing')
+         or (b.plan_status = 'past_due' and b.plan_past_due_at > now() - interval '3 days')
+       )
+     order by s.id
      limit 40`,
   );
 

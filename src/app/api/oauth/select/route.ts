@@ -8,6 +8,7 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertOwnerControls(ctx);
+    await sql("delete from oauth_pending where expires_at < now()");
     const body = (await request.json().catch(() => null)) as { pending?: string; externalId?: string } | null;
     const pending = await sqlOne<{ platform: string; payload: string; expires_at: string; user_id: string }>(
       "select platform, payload, expires_at, user_id from oauth_pending where id = $1 and business_id = $2",

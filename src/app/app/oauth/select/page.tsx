@@ -1,12 +1,13 @@
 import { Card } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { decryptSecret } from "@/lib/crypto-store";
-import { sqlOne } from "@/lib/db";
+import { sql, sqlOne } from "@/lib/db";
 import type { OAuthChoice } from "@/lib/oauth";
 import { OAuthSelectForm } from "./select-form";
 
 export default async function OAuthSelectPage({ searchParams }: { searchParams: Promise<{ pending?: string }> }) {
   const ctx = await requireBusiness();
+  await sql("delete from oauth_pending where expires_at < now()");
   const { pending } = await searchParams;
   const row = pending
     ? await sqlOne<{ platform: string; payload: string; user_id: string }>(

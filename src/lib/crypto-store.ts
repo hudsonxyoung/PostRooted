@@ -64,6 +64,13 @@ export async function decryptSecret(stored: string | null): Promise<string | nul
   return open(stored, Buffer.from(legacy.value, "hex"));
 }
 
+export async function reencryptSecret(stored: string | null): Promise<string | null> {
+  if (!stored?.startsWith("v1.") || !envTokenKey()) return stored;
+  const plain = await decryptSecret(stored);
+  if (!plain) return stored;
+  return encryptSecret(plain);
+}
+
 export async function signEmailToken(value: string): Promise<string> {
   const key = await appKey("email_signing");
   return createHmac("sha256", key).update(value).digest("base64url");

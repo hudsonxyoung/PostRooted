@@ -10,7 +10,7 @@ export async function POST() {
   } catch {
     return Response.json({ error: "Sign in required." }, { status: 401 });
   }
-  if (!(await allowHit(`tick:${businessId}`, 8, "1 minute"))) {
+  if (!(await allowHit(`tick:${businessId}`, 20, "1 minute"))) {
     return Response.json({ error: "Too many publish checks. Try again in a minute." }, { status: 429 });
   }
   const published = await publishDuePosts(10, businessId);

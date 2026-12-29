@@ -12,6 +12,9 @@ export async function POST(request: Request) {
     const ctx = await requireBusiness();
     assertWritable(ctx);
     assertCanImportMedia(ctx);
+    const { requireActivePlan } = await import("@/lib/plan-access");
+    const unpaid = requireActivePlan(ctx);
+    if (unpaid) return unpaid;
     const { requireVerified } = await import("@/lib/verify");
     const blocked = await requireVerified(ctx);
     if (blocked) return blocked;
@@ -58,10 +61,14 @@ async function runImport(jobId: string, businessId: string, demo: boolean, items
       } else {
         const { storageUsed } = await import("@/lib/plan-guard");
         const { planLimits } = await import("@/lib/platforms");
-        const business = await sqlOne<{ plan: string | null; is_demo: boolean }>(
-          "select plan, is_demo from businesses where id = $1",
+        const business = await sqlOne<{ plan: string | null; plan_status: string; plan_past_due_at: string | null; is_demo: boolean }>(
+          "select plan, plan_status, plan_past_due_at, is_demo from businesses where id = $1",
           [businessId],
         );
+        const { planAllowsPaidFeatures } = await import("@/lib/plan-access");
+        if (!business || !planAllowsPaidFeatures({ demo: business.is_demo, business })) {
+          throw new Error("This workspace plan is not active.");
+        }
         if ((await storageUsed(businessId)) >= planLimits(business?.plan, business?.is_demo).storageBytes) {
           throw new Error("This plan's media storage is full.");
         }

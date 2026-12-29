@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { planAllowsPaidFeatures } from "@/lib/plan-access";
 import { AppShell } from "@/components/app-shell";
 import { Tick } from "@/components/tick";
 import { requireBusiness } from "@/lib/auth";
@@ -22,10 +24,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   } catch {
     redirect("/login");
   }
-  if (ctx.business.plan_status !== "active") redirect("/onboarding");
-  if (!building) await publishDuePosts(10, ctx.business.id);
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const billingPage = pathname === "/app/billing" || pathname.startsWith("/app/billing/");
+  if (!planAllowsPaidFeatures(ctx) && !billingPage) redirect("/app/billing");
+  if (!building && planAllowsPaidFeatures(ctx)) await publishDuePosts(10, ctx.business.id);
+  const grace = !ctx.demo && ctx.business.plan_status === "past_due" && planAllowsPaidFeatures(ctx);
   return (
     <AppShell business={ctx.business.name} user={ctx.user.name}>
+      {grace ? (
+        <div className="mb-5 rounded-2xl border border-[var(--clay)] bg-[#f7f1e4] px-4 py-3 text-sm">
+          A recent payment did not go through. Paid features stay on for 3 days. Update billing to keep the plan active.
+        </div>
+      ) : null}
       <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">
         {ctx.demo
           ? "Demo mode, nothing is actually posted. Harbor & Pine is a sample workspace. Plans, teammates, and real platform accounts stay locked, and the sample resets periodically."
