@@ -1,5 +1,6 @@
 import { ready } from "./db";
 import { processEmailQueue } from "./email";
+import { deliverOwnerRequests } from "./owner-requests";
 import { publishDuePosts, refreshMockMetrics } from "./publisher";
 import { deliverScheduledReports } from "./report-delivery";
 
@@ -24,6 +25,7 @@ export function startScheduler(): void {
         state.postrootedTick = now;
         await refreshMockMetrics();
         await deliverScheduledReports();
+        await deliverOwnerRequests();
       }
     } catch (error) {
       console.error("scheduler tick failed", error instanceof Error ? error.message : "unknown");

@@ -29,6 +29,12 @@ Starter is $29, Growth is $79, and Pro is $149 a month. Growth is marked most po
 
 Webhook endpoint: `/api/billing/webhook`.
 
+## Ashlyn and the owner
+
+Ashlyn only has public facts and the visitor's question. She has no tools and no database access. `src/lib/ashlyn-guard.ts` sends questions about money or private information to the owner before any AI sees them. Every AI draft then passes fixed rules and a second, hidden Claude check in `src/lib/ashlyn-ai.ts`. If that check does not finish, the visitor gets a prewritten answer instead of the draft.
+
+Requests wait in `owner_requests`. Set `OWNER_EMAIL` and `RESEND_API_KEY` to have them emailed to the owner. Keep the owner address in the host's settings, not in this public repository.
+
 ## Going live on a platform
 
 Leave `SOCIAL_MODE` unset or set it to `mock` for the demo. To use a real network, finish that platform's app review, store the credentials as environment secrets, and set the platform mode to `live`. Connecting an account then starts OAuth. If the keys are missing, Accounts shows that the platform is not configured.
