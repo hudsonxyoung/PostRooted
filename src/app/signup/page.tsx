@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { SiteFooter } from "@/components/site-footer";
-import { Button, Card, Mark } from "@/components/ui";
+import { ProgressButton } from "@/components/motion";
+import { Card, Mark } from "@/components/ui";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -38,7 +38,7 @@ export default function SignupPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-10">
-      <Link href="/"><Mark /></Link>
+      <Mark />
       <Card className="mt-8">
         <h1 className="serif text-3xl">Create your business</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">You will choose a plan on the next screen. Stripe test mode is used when keys are configured.</p>
@@ -48,7 +48,7 @@ export default function SignupPage() {
           <label className="block text-sm">Email<input name="email" type="email" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" /></label>
           <label className="block text-sm">Password<input name="password" type="password" minLength={8} required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" /></label>
           {error ? <p className="text-sm text-[var(--clay)]">{error}</p> : null}
-          <Button type="submit" disabled={pending}>{pending ? "Creating…" : "Continue"}</Button>
+          <ProgressButton type="submit">{pending ? "Creating…" : "Continue"}</ProgressButton>
         </form>
       </Card>
       <SiteFooter />

@@ -10,6 +10,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireVerified } = await import("@/lib/verify");
+    const blocked = await requireVerified(ctx);
+    if (blocked) return blocked;
     if (ctx.business.plan_status !== "active") {
       return Response.json({ error: "Choose a plan before scheduling posts." }, { status: 402 });
     }
@@ -151,6 +154,25 @@ export async function POST(request: Request) {
     if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
     console.error(error);
     return Response.json({ error: "Could not save the post." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const ctx = await requireBusiness();
+    assertWritable(ctx);
+    const body = (await request.json().catch(() => null)) as { id?: string } | null;
+    if (!body?.id) return Response.json({ error: "Choose a post to delete." }, { status: 400 });
+    const post = await sqlOne<{ id: string }>("select id from posts where id = $1 and business_id = $2", [body.id, ctx.business.id]);
+    if (!post) return Response.json({ error: "Post not found." }, { status: 404 });
+    await sql("delete from post_metrics where post_target_id in (select id from post_targets where post_id = $1)", [post.id]);
+    await sql("delete from post_targets where post_id = $1 and business_id = $2", [post.id, ctx.business.id]);
+    await sql("update short_links set post_id = null where business_id = $1 and post_id = $2", [ctx.business.id, post.id]);
+    await sql("delete from posts where id = $1 and business_id = $2", [post.id, ctx.business.id]);
+    return Response.json({ ok: true });
+  } catch (error) {
+    if (error instanceof AuthError) return Response.json({ error: error.message }, { status: error.status });
+    return Response.json({ error: "Could not delete the post." }, { status: 500 });
   }
 }
 

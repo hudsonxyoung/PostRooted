@@ -28,10 +28,10 @@ export default async function HomePage() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--muted)]">
             PostRooted keeps all your social channels on one calendar, then follows each link through to a conversion.{" "}
-            <Link href="/integrations" className="text-[var(--pine)] underline">See all integrations →</Link>
+            <Link href="/integrations" className="font-medium text-[var(--ink)] underline">See all integrations →</Link>
           </p>
           <div className="mt-8">
-            <Button href="/signup">Start free</Button>
+            <Button href="/signup" magnetic>Start free</Button>
           </div>
           <HeroCalendar />
         </section>
@@ -112,13 +112,13 @@ export default async function HomePage() {
         <section className="bg-[var(--pine)] py-20 text-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="text-sm uppercase tracking-[0.16em] text-white/70">Sample workspace</p>
+              <p className="text-sm uppercase tracking-[0.16em] text-white">Sample workspace</p>
               <p className="serif mt-3 text-6xl">{formatNumber(sample.pipe.clicks)}</p>
-              <p className="mt-2 text-white/80">tracked clicks in the Harbor & Pine demo data, not a customer result.</p>
+              <p className="mt-2 text-white">tracked clicks in the Harbor & Pine demo data, not a customer result.</p>
             </div>
             <blockquote className="rounded-[2rem] bg-white/10 p-6">
               <p className="serif text-2xl leading-9">“We queued the week on Monday, then checked which pastry post sent people to the order link.”</p>
-              <footer className="mt-4 text-sm text-white/75">Sample note from the Harbor & Pine demo. Not a real customer or company.</footer>
+              <footer className="mt-4 text-sm text-white">Sample note from the Harbor & Pine demo. Not a real customer or company.</footer>
             </blockquote>
           </div>
         </section>
@@ -130,7 +130,7 @@ export default async function HomePage() {
               <p className="mt-3 max-w-xl text-[var(--muted)]">Demo mode, nothing is actually posted. A new business gets its own workspace after signup.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button href="/signup">Start free</Button>
+              <Button href="/signup" magnetic>Start free</Button>
               <DemoButton />
             </div>
           </div>

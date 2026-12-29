@@ -1,9 +1,10 @@
-import { AuthError, requireBusiness } from "@/lib/auth";
+import { assertCanImportMedia, AuthError, requireBusiness } from "@/lib/auth";
 import { usableCloudToken } from "@/lib/cloud-oauth";
 
 export async function POST() {
   try {
     const ctx = await requireBusiness();
+    assertCanImportMedia(ctx);
     if (ctx.demo) return Response.json({ error: "Demo mode uses the sample picker." }, { status: 400 });
     const token = await usableCloudToken(ctx.business.id, "google-photos");
     if (!token) return Response.json({ error: "Connect Google Photos first." }, { status: 400 });
@@ -26,6 +27,7 @@ export async function POST() {
 export async function GET(request: Request) {
   try {
     const ctx = await requireBusiness();
+    assertCanImportMedia(ctx);
     const sessionId = new URL(request.url).searchParams.get("id") ?? "";
     if (!sessionId) return Response.json({ error: "Missing session." }, { status: 400 });
     const token = await usableCloudToken(ctx.business.id, "google-photos");

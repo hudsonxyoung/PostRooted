@@ -46,6 +46,7 @@ export const PUBLIC_PATHS = [
   "/terms",
   "/data-deletion",
   "/credits",
+  "/accessibility",
   "/signup",
   "/login",
 ];

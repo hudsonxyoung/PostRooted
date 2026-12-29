@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TabPill } from "@/components/motion";
 
 const TABS = [
   {
@@ -41,33 +42,55 @@ export function HomeShowcase({
 }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setReduced(media.matches);
+      if (media.matches) setPaused(true);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (paused || reduced) return;
     const timer = window.setInterval(() => setActive((current) => (current + 1) % TABS.length), 6500);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [paused, reduced]);
 
   const tab = TABS[active];
 
   return (
-    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="mt-8 hidden flex-wrap gap-2 md:flex" role="tablist" aria-label="Product areas">
-        {TABS.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            onClick={() => {
-              setPaused(true);
-              setActive(index);
-            }}
-            className={`rounded-full px-4 py-2 text-sm ${index === active ? "bg-[var(--pine)] text-white" : "border border-[var(--line)] bg-white text-[var(--ink)]"}`}
-          >
-            {item.label}
-          </button>
-        ))}
+    <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => {
+        if (!reduced) setPaused(false);
+      }}
+      onFocusCapture={() => setPaused(true)}
+    >
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm"
+          aria-pressed={paused}
+          onClick={() => setPaused((value) => !value)}
+        >
+          {paused ? "Play showcase" : "Pause showcase"}
+        </button>
+      </div>
+      <div className="mt-8 hidden md:block">
+        <TabPill
+          label="Product areas"
+          value={TABS[active].id}
+          items={TABS.map((item) => ({ id: item.id, label: item.label }))}
+          onChange={(id) => {
+            setPaused(true);
+            setActive(TABS.findIndex((item) => item.id === id));
+          }}
+        />
       </div>
       <p className="mt-5 hidden max-w-2xl text-base leading-7 text-[var(--muted)] md:block">{tab.blurb}</p>
       <div className="mt-8 hidden md:block">
@@ -119,7 +142,8 @@ function ShowcaseVisual({
     return (
       <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#d7eadc,#f3efe6)] p-4 sm:p-6">
         <img src="/samples/cafe.jpg" alt="Coffee bar example" className="absolute right-4 top-4 h-28 w-40 rounded-2xl object-cover shadow-lg sm:h-36 sm:w-52" />
-        <video src="/samples/coffee-pour.mp4" muted playsInline autoPlay loop className="absolute bottom-4 right-8 hidden h-28 w-40 rounded-2xl object-cover shadow-lg sm:block" />
+        <video src="/samples/coffee-pour.mp4" muted playsInline autoPlay loop aria-label="Sample video of coffee pouring into a cup" className="absolute bottom-4 right-8 hidden h-28 w-40 rounded-2xl object-cover shadow-lg sm:block" />
+        <p className="sr-only">Sample video: coffee pouring into a ceramic cup. No speech.</p>
         <div className="relative max-w-md rounded-3xl border border-[var(--line)] bg-white p-4 shadow-lg">
           <p className="text-xs text-[var(--muted)]">Week of Dec 28</p>
           <div className="mt-3 grid grid-cols-3 gap-2">

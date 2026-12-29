@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AnalyticsRange } from "@/components/analytics-range";
+import { SkeletonHandoff } from "@/components/motion";
 import { MiniSpark } from "@/components/mini-spark";
 import { Card, Stat } from "@/components/ui";
 import { accountSummaries, rangeDays } from "@/lib/account-analytics";
@@ -111,16 +113,22 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const platforms = [...new Set(series.map((row) => row.platform))];
 
   return (
+    <SkeletonHandoff>
     <div className="space-y-6">
       <div>
         <h1 className="serif text-4xl">Analytics</h1>
         <p className="mt-1 text-[var(--muted)]">Engagement, followers, and the path from impression to conversion.</p>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          {[7, 30, 90, 365, 3650].filter((value) => limits.analyticsDays == null || value <= limits.analyticsDays).map((value) => (
-            <Link key={value} href={`/app/analytics?range=${value}${platformFilter ? `&platform=${platformFilter}` : ""}`} className={`rounded-full px-3 py-1 ${days === value ? "bg-[var(--pine)] text-white" : "border border-[var(--line)]"}`}>
-              {value === 3650 ? "All history" : value === 365 ? "Last year" : `Last ${value} days`}
-            </Link>
-          ))}
+          <AnalyticsRange
+            days={days}
+            platform={platformFilter}
+            options={[7, 30, 90, 365, 3650]
+              .filter((value) => limits.analyticsDays == null || value <= limits.analyticsDays)
+              .map((value) => ({
+                id: String(value),
+                label: value === 3650 ? "All history" : value === 365 ? "Last year" : `Last ${value} days`,
+              }))}
+          />
           <Link href={`/app/analytics?range=${days}`} className="rounded-full border border-[var(--line)] px-3 py-1">All platforms</Link>
           {(["instagram", "facebook", "tiktok", "google", "linkedin", "x"] as PlatformId[]).map((platform) => (
             <Link key={platform} href={`/app/analytics?range=${days}&platform=${platform}`} className={`rounded-full px-3 py-1 ${platformFilter === platform ? "bg-[var(--pine)] text-white" : "border border-[var(--line)]"}`}>
@@ -180,6 +188,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   <span className="shrink-0">{formatNumber(last)} · {delta >= 0 ? "+" : ""}{formatNumber(delta)}</span>
                 </div>
                 <FollowerSparkline values={values} />
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Follower history: {values.length ? values.map((value) => formatNumber(value)).join(", ") : formatNumber(account.followers)}
+                </p>
               </div>
             );
           })}
@@ -271,5 +282,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </div>
       </Card>
     </div>
+    </SkeletonHandoff>
   );
 }

@@ -7,6 +7,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireVerified } = await import("@/lib/verify");
+    const blocked = await requireVerified(ctx);
+    if (blocked) return blocked;
     if (ctx.demo) {
       return Response.json({ error: "The demo workspace cannot send campaign email." }, { status: 403 });
     }

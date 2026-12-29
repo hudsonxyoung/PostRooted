@@ -33,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
-      <Link href="/"><Mark /></Link>
+      <Mark />
       <Card className="mt-8">
         <h1 className="serif text-3xl">Sign in</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">Open Demo for a read-only sample workspace, or sign in with your own account.</p>

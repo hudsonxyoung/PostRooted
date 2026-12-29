@@ -34,6 +34,10 @@ async function visitorLimit(request: Request): Promise<{ limit: number; keys: st
     return { limit: DEMO_HOURLY, keys: [`demo:${user.id}`], session: null };
   }
   if (user) {
+    const verified = await sqlOne<{ email_verified_at: string | null }>("select email_verified_at from users where id = $1", [user.id]);
+    if (!verified?.email_verified_at) {
+      return { limit: ANON_HOURLY, keys: [`unverified:${user.id}`], session: null };
+    }
     const membership = await sqlOne<{ plan: string | null; is_demo: boolean }>(
       `select b.plan, b.is_demo from memberships m join businesses b on b.id = m.business_id where m.user_id = $1 limit 1`,
       [user.id],
@@ -43,6 +47,9 @@ async function visitorLimit(request: Request): Promise<{ limit: number; keys: st
     return { limit, keys: [`user:${user.id}`], session: null };
   }
   const jar = await cookies();
+  if (jar.get("postrooted_consent")?.value !== "accepted") {
+    return { limit: ANON_HOURLY, keys: [`ip:${clientIp(request)}`, "anon:global"], session: null };
+  }
   const existing = jar.get(SESSION_COOKIE)?.value ?? "";
   const session = existing || token(16);
   return {
@@ -75,6 +82,7 @@ export async function POST(request: Request) {
   if (!onTopic(question) || wantsLongOrInjectedAnswer(question)) {
     return withSession(Response.json({ answer: HELP_FALLBACK, source: "fallback" }), visitor.session);
   }
+  if (visitor.keys[0]?.startsWith("unverified:")) return faq();
 
   for (const key of visitor.keys) {
     const limit = key === "anon:global" ? ANON_GLOBAL_HOURLY : visitor.limit;

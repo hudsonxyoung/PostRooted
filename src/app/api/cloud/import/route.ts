@@ -1,4 +1,4 @@
-import { assertWritable, AuthError, requireBusiness } from "@/lib/auth";
+import { assertCanImportMedia, assertWritable, AuthError, requireBusiness } from "@/lib/auth";
 import { downloadImportItem, updateJob, type ImportItem } from "@/lib/cloud-download";
 import { sql, sqlOne } from "@/lib/db";
 import { id } from "@/lib/ids";
@@ -11,6 +11,10 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    assertCanImportMedia(ctx);
+    const { requireVerified } = await import("@/lib/verify");
+    const blocked = await requireVerified(ctx);
+    if (blocked) return blocked;
     const limits = limitsFor(ctx);
     if (!ctx.demo && !limits.cloudImports) {
       return Response.json({ error: "Google Photos, Drive, and Dropbox imports are included on Growth and Pro. Starter can upload from this device." }, { status: 402 });

@@ -21,7 +21,7 @@ export function helpKnowledge(): string {
     "Email campaigns: contacts, lists, tags, consent, unsubscribe links, and monthly send caps. See /features/email.",
     "Team: owners and admins invite teammates. Members see only their business.",
     `Plans: ${plans} There is no annual price in the current config. Prices are placeholders until billing is configured.`,
-    "Without Stripe keys, choosing a plan activates it immediately.",
+    "Without Stripe keys, billing is not available yet and a paid plan is not activated. The demo workspace keeps its own Pro access.",
     "Open Demo starts a Harbor & Pine sample workspace on the Pro plan so every feature is visible. It cannot change plans, teammates, or real platform accounts.",
     "Getting started: create a business at /signup, choose a plan, then connect accounts.",
     "Live social publishing stays in sample-data mode until each platform's developer app is approved and its keys are added.",

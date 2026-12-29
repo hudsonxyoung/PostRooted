@@ -39,6 +39,9 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireBusiness();
     assertWritable(ctx);
+    const { requireContactAccess, allowConfirmMail } = await import("@/lib/confirm-mail");
+    const blocked = await requireContactAccess(ctx);
+    if (blocked) return blocked;
     const form = await request.formData();
     if (String(form.get("consent") ?? "") !== "yes") {
       return Response.json({ error: "Confirm these contacts opted in before importing." }, { status: 400 });
@@ -83,22 +86,39 @@ export async function POST(request: Request) {
         continue;
       }
       if (!existing) contactCount += 1;
+      const { randomBytes } = await import("node:crypto");
+      const { contactConfirmHash } = await import("@/lib/verify");
+      const confirmToken = randomBytes(18).toString("base64url");
       await sql(
-        `insert into email_contacts (id, business_id, email, first_name, last_name, status, consent_source, consented_at)
-         values ($1, $2, $3, $4, $5, 'subscribed', 'import', now())
+        `insert into email_contacts (id, business_id, email, first_name, last_name, status, consent_source, consented_at, confirm_token_hash)
+         values ($1, $2, $3, $4, $5, 'pending', 'import', null, $6)
          on conflict (business_id, email) do update
            set first_name = coalesce(excluded.first_name, email_contacts.first_name),
                last_name = coalesce(excluded.last_name, email_contacts.last_name),
-               status = case when email_contacts.status = 'subscribed' then 'subscribed' else email_contacts.status end,
-               consented_at = coalesce(email_contacts.consented_at, now())`,
+               status = case when email_contacts.status = 'subscribed' then 'subscribed' else 'pending' end,
+               confirm_token_hash = case when email_contacts.status = 'subscribed' then email_contacts.confirm_token_hash else excluded.confirm_token_hash end`,
         [
           id("ctc"),
           ctx.business.id,
           email,
           firstCol >= 0 ? row[firstCol]?.trim() || null : null,
           lastCol >= 0 ? row[lastCol]?.trim() || null : null,
+          contactConfirmHash(confirmToken),
         ],
       );
+      if (!existing && process.env.RESEND_API_KEY?.trim() && !ctx.demo && (await allowConfirmMail(ctx.business.id, email))) {
+        const { sendProviderEmail, sharedFromAddress } = await import("@/lib/email-provider");
+        const { appPublicUrl } = await import("@/lib/public-url");
+        const base = appPublicUrl() || "http://127.0.0.1:3000";
+        await sendProviderEmail({
+          from: sharedFromAddress(),
+          to: email,
+          subject: `Confirm your subscription to ${ctx.business.name}`,
+          html: `<p>Confirm that you want email from ${ctx.business.name}.</p><p><a href="${base}/confirm-contact?token=${encodeURIComponent(confirmToken)}">Confirm subscription</a></p>`,
+          headers: {},
+          tags: [{ name: "kind", value: "confirm" }],
+        }).catch(() => undefined);
+      }
       const saved = await sqlOne<{ id: string; status: string }>(
         "select id, status from email_contacts where business_id = $1 and email = $2",
         [ctx.business.id, email],

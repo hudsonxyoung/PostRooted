@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { CookieConsent } from "@/components/cookie-consent";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -18,6 +19,8 @@ const home = pageMetadata(
   "PostRooted | Social Media Scheduling, Analytics & Link Tracking for Businesses",
   "PostRooted helps shops and local teams schedule social posts, read analytics, and see which links become customers.",
 );
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -38,7 +41,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${serif.variable} antialiased`}>{children}</body>
+      <body className={`${sans.variable} ${serif.variable} antialiased`}>
+        <a className="skip-link" href="#content">Skip to content</a>
+        <div id="content">{children}</div>
+        <CookieConsent />
+      </body>
     </html>
   );
 }

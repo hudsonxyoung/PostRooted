@@ -33,7 +33,7 @@ export const PLATFORM_META: Record<
   facebook: {
     name: "Facebook",
     short: "FB",
-    color: "#1877F2",
+    color: "#0d5bd1",
     envPrefix: "FACEBOOK",
     review: "Meta App Review for pages_manage_posts, pages_read_engagement, and Page tokens.",
     credentials: ["META_APP_ID", "META_APP_SECRET", "FACEBOOK_MODE=live"],
@@ -51,7 +51,7 @@ export const PLATFORM_META: Record<
   google: {
     name: "Google Business Profile",
     short: "GB",
-    color: "#4285F4",
+    color: "#1a5fbf",
     envPrefix: "GOOGLE",
     review: "Google Business Profile API access request and OAuth consent for business.manage.",
     credentials: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_MODE=live"],
