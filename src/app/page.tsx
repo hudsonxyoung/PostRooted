@@ -4,6 +4,7 @@ import { signupsOpen, startLabel } from "@/lib/signups";
 import { HeroCalendar } from "@/components/hero-calendar";
 import { HomeShowcase } from "@/components/home-showcase";
 import { DemoButton, MarketingHeader } from "@/components/marketing-header";
+import { Magnetic } from "@/components/motion";
 import { PlatformMarks } from "@/components/platform-marks";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui";
@@ -18,23 +19,29 @@ export default async function HomePage() {
   const sample = await loadMarketingSample();
 
   return (
-    <div className="min-h-screen">
+    <div className="relative isolate min-h-screen overflow-x-clip">
       <HomeJsonLd />
       <MarketingHeader />
       <main>
-        <section className="mx-auto max-w-6xl px-6 pb-20 pt-10 lg:pt-16">
-          <p className="text-sm text-[var(--pine)]">For shops, studios, and local teams</p>
-          <h1 className="serif mt-4 max-w-3xl text-5xl leading-[1.05] tracking-tight sm:text-6xl">
-            Schedule the post. See what the click became.
+        <section className="mx-auto max-w-6xl px-6 pb-20 pt-10 text-center lg:pt-14">
+          <h1 className="serif relative z-20 mx-auto max-w-4xl text-5xl leading-[1.05] tracking-tight sm:text-7xl">
+            All your posts, one calendar
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-            PostRooted keeps all your social channels on one calendar, then follows each link through to a conversion.{" "}
-            <Link href="/integrations" className="font-medium text-[var(--ink)] underline">See all integrations →</Link>
-          </p>
-          <div className="mt-8">
-            <Button href="/signup" magnetic>{startLabel()}</Button>
+          <div className="relative mt-8">
+            <Magnetic>
+              <Link href="/signup" className="inline-flex rounded-lg bg-[var(--pine)] px-7 py-3 text-base font-medium text-white hover:bg-[var(--pine-dark)]">{startLabel()}</Link>
+            </Magnetic>
+            {/* The sky is cut out, and the photo hangs from the button so a peak always covers its lower edge. */}
+            <img
+              src="/hero-mountains-2000.webp"
+              srcSet="/hero-mountains-1000.webp 1000w, /hero-mountains-2000.webp 2000w"
+              sizes="(max-width: 640px) 1000px, 100vw"
+              alt=""
+              fetchPriority="high"
+              className="hero-photo"
+            />
           </div>
-          <HeroCalendar />
+          <div className="relative z-20 pt-16 text-left sm:pt-28 lg:pt-40"><HeroCalendar /></div>
         </section>
 
         <section className="bg-[var(--card)] py-20">
@@ -53,8 +60,10 @@ export default async function HomePage() {
         </section>
 
         <section className="border-y border-[var(--line)] bg-[var(--paper)] py-16" aria-label="Supported platforms">
-          <p className="mb-6 text-center text-sm text-[var(--muted)]">Connect the six networks a local business already posts to.</p>
           <PlatformMarks />
+          <p className="mt-6 text-center text-sm">
+            <Link href="/integrations" className="font-medium text-[var(--pine)] underline">See all integrations</Link>
+          </p>
         </section>
 
         <section className="bg-[var(--card)] py-20" id="pricing">
