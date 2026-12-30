@@ -8,7 +8,7 @@ import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { businessEmailStats } from "@/lib/email";
 import { businessTotals, followerSeries, formatMoney, formatNumber, formatPct, funnel } from "@/lib/queries";
-import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
+import { isPlatform, PLATFORM_META, type PlatformId } from "@/lib/platforms";
 import { limitsFor } from "@/lib/plan-guard";
 import { PlanLock } from "@/components/plan-lock";
 
@@ -17,8 +17,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const params = await searchParams;
   const limits = limitsFor(ctx);
   const days = rangeDays(params.range, limits.analyticsDays);
-  const platformFilter = params.platform ?? "";
-  const totals = await businessTotals(ctx.business.id, days);
+  const platformFilter = typeof params.platform === "string" && isPlatform(params.platform) ? params.platform : "";
+  const totals = await businessTotals(ctx.business.id, days, platformFilter);
   const pipe = await funnel(ctx.business.id, days);
   const accountsSummary = (await accountSummaries(ctx.business.id, days)).filter(
     (account) => !platformFilter || account.platform === platformFilter,
@@ -44,14 +44,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
      from post_targets t
      join posts p on p.id = t.post_id
      left join post_metrics m on m.post_target_id = t.id
-     where t.business_id = $1 and t.status = 'published'
+     where t.business_id = $1 and t.status = 'published' and ($2 = '' or t.platform = $2)
      order by t.published_at desc
      limit 24`,
-    [ctx.business.id],
+    [ctx.business.id, platformFilter],
   );
   const accounts = await sql<{ platform: PlatformId; followers: number }>(
-    "select platform, followers from social_accounts where business_id = $1",
-    [ctx.business.id],
+    "select platform, followers from social_accounts where business_id = $1 and ($2 = '' or platform = $2)",
+    [ctx.business.id, platformFilter],
   );
   const clicksBySource = await sql<{ source: string; n: number }>(
     "select source, count(*)::int as n from link_clicks where business_id = $1 group by source",
@@ -77,7 +77,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 label: value === 3650 ? "All history" : value === 365 ? "Last year" : `Last ${value} days`,
               }))}
           />
-          <Link href={`/app/analytics?range=${days}`} className="rounded-full border border-[var(--line)] px-3 py-1">All platforms</Link>
+          <Link href={`/app/analytics?range=${days}`} aria-current={platformFilter ? undefined : "true"} className={`rounded-full border px-3 py-1 ${platformFilter ? "border-[var(--line)] hover:bg-white" : "border-[var(--pine)] bg-white ring-2 ring-[var(--pine)]"}`}>All platforms</Link>
           {(["instagram", "facebook", "tiktok", "google", "linkedin", "x"] as PlatformId[]).map((platform) => (
             <Link
               key={platform}
@@ -108,6 +108,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
       <Card>
         <h2 className="serif text-2xl">Click-to-conversion funnel</h2>
+        {platformFilter ? <p className="mt-1 text-sm text-[var(--muted)]">This part counts every network together, because a post uses the same link everywhere it goes.</p> : null}
         <div className="mt-5 grid gap-3 md:grid-cols-3">
           {[
             ["Impressions", pipe.impressions, "100%"],
@@ -126,6 +127,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
       <Card>
         <h2 className="serif text-2xl">Followers</h2>
+        {accounts.length === 0 ? <p className="mt-3 text-sm text-[var(--muted)]">{platformFilter ? `No ${PLATFORM_META[platformFilter].name} account is connected.` : "No accounts are connected yet."}</p> : null}
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {accounts.map((account) => {
             const points = series

@@ -22,7 +22,7 @@ const ZERO: MetricTotals = {
   interactions: 0,
 };
 
-export async function businessTotals(businessId: string, sinceDays?: number): Promise<MetricTotals> {
+export async function businessTotals(businessId: string, sinceDays?: number, platform?: string): Promise<MetricTotals> {
   const row = await sqlOne<MetricTotals>(
     `select
         coalesce(sum(m.likes),0)::int as likes,
@@ -37,8 +37,9 @@ export async function businessTotals(businessId: string, sinceDays?: number): Pr
      join post_targets t on t.id = m.post_target_id
      join posts p on p.id = t.post_id
      where m.business_id = $1
-       and ($2::int is null or p.published_at >= now() - ($2::int || ' days')::interval)`,
-    [businessId, sinceDays ?? null],
+       and ($2::int is null or p.published_at >= now() - ($2::int || ' days')::interval)
+       and ($3::text is null or t.platform = $3)`,
+    [businessId, sinceDays ?? null, platform || null],
   );
   return row ?? ZERO;
 }
