@@ -267,6 +267,7 @@ async function instagramMetrics(remoteId: string, token: string | null): Promise
     `https://graph.facebook.com/v21.0/${remoteId}/insights?metric=impressions,reach,saved,shares,likes,comments,views&access_token=${encodeURIComponent(token)}`,
   );
   const body = await readJson(response);
+  if (!response.ok) throw new Error(`Instagram results failed: ${response.status}`);
   const rows = Array.isArray(body.data) ? (body.data as { name: string; values?: { value: number }[] }[]) : [];
   const value = (name: string) => rows.find((row) => row.name === name)?.values?.[0]?.value ?? 0;
   const likes = value("likes");
@@ -291,6 +292,7 @@ async function facebookMetrics(remoteId: string, token: string | null): Promise<
     `https://graph.facebook.com/v21.0/${remoteId}?fields=shares,likes.summary(true),comments.summary(true),insights.metric(post_impressions,post_impressions_unique)&access_token=${encodeURIComponent(token)}`,
   );
   const body = await readJson(response);
+  if (!response.ok) throw new Error(`Facebook results failed: ${response.status}`);
   const likes = Number((body.likes as { summary?: { total_count?: number } } | undefined)?.summary?.total_count ?? 0);
   const comments = Number((body.comments as { summary?: { total_count?: number } } | undefined)?.summary?.total_count ?? 0);
   const shares = Number((body.shares as { count?: number } | undefined)?.count ?? 0);
@@ -317,6 +319,7 @@ async function xMetrics(remoteId: string, token: string | null): Promise<PostMet
     { headers: { authorization: `Bearer ${token}` } },
   );
   const body = await readJson(response);
+  if (!response.ok) throw new Error(`X results failed: ${response.status}`);
   const metrics = (body.data as { public_metrics?: Record<string, number> } | undefined)?.public_metrics ?? {};
   const likes = metrics.like_count ?? 0;
   const comments = metrics.reply_count ?? 0;

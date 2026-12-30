@@ -1,9 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { bestTimesNote, Stars } from "@/components/best-times";
+import { CaptionHelper } from "@/components/caption-helper";
 import { CloudPicker, MediaMeta, SourceBadge } from "@/components/cloud-picker";
 import { Button } from "@/components/ui";
+import { hourLabel, nextAt, type BestTimes } from "@/lib/best-times";
 
 const PLATFORMS = [
   ["instagram", "Instagram"],
@@ -26,19 +29,30 @@ type LibraryItem = {
   height: number | null;
 };
 
+function localInput(date: Date): string {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 export function ComposeForm({
   connected,
   samples,
   demo,
   video = false,
   cloudLocked = false,
+  best,
+  timeZone,
+  startHour = null,
 }: {
   connected: string[];
   samples: readonly Sample[];
   demo: boolean;
   video?: boolean;
   cloudLocked?: boolean;
+  best: BestTimes;
+  timeZone: string;
+  startHour?: number | null;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
@@ -57,10 +71,9 @@ export function ComposeForm({
     if (format === "photo" || format === "carousel") return item.mime.startsWith("image/") && item.mime !== "image/svg+xml";
     return item.mime.startsWith("image/") || item.mime.startsWith("video/");
   });
-  const [localValue] = useState(() => {
-    const soon = new Date(Date.now() + 2 * 60 * 1000);
-    return new Date(soon.getTime() - soon.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  });
+  const [publishAt, setPublishAt] = useState(() =>
+    localInput(startHour == null ? new Date(Date.now() + 2 * 60 * 1000) : nextAt(startHour, timeZone, new Date())),
+  );
 
   async function reloadLibrary() {
     const response = await fetch("/api/media");
@@ -143,7 +156,7 @@ export function ComposeForm({
   const previewItem = chosenLibrary[0];
 
   return (
-    <form className="space-y-4" onSubmit={onSubmit}>
+    <form ref={formRef} className="space-y-4" onSubmit={onSubmit}>
       {video ? null : (
         <div className="flex flex-wrap gap-2">
           {["photo", "carousel", "text"].map((item) => (
@@ -157,6 +170,11 @@ export function ComposeForm({
         Caption
         <textarea name="caption" required rows={4} value={caption} onChange={(event) => setCaption(event.target.value)} className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
       </label>
+      <CaptionHelper
+        caption={caption}
+        platforms={() => (formRef.current ? new FormData(formRef.current).getAll("platforms").map(String) : [])}
+        onUse={setCaption}
+      />
       {format === "text" ? null : (
         <div className="space-y-3">
           <CloudPicker
@@ -256,8 +274,29 @@ export function ComposeForm({
       </div>
       <label className="block text-sm">
         Publish at
-        <input name="scheduledAt" type="datetime-local" defaultValue={localValue} required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
+        <input name="scheduledAt" type="datetime-local" value={publishAt} onChange={(event) => setPublishAt(event.target.value)} required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
       </label>
+      <div className="text-sm">
+        <p className="font-semibold">Best times to post</p>
+        <p className="mt-0.5 text-[var(--muted)]">
+          {bestTimesNote(best)}
+          {best.times.length ? ` Hours are in ${timeZone} time.` : null}
+        </p>
+        {best.times.length ? (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {best.times.map((time) => (
+              <button
+                key={time.hour}
+                type="button"
+                className="flex items-center gap-2 rounded-md border border-[var(--line)] bg-white px-3 py-1.5 hover:border-[var(--pine)]"
+                onClick={() => setPublishAt(localInput(nextAt(time.hour, timeZone, new Date())))}
+              >
+                {hourLabel(time.hour)} <Stars count={time.stars} />
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
       <label className="block text-sm">
         Tracked destination (optional)
         <input name="destination" type="url" placeholder="https://your-site.com/offer" className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />

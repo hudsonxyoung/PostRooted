@@ -60,7 +60,7 @@ export function MarketingNav({ links }: { links: string[][] }) {
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className="relative whitespace-nowrap rounded-full px-1.5 py-2 text-xs text-[var(--muted)] transition-colors md:px-2 md:text-[13px] lg:px-3 lg:text-sm hover:text-[var(--ink)] aria-[current=page]:text-[var(--ink)]"
+          className="relative whitespace-nowrap rounded-md px-1.5 py-2 text-xs text-[var(--muted)] transition-colors md:px-2 md:text-[13px] lg:px-3 lg:text-sm hover:text-[var(--ink)] aria-[current=page]:text-[var(--ink)]"
           onMouseEnter={() => glideTo(href)}
           onFocus={() => glideTo(href)}
         >

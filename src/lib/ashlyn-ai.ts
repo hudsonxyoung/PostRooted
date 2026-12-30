@@ -25,7 +25,7 @@ Facts Ashlyn may share:
 
 type Reply = { stop_reason?: string; content?: { type?: string; text?: string }[] } | null;
 
-async function ask(apiKey: string, body: Record<string, unknown>): Promise<string | null> {
+export async function ask(apiKey: string, body: Record<string, unknown>): Promise<string | null> {
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2026-10-21", "content-type": "application/json" },

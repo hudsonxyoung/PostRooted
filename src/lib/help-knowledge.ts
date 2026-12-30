@@ -15,6 +15,8 @@ export function helpKnowledge(): string {
     "PostRooted is a social scheduling, analytics, and email campaign app for shops, studios, restaurants, salons, bakeries, and local teams.",
     `Integrations: ${platforms} The full list is at /integrations.`,
     "Publishing: one calendar and queue can schedule a post to connected accounts.",
+    "Best times to post: once a business has at least 6 posts with results, the calendar and compose page show the hours when its own posts did best. Results come from Instagram, Facebook, and X.",
+    "Caption help: on the compose page, Ashlyn can write 3 caption ideas, change a caption's tone, or add hashtags. People choose what to use and check it before posting.",
     "Analytics: engagement, followers, and click-to-conversion figures.",
     "Links: a bio page, tracked links, and conversion tracking. New links add pr_click; older tracking links still work.",
     "Reports: weekly report with CSV and PDF export.",

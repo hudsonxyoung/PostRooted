@@ -74,8 +74,8 @@ function Caption({ text }: { text: string }) {
 export function HeroCalendar() {
   return (
     <div className="relative mt-10">
-      <div className="overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#d7eadc_0%,#f3efe6_48%,#e7f0e4_100%)] p-3 shadow-[0_24px_60px_rgba(28,23,20,0.08)] sm:p-6 lg:p-8">
-        <div className="relative overflow-hidden rounded-[1.5rem] border border-white/70 bg-[var(--card)] shadow-[0_16px_40px_rgba(28,23,20,0.10)]">
+      <div className="overflow-hidden rounded-lg bg-[#d7eadc] p-3 sm:p-6 lg:p-8">
+        <div className="relative overflow-hidden rounded-md border border-[#bcd3c3] bg-[var(--card)]">
           <div className="flex min-h-[34rem]">
             <aside className="hidden w-44 shrink-0 border-r border-[var(--line)] bg-[#fffdf9] px-3 py-4 lg:block">
               <div className="flex items-center gap-2 px-1">
@@ -113,12 +113,12 @@ export function HeroCalendar() {
                 {DAYS.map((day) => (
                   <div
                     key={day.label}
-                    className={`min-w-[9.5rem] rounded-2xl p-2 lg:min-w-0 ${day.highlight ? "bg-[#e5f2ea] ring-1 ring-[var(--pine)]" : "bg-[var(--paper)]"}`}
+                    className={`min-w-[9.5rem] rounded p-2 lg:min-w-0 ${day.highlight ? "bg-[#e5f2ea] ring-1 ring-[var(--pine)]" : "bg-[var(--paper)]"}`}
                   >
                     <p className={`px-1 text-[11px] font-medium ${day.highlight ? "text-[var(--pine)]" : "text-[var(--muted)]"}`}>{day.label}</p>
                     <div className="mt-2 space-y-2">
                       {day.posts.map((post) => (
-                        <article key={`${day.label}-${post.time}`} className="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
+                        <article key={`${day.label}-${post.time}`} className="overflow-hidden rounded border border-[var(--line)] bg-white">
                           <img src={post.photo} alt="" className="h-14 w-full object-cover" />
                           <div className="space-y-1.5 p-2">
                             <div className="flex items-center justify-between gap-1">
@@ -142,7 +142,7 @@ export function HeroCalendar() {
               </div>
             </div>
           </div>
-          <div className="pointer-events-none absolute bottom-8 left-4 hidden w-48 rounded-2xl border border-[var(--line)] bg-white p-3 shadow-lg lg:block">
+          <div className="pointer-events-none absolute bottom-8 left-4 hidden w-48 rounded-md border border-[var(--line)] bg-white p-3 shadow-md lg:block">
             <p className="text-xs font-medium">Best times to post</p>
             <ul className="mt-2 space-y-1.5 text-[11px]">
               <li className="flex justify-between"><span>8:10 AM</span><span className="text-[var(--gold)]">★★★★★</span></li>
@@ -150,12 +150,12 @@ export function HeroCalendar() {
               <li className="flex justify-between"><span>5:45 PM</span><span className="text-[var(--gold)]">★★★★☆</span></li>
             </ul>
           </div>
-          <div className="pointer-events-none absolute bottom-3 right-3 hidden w-48 rounded-2xl border border-[var(--line)] bg-white p-3 shadow-lg lg:block">
+          <div className="pointer-events-none absolute bottom-3 right-3 hidden w-48 rounded-md border border-[var(--line)] bg-white p-3 shadow-md lg:block">
             <p className="text-xs font-medium">Ashlyn suggestions</p>
             <div className="mt-2 space-y-1.5">
               <p className="rounded-md bg-[var(--paper)] px-3 py-1.5 text-[11px]">Write 3 caption ideas</p>
               <p className="rounded-md bg-[var(--paper)] px-3 py-1.5 text-[11px]">Change tone</p>
-              <p className="rounded-md bg-[var(--paper)] px-3 py-1.5 text-[11px]">Suggest a photo</p>
+              <p className="rounded-md bg-[var(--paper)] px-3 py-1.5 text-[11px]">Add hashtags</p>
             </div>
           </div>
         </div>
