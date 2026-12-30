@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AnalyticsRange } from "@/components/analytics-range";
 import { MiniSpark } from "@/components/mini-spark";
+import { PlatformMark } from "@/components/platform-marks";
 import { Card, Stat } from "@/components/ui";
 import { accountSummaries, rangeDays } from "@/lib/account-analytics";
 import { requireBusiness } from "@/lib/auth";
@@ -65,7 +66,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       <div>
         <h1 className="serif text-4xl">Analytics</h1>
         <p className="mt-1 text-[var(--muted)]">Engagement, followers, and the path from impression to conversion.</p>
-        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <AnalyticsRange
             days={days}
             platform={platformFilter}
@@ -78,8 +79,15 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           />
           <Link href={`/app/analytics?range=${days}`} className="rounded-full border border-[var(--line)] px-3 py-1">All platforms</Link>
           {(["instagram", "facebook", "tiktok", "google", "linkedin", "x"] as PlatformId[]).map((platform) => (
-            <Link key={platform} href={`/app/analytics?range=${days}&platform=${platform}`} className={`rounded-full px-3 py-1 ${platformFilter === platform ? "bg-[var(--pine)] text-white" : "border border-[var(--line)]"}`}>
-              {PLATFORM_META[platform].short}
+            <Link
+              key={platform}
+              href={`/app/analytics?range=${days}&platform=${platform}`}
+              aria-label={PLATFORM_META[platform].name}
+              aria-current={platformFilter === platform ? "true" : undefined}
+              title={PLATFORM_META[platform].name}
+              className={`inline-flex items-center rounded-full border px-3 py-1 ${platformFilter === platform ? "border-[var(--pine)] bg-white ring-2 ring-[var(--pine)]" : "border-[var(--line)] hover:bg-white"}`}
+            >
+              <PlatformMark platform={platform} className="h-5 w-5" />
             </Link>
           ))}
         </div>
