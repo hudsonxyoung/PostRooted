@@ -24,10 +24,12 @@ const NAV = [
 export function AppShell({
   business,
   user,
+  siteOwner = false,
   children,
 }: {
   business: string;
   user: string;
+  siteOwner?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -107,6 +109,7 @@ export function AppShell({
             );
           })}
         </nav>
+        {siteOwner ? <Link href="/owner" className="mt-6 block text-sm text-[var(--pine)] underline">Your customers</Link> : null}
         <button type="button" onClick={logout} className="mt-6 text-sm text-[var(--muted)]">
           Sign out
         </button>
