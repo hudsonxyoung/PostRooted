@@ -62,14 +62,14 @@ export function PlatformMark({ platform, className = "h-7 w-7" }: { platform: Pl
   );
 }
 
+/** Logos only. The names stay for screen readers and as a tooltip. */
 export function PlatformMarks() {
   return (
-    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-6">
+    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 px-6 sm:gap-x-12">
       {socialIntegrations().map((item) => (
-        <div key={item.id} className="flex items-center gap-2 text-sm text-[var(--ink)]">
-          <PlatformMark platform={item.logo as PlatformId} />
-          <span>{item.name}</span>
-        </div>
+        <span key={item.id} role="img" aria-label={item.name} title={item.name}>
+          <PlatformMark platform={item.logo as PlatformId} className="h-11 w-11" />
+        </span>
       ))}
     </div>
   );
