@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { AuthError, requireBusiness } from "@/lib/auth";
 import { accountSummaries } from "@/lib/account-analytics";
@@ -62,7 +63,7 @@ export async function GET() {
     line("Conversions", 14, true);
     line(`${formatNumber(conversions.totals.n)} conversions   ${formatMoney(conversions.totals.value)}`, 12);
     for (const row of conversions.byGoal.slice(0, 4)) {
-      line(`${row.label}  ${formatNumber(row.n)}`, 10);
+      line(`${plain(row.label)}  ${formatNumber(row.n)}`, 10);
     }
     y -= 8;
     line("Top posts", 14, true);

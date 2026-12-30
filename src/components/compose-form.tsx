@@ -1,5 +1,6 @@
 "use client";
 
+import { zoneName } from "@/lib/plain";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { bestTimesNote, Stars } from "@/components/best-times";
@@ -280,7 +281,7 @@ export function ComposeForm({
         <p className="font-semibold">Best times to post</p>
         <p className="mt-0.5 text-[var(--muted)]">
           {bestTimesNote(best)}
-          {best.times.length ? ` Hours are in ${timeZone} time.` : null}
+          {best.times.length ? ` Hours are in ${zoneName(timeZone)}.` : null}
         </p>
         {best.times.length ? (
           <div className="mt-2 flex flex-wrap gap-2">
@@ -299,11 +300,11 @@ export function ComposeForm({
       </div>
       <label className="block text-sm">
         Tracked destination (optional)
-        <input name="destination" type="url" placeholder="https://your-site.com/offer" className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
+        <input name="destination" type="url" placeholder="Your website address" className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
       </label>
       {error ? <p className="text-sm text-[var(--clay)]">{error}</p> : null}
       {toast ? <p className="text-sm text-[var(--pine)]">{toast}</p> : null}
-      <Button type="submit" disabled={pending}>{pending ? "Scheduling…" : "Publish / Schedule"}</Button>
+      <Button type="submit" disabled={pending}>{pending ? "Scheduling…" : "Publish or schedule"}</Button>
     </form>
   );
 }

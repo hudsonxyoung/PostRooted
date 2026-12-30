@@ -33,7 +33,7 @@ const SOURCES = [
   ["google-photos", "Google Photos"],
   ["google-drive", "Google Drive"],
   ["dropbox", "Dropbox"],
-  ["icloud", "iCloud / Camera roll"],
+  ["icloud", "iCloud or camera roll"],
 ] as const;
 
 export function CloudPicker({
@@ -241,7 +241,7 @@ export function CloudPicker({
         </div>
       </OriginMenu>
       <p className="text-xs text-[var(--muted)]">
-        iCloud / Camera roll uses this device’s file picker. On iPhone, iPad, and Mac that opens the Photos library. iCloud has no public API, so PostRooted cannot sync shared albums.
+        iCloud or camera roll uses this device’s file picker. On iPhone, iPad, and Mac that opens the Photos library. iCloud has no public API, so PostRooted cannot sync shared albums.
       </p>
       <input
         ref={fileRef}

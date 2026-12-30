@@ -1,3 +1,4 @@
+import { CopyLink } from "@/components/copy-link";
 import Link from "next/link";
 import { TrackingSetup } from "@/components/tracking-setup";
 import { Card } from "@/components/ui";
@@ -8,6 +9,15 @@ import { sql, sqlOne } from "@/lib/db";
 import { formatNumber } from "@/lib/queries";
 import { limitsFor } from "@/lib/plan-guard";
 import { PlanLock } from "@/components/plan-lock";
+
+function destination(url: string): string {
+  if (url.startsWith("/")) return "the sample order page";
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "your website";
+  }
+}
 
 export default async function LinksPage() {
   const ctx = await requireBusiness();
@@ -39,7 +49,7 @@ export default async function LinksPage() {
         <h1 className="serif text-4xl">Links and bio</h1>
         <p className="mt-1 text-[var(--muted)]">
           {limitsFor(ctx).bio ? (
-            <>Bio page: <Link className="underline" href={`/b/${ctx.business.slug}`}>/b/{ctx.business.slug}</Link></>
+            <><Link className="!underline" href={`/b/${ctx.business.slug}`}>View your bio page</Link> · <CopyLink path={`/b/${ctx.business.slug}`} /></>
           ) : (
             "Tracked links are included. The bio page starts on Growth."
           )}
@@ -47,7 +57,7 @@ export default async function LinksPage() {
       </div>
       <TrackingSetup origin={appPublicUrl() || ""} conversionKey={ctx.business.conversion_key} />
       <p className="text-sm">
-        Want to see it work first? Try the sample goal page: <Link className="underline" href="/demo/shop">/demo/shop</Link>
+        Want to see it work first? <Link className="!underline" href="/demo/shop">Try the sample order page</Link>
       </p>
       <Card>
         <h2 className="serif text-2xl">Performance</h2>
@@ -56,7 +66,7 @@ export default async function LinksPage() {
             <li key={link.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
               <div>
                 <p className="font-medium">{link.label}</p>
-                <p className="text-xs text-[var(--muted)]">/l/{link.code} · {link.source} · {link.destination_url}</p>
+                <p className="text-xs text-[var(--muted)]">{link.source === "bio" ? "From your bio page" : "From a post"} · Goes to {destination(link.destination_url)} · <CopyLink path={`/l/${link.code}`} /></p>
               </div>
               <p className="text-[var(--muted)]">{formatNumber(link.clicks)} clicks · {formatNumber(link.conversions)} conversions</p>
             </li>
@@ -75,9 +85,10 @@ export default async function LinksPage() {
       )}
       {false && ctx.demo ? null : (
         <Card>
-          <h2 className="serif text-2xl">Conversion snippet</h2>
+          <details>
+          <summary className="serif cursor-pointer text-2xl">Conversion snippet</summary>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            Fire this from the site after a purchase or form submit. Pass the click id PostRooted adds to the destination as <code>pr_click</code>. Older tracking links keep working.
+            For whoever looks after your website. Run this after a purchase or form, and PostRooted matches it to the link the visitor tapped.
           </p>
           <pre className="mt-3 overflow-x-auto rounded-2xl bg-[var(--paper)] p-4 text-xs">{`fetch("/api/conversions", {
   method: "POST",
@@ -90,8 +101,9 @@ export default async function LinksPage() {
   })
 })`}</pre>
           <p className="mt-3 text-sm">
-            Or try the sample goal page: <Link className="underline" href="/demo/shop">/demo/shop</Link>
+            <Link className="!underline" href="/demo/shop">Or try the sample order page</Link>
           </p>
+          </details>
         </Card>
       )}
     </div>

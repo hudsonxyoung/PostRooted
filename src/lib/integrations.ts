@@ -96,7 +96,7 @@ export const INTEGRATIONS: Integration[] = [
   },
   {
     id: "camera-roll",
-    name: "iCloud / Camera roll",
+    name: "iCloud or camera roll",
     category: "media",
     description: "Upload from this device. On iPhone, iPad, and Mac that opens the Photos library.",
     status: "available",
@@ -130,7 +130,7 @@ export const INTEGRATIONS: Integration[] = [
     id: "stripe",
     name: "Stripe",
     category: "conversions",
-    description: "Start a subscription checkout when Stripe keys are configured.",
+    description: "Pay for your PostRooted plan through Stripe's secure checkout.",
     status: "available",
     logo: "stripe",
   },

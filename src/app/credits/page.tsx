@@ -35,7 +35,7 @@ export default function CreditsPage() {
       <ul className="mt-6 space-y-3 text-sm">
         {SAMPLE_LIBRARY.map((item) => (
           <li key={item.id}>
-            {item.label}: {item.credit}. <a className="underline" href={SOURCES[item.id]}>{SOURCES[item.id]}</a>
+            {item.label}: {item.credit.replace(" / ", " on ")}. <a className="underline" href={SOURCES[item.id]}>See the original</a>
           </li>
         ))}
       </ul>

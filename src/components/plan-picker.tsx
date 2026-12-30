@@ -43,7 +43,7 @@ export function PlanPicker({ current }: { current?: string | null }) {
       {PLANS.map((plan) => (
         <Card key={plan.id} className={current === plan.id ? "ring-2 ring-[var(--pine)]" : ""}>
           <p className="text-sm text-[var(--muted)]">{plan.name}</p>
-          <p className="serif mt-2 text-4xl">{plan.price}<span className="text-base text-[var(--muted)]">/mo</span></p>
+          <p className="serif mt-2 text-4xl">{plan.price}<span className="text-base text-[var(--muted)]"> a month</span></p>
           <p className="mt-3 min-h-16 text-sm leading-6 text-[var(--muted)]">{plan.detail}</p>
           <div className="mt-4">
             <Button onClick={() => choose(plan.id)} disabled={pending !== null}>

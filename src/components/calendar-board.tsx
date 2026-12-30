@@ -1,5 +1,6 @@
 "use client";
 
+import { zoneName } from "@/lib/plain";
 import { useMemo, useState } from "react";
 import { PlatformMark } from "@/components/platform-marks";
 import { ApprovePost } from "@/components/approve-post";
@@ -90,7 +91,7 @@ export function CalendarBoard({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="serif text-4xl">{view === "week" ? rangeLabel : view === "day" ? "Today" : "This month"}</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">Times shown in {timeZone}.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Times shown in {zoneName(timeZone)}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <TabPill

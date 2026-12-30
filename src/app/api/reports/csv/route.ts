@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import { csvCell } from "@/lib/csv";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -33,7 +34,7 @@ export async function GET() {
        order by t.published_at desc`,
       [ctx.business.id],
     );
-    const header = ["caption", "platform", "published_at", "likes", "comments", "shares", "saves", "reach", "impressions", "views", "interactions"];
+    const header = ["Caption", "Platform", "Published", "Likes", "Comments", "Shares", "Saves", "Reach", "Impressions", "Views", "Interactions"];
     const lines = [
       header.join(","),
       ...rows.map((row) =>
@@ -56,19 +57,19 @@ export async function GET() {
     ];
     const email = await businessEmailStats(ctx.business.id, 7);
     lines.push("");
-    lines.push(["email_delivered", "email_opens", "email_clicks", "email_bounces", "email_unsubscribes"].join(","));
+    lines.push(["Emails delivered", "Email opens", "Email clicks", "Email bounces", "Email unsubscribes"].join(","));
     lines.push([email?.delivered ?? 0, email?.opens ?? 0, email?.clicks ?? 0, email?.bounces ?? 0, email?.unsubscribes ?? 0].map(csvCell).join(","));
     const accounts = await accountSummaries(ctx.business.id, 7);
     lines.push("");
-    lines.push(["account", "platform", "followers", "growth", "posts", "reach", "impressions", "engagement_rate", "clicks"].join(","));
+    lines.push(["Account", "Platform", "Followers", "Growth", "Posts", "Reach", "Impressions", "Engagement rate", "Clicks"].join(","));
     for (const account of accounts) {
       lines.push([account.display_name, account.platform, account.followers, account.growth, account.posts, account.reach, account.impressions, account.engagement_rate.toFixed(4), account.clicks].map(csvCell).join(","));
     }
     const conversions = await conversionBreakdown(ctx.business.id, 7);
     lines.push("");
-    lines.push(["conversion_goal", "count", "value_cents"].join(","));
+    lines.push(["Conversion goal", "Count", "Value in dollars"].join(","));
     for (const row of conversions.byGoal) {
-      lines.push([row.label, row.n, row.value].map(csvCell).join(","));
+      lines.push([plain(row.label), row.n, (row.value / 100).toFixed(2)].map(csvCell).join(","));
     }
     return new Response(lines.join("\n"), {
       headers: {

@@ -1,3 +1,4 @@
+import { isSiteOwner } from "@/lib/site-owner";
 import { Card } from "@/components/ui";
 import { AccountActions } from "@/components/account-actions";
 import { requireBusiness } from "@/lib/auth";
@@ -7,6 +8,7 @@ import { credentialsPresent, effectiveMode, PLATFORMS, PLATFORM_META, requestedM
 
 export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const ctx = await requireBusiness();
+  const siteOwner = !ctx.demo && (await isSiteOwner());
   const { notice } = await searchParams;
   const limits = limitsFor(ctx);
   const accounts = await sql<{ id: string; platform: string; handle: string; followers: number; mode: string }>(
@@ -42,13 +44,13 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
                       @{account.handle} · {account.followers.toLocaleString()} followers
                     </p>
                   ))}
-                  <p className="mt-2 text-xs text-[var(--muted)]">
+                  {siteOwner ? <p className="mt-2 text-xs text-[var(--muted)]">
                     Requested {requestedMode(platform)} · running {effectiveMode(platform)} · credentials {configured ? "present" : "missing"}
-                  </p>
+                  </p> : null}
                   {live && !configured ? (
                     <p className="mt-2 text-sm text-[var(--clay)]">{meta.name} is not configured. Add its developer app keys before connecting a live account.</p>
                   ) : null}
-                  <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">{meta.review}</p>
+                  <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">{siteOwner ? meta.review : effectiveMode(platform) === "live" ? "Posts go to your real account." : `This uses sample data until ${meta.name} approves PostRooted.`}</p>
                 </div>
                 {ctx.demo ? null : (
                   <AccountActions

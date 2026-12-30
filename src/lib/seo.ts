@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export function siteUrl(): string {
-  const configured = (process.env.SITE_URL ?? "").trim().replace(/\/$/, "");
-  return configured || "https://postrooted.apps.grok.bot";
+  const configured = (process.env.SITE_URL || process.env.APP_PUBLIC_URL || "").trim().replace(/\/$/, "");
+  return configured || "https://postrooted.com";
 }
 
 export function pageMetadata(path: string, title: string, description: string): Metadata {

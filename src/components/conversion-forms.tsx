@@ -1,5 +1,6 @@
 "use client";
 
+import { plain } from "@/lib/plain";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -80,7 +81,7 @@ export function ConversionForms({
       <form onSubmit={saveManual} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
         <h2 className="serif text-2xl">Manual entry</h2>
         <select name="goal" required className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm">
-          {goals.map((goal) => <option key={goal.name} value={goal.name}>{goal.name}</option>)}
+          {goals.map((goal) => <option key={goal.name} value={goal.name}>{plain(goal.name)}</option>)}
         </select>
         <input name="value" type="number" min="0" step="0.01" placeholder="Value" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm" />
         <select name="linkId" className="w-full rounded-xl border border-[var(--line)] px-3 py-2 text-sm">
@@ -95,7 +96,7 @@ export function ConversionForms({
       </form>
       <form onSubmit={importCsv} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
         <h2 className="serif text-2xl">CSV import</h2>
-        <p className="text-sm text-[var(--muted)]">Columns: goal, value_cents, link_code, order_id. Only goal is required.</p>
+        <p className="text-sm text-[var(--muted)]">Name your columns Goal, Value, Link, and Order number. Only Goal is required. Value is in dollars, and Link is the link’s name.</p>
         <input name="file" type="file" accept=".csv,text/csv" required />
         <button type="submit" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Import offline conversions</button>
       </form>

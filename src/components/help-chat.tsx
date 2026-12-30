@@ -105,7 +105,7 @@ export function HelpChat() {
     if (response?.ok) setReplyKey(data?.replyKey ?? "");
     setMessages((current) => [
       ...current,
-      { role: "assistant", text: data?.answer ?? data?.error ?? "I couldn't answer that just now. Try /signup or /privacy." },
+      { role: "assistant", text: data?.answer ?? data?.error ?? "I couldn't answer that just now. Please try again in a moment." },
     ]);
   }
 

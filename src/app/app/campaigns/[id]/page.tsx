@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import { notFound } from "next/navigation";
 import { Card, Stat } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
@@ -18,7 +19,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
     <div className="space-y-6">
       <div>
         <h1 className="serif text-4xl">{campaign.name}</h1>
-        <p className="mt-1 text-[var(--muted)]">{campaign.subject} · {campaign.status}</p>
+        <p className="mt-1 text-[var(--muted)]">{campaign.subject} · {plain(campaign.status)}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Stat label="Delivered" value={formatNumber(stats?.delivered ?? 0)} />
