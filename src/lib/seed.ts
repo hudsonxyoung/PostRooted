@@ -132,7 +132,33 @@ export async function ensureDemoWorkspace(): Promise<void> {
   }
 }
 
+/** Every sample post gets its own picture, so the calendar never shows the same one twice. */
+const POST_PICTURES = [
+  { post: "pst_wholesale", id: "med_wholesale", title: "Wholesale list", subtitle: "Open for January", from: "#3b3a2a", to: "#8a8650" },
+  { post: "pst_review", id: "med_review", title: "Thank you", subtitle: "We saved you a seat", from: "#4a2c45", to: "#96638d" },
+  { post: "pst_soon", id: "med_soon", title: "New year blend", subtitle: "Ready to preorder", from: "#1d4650", to: "#4d929c" },
+  { post: "pst_nye", id: "med_nye", title: "New Year's Eve", subtitle: "We close at 2pm", from: "#27264a", to: "#6462a3" },
+  { post: "pst_class", id: "med_class", title: "Cupping class", subtitle: "Eight seats left", from: "#7a4a1c", to: "#d1a14e" },
+];
+
+async function ensurePostPictures(): Promise<void> {
+  for (const item of POST_PICTURES) {
+    await sql(
+      `insert into media_assets (id, business_id, filename, mime, bytes)
+       values ($1, $2, $3, 'image/svg+xml', $4)
+       on conflict (id) do nothing`,
+      [item.id, DEMO_BUSINESS_ID, `${item.id}.svg`, svgCard(item.title, item.subtitle, item.from, item.to)],
+    );
+    await sql(
+      `update posts set media_id = $1
+       where id = $2 and business_id = $3 and media_id in ('med_latte', 'med_beans', 'med_hours', 'med_pastry')`,
+      [item.id, item.post, DEMO_BUSINESS_ID],
+    );
+  }
+}
+
 async function refreshDemoPresentation(): Promise<void> {
+  await ensurePostPictures();
   await retireLegacySeedAccounts();
   await rotateLegacyDemoSecrets();
   await sql("update businesses set is_demo = true, plan = 'pro', plan_status = 'active' where id = $1", [DEMO_BUSINESS_ID]);
@@ -148,9 +174,10 @@ async function refreshDemoPresentation(): Promise<void> {
     for (let day = 28; day >= 0; day -= 1) {
       const followers = Math.max(100, Math.round(account.followers - day * daily - (day % 4)));
       await sql(
-        `update follower_snapshots set followers = $3
-         where social_account_id = $1 and captured_on = $2`,
-        [account.id, daysAgo(day).toISOString().slice(0, 10), followers],
+        `insert into follower_snapshots (id, social_account_id, business_id, captured_on, followers)
+         values ($4, $1, 'biz_harbor', $2, $3)
+         on conflict (social_account_id, captured_on) do update set followers = excluded.followers`,
+        [account.id, daysAgo(day).toISOString().slice(0, 10), followers, `fol_${account.id}_${daysAgo(day).toISOString().slice(0, 10)}`],
       );
     }
   }
@@ -386,6 +413,8 @@ export async function ensureSeed(): Promise<void> {
     `insert into post_targets (id, post_id, business_id, platform, social_account_id, status)
      values ('tgt_draft_ig','pst_draft','biz_harbor','instagram','acc_ig','draft')`,
   );
+
+  await ensurePostPictures();
 
   await sql(
     `insert into short_links (id, business_id, code, destination_url, label, post_id, source) values

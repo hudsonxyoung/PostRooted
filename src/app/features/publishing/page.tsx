@@ -30,8 +30,8 @@ export default async function PublishingFeaturePage() {
         <div className="mt-10 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <CalendarPreview sample={sample} />
           <div className="overflow-hidden rounded-[2rem] border border-[var(--line)] bg-white">
-            <img src="/samples/coffee.jpg" alt="Example Instagram-style post" className="aspect-square w-full object-cover" />
-            <p className="p-4 text-sm">Maple latte is back. A sample post preview, not a customer result.</p>
+            <img src="/samples/matcha.jpg" alt="Matcha latte with a heart in the foam" className="aspect-square w-full object-cover" />
+            <p className="p-4 text-sm">Matcha is on the menu. A sample post preview, not a customer result.</p>
           </div>
         </div>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -93,7 +93,7 @@ export default async function HomePage() {
         <section className="bg-[var(--paper)] py-20">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-2">
             <div className="relative min-h-[22rem]">
-              <img src="/samples/boutique.jpg" alt="Boutique example" className="h-72 w-full rounded-sm object-cover" />
+              <img src="/samples/fitting-room.jpg" alt="Clothing shop with plants by the fitting room" className="h-72 w-full rounded-sm object-cover" />
               <div className="absolute -bottom-4 left-4 right-8 rounded-lg border border-[var(--line)] bg-white p-4 shadow-lg sm:left-8 sm:right-16">
                 <p className="text-xs text-[var(--muted)]">Your bio page</p>
                 <p className="serif mt-1 text-2xl">Order ahead</p>
