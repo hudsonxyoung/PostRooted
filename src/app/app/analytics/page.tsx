@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AnalyticsRange } from "@/components/analytics-range";
-import { SkeletonHandoff } from "@/components/motion";
 import { MiniSpark } from "@/components/mini-spark";
 import { Card, Stat } from "@/components/ui";
 import { accountSummaries, rangeDays } from "@/lib/account-analytics";
@@ -62,7 +61,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const platforms = [...new Set(series.map((row) => row.platform))];
 
   return (
-    <SkeletonHandoff>
     <div className="space-y-6">
       <div>
         <h1 className="serif text-4xl">Analytics</h1>
@@ -231,6 +229,5 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </div>
       </Card>
     </div>
-    </SkeletonHandoff>
   );
 }

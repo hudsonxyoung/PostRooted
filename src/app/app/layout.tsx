@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 import { planAllowsPaidFeatures } from "@/lib/plan-access";
 import { AppShell } from "@/components/app-shell";
 import { ManageSubscription } from "@/components/manage-subscription";
+import { PageReveal } from "@/components/page-reveal";
 import { Tick } from "@/components/tick";
 import { requireBusiness } from "@/lib/auth";
 import { NOINDEX } from "@/lib/seo";
+import { limitsFor } from "@/lib/plan-guard";
 import { publishDuePosts } from "@/lib/publisher";
 import { startScheduler } from "@/lib/scheduler";
 import { isSiteOwner } from "@/lib/site-owner";
@@ -32,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!building && planAllowsPaidFeatures(ctx)) await publishDuePosts(10, ctx.business.id);
   const grace = !ctx.demo && ctx.business.plan_status === "past_due" && planAllowsPaidFeatures(ctx);
   return (
-    <AppShell business={ctx.business.name} user={ctx.user.name} siteOwner={await isSiteOwner()}>
+    <AppShell business={ctx.business.name} user={ctx.user.name} siteOwner={await isSiteOwner()} approvals={limitsFor(ctx).approvals}>
       {grace ? (
         <div className="mb-5 rounded-2xl border border-[var(--clay)] bg-[#f7f1e4] px-4 py-3 text-sm">
           A recent payment did not go through. Paid features stay on for 3 days.{" "}
@@ -45,7 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           : "Sample-data mode is on for every platform until developer apps are approved. Posts still publish on the schedule, and analytics use realistic sample metrics."}
       </div>
       <Tick />
-      {children}
+      <PageReveal>{children}</PageReveal>
     </AppShell>
   );
 }

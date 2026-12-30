@@ -90,10 +90,11 @@ export function TabPill({
   );
 }
 
-export function SkeletonHandoff({ children }: { children: React.ReactNode }) {
+/** Uncovers the content from left to right. A new playKey plays it again without resetting the content. */
+export function SkeletonHandoff({ children, playKey }: { children: React.ReactNode; playKey?: string }) {
   return (
     <div className="relative">
-      <div className="skeleton-handoff is-revealing" aria-hidden="true">
+      <div key={playKey} className="skeleton-handoff is-revealing" aria-hidden="true">
         <div className="h-10 w-48 rounded-lg bg-[var(--paper-2)]" />
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="h-28 rounded-3xl bg-[var(--paper-2)]" />

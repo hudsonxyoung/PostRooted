@@ -11,12 +11,14 @@ import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 export type CalendarPost = {
   id: string;
   caption: string;
+  status: string;
   awaitingApproval: boolean;
   canApprove: boolean;
   scheduledAt: string | null;
   mediaId: string | null;
   mediaKind: string;
   platforms: string[];
+  failedOn: string[];
 };
 
 const DEFAULT_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
@@ -128,7 +130,7 @@ export function CalendarBoard({
         <section aria-labelledby="to-approve" className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)] p-4">
           <h2 id="to-approve" className="serif text-2xl">Waiting for approval</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">These posts will not go out until you approve them. If the time has passed, approving posts it right away.</p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {toApprove.map((post) => (
               <li key={post.id}><PostCard post={post} timeZone={timeZone} showDate /></li>
             ))}
@@ -149,9 +151,26 @@ export function CalendarBoard({
   );
 }
 
+/** One kind of post, such as Failed posts, from the calendar menu. */
+export function PostList({ title, empty, posts, timeZone }: { title: string; empty: string; posts: CalendarPost[]; timeZone: string }) {
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="serif text-4xl">{title}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">{posts.length ? `Times shown in ${zoneName(timeZone)}.` : empty}</p>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {posts.map((post) => (
+          <li key={post.id}><PostCard post={post} timeZone={timeZone} showDate /></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function WeekGrid({ days, posts, timeZone }: { days: Date[]; posts: CalendarPost[]; timeZone: string }) {
   return (
-    <div className="overflow-x-auto rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)]">
+    <div className="relative overflow-x-auto rounded-[1.5rem] border border-[var(--line)] bg-[var(--card)]">
       <div className="grid min-w-[720px]" style={{ gridTemplateColumns: `4.5rem repeat(${days.length}, minmax(0, 1fr))` }}>
         <div className="border-b border-[var(--line)]" />
         {days.map((day) => {
@@ -244,6 +263,7 @@ function PostCard({ post, timeZone, compact = false, showDate = false }: { post:
     <article className="rounded-2xl border border-[var(--line)] border-l-4 border-l-[var(--pine-dark)] bg-white p-2 shadow-sm">
       <p className="text-xs font-semibold text-[var(--pine)]">{time}</p>
       {post.awaitingApproval ? <p className="text-xs text-[var(--gold)]">Waiting for approval</p> : null}
+      {post.failedOn.length ? <p className="text-xs text-[var(--clay)]">Did not go out on {post.failedOn.map((id) => PLATFORM_META[id as PlatformId]?.name ?? id).join(", ")}</p> : null}
       {post.mediaId && !compact ? (
         <div className="relative mt-2 overflow-hidden rounded-xl">
           <img src={`/api/media/${post.mediaId}`} alt="" className="h-20 w-full object-cover" />
