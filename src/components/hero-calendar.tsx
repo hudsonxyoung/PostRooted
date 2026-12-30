@@ -5,7 +5,7 @@ import { PLATFORM_META, type PlatformId } from "@/lib/platforms";
 
 const NAV = ["Overview", "Calendar", "Compose", "Media", "Analytics", "Conversions", "Links & bio", "Reports"];
 
-type Post = { time: string; platforms: PlatformId[]; caption: string; photo: string; likes: string };
+type Post = { time: string; platforms: PlatformId[]; caption: string; photo?: string; likes: string };
 
 const DAYS: { label: string; highlight?: boolean; posts: Post[] }[] = [
   {
@@ -19,16 +19,16 @@ const DAYS: { label: string; highlight?: boolean; posts: Post[] }[] = [
     label: "Tue 29",
     posts: [
       { time: "9:00 AM", platforms: ["tiktok", "instagram"], caption: "Wait for the cardamom bun pull #bakerytok", photo: "/samples/pastry.jpg", likes: "210" },
-      { time: "4:15 PM", platforms: ["google"], caption: "Open until 4 today", photo: "/samples/bakery.jpg", likes: "31" },
+      { time: "4:15 PM", platforms: ["google"], caption: "Open until 4 today", likes: "31" },
     ],
   },
   {
     label: "Wed 30",
     highlight: true,
     posts: [
-      { time: "7:45 AM", platforms: ["instagram", "tiktok"], caption: "First pour of the day ☕ #latteart #morningcoffee", photo: "/samples/coffee.jpg", likes: "186" },
-      { time: "11:30 AM", platforms: ["linkedin", "facebook"], caption: "We’re hiring a weekend barista. No experience needed, just an early alarm, a good playlist, and a real love of talking to neighbors.", photo: "/samples/cafe.jpg", likes: "42" },
-      { time: "5:20 PM", platforms: ["x"], caption: "New year blend tasting at 5 #freshroast", photo: "/samples/restaurant.jpg", likes: "57" },
+      { time: "7:45 AM", platforms: ["instagram", "tiktok"], caption: "The pastry case is full 🥐 #freshbaked #smallbakery", photo: "/samples/bakery.jpg", likes: "186" },
+      { time: "11:30 AM", platforms: ["linkedin", "facebook"], caption: "We’re hiring a weekend barista. No experience needed, just an early alarm, a good playlist, and a real love of talking to neighbors.", likes: "42" },
+      { time: "5:20 PM", platforms: ["x"], caption: "New year blend tasting at 5 #freshroast", likes: "57" },
     ],
   },
   {
@@ -42,7 +42,7 @@ const DAYS: { label: string; highlight?: boolean; posts: Post[] }[] = [
     label: "Fri 1",
     posts: [
       { time: "8:30 AM", platforms: ["tiktok", "x"], caption: "Garden starts are in 🌱 #growyourown", photo: "/samples/garden.jpg", likes: "77" },
-      { time: "1:10 PM", platforms: ["instagram", "facebook"], caption: "New window, new drop. Linen shirts, hand-dyed scarves, and a few one-off pieces we could only get one of, so come by early.", photo: "/samples/boutique.jpg", likes: "119" },
+      { time: "1:10 PM", platforms: ["google", "instagram"], caption: "Order by 5 for Sunday pastry boxes #sundaybakes", likes: "46" },
     ],
   },
   {
@@ -55,8 +55,8 @@ const DAYS: { label: string; highlight?: boolean; posts: Post[] }[] = [
   {
     label: "Sun 3",
     posts: [
-      { time: "10:15 AM", platforms: ["google", "instagram"], caption: "Sunday pastry case is full #sundaybakes", photo: "/samples/bakery.jpg", likes: "46" },
-      { time: "2:00 PM", platforms: ["linkedin"], caption: "A quiet week ahead, so here is what we learned from our busiest December yet and the three things we plan to change before spring.", photo: "/samples/garden.jpg", likes: "22" },
+      { time: "10:15 AM", platforms: ["instagram", "facebook"], caption: "New window, new drop. Linen shirts, hand-dyed scarves, and a few one-off pieces we could only get one of, so come by early.", photo: "/samples/boutique.jpg", likes: "119" },
+      { time: "2:00 PM", platforms: ["linkedin"], caption: "A quiet week ahead, so here is what we learned from our busiest December yet and the three things we plan to change before spring.", likes: "22" },
     ],
   },
 ];
@@ -119,7 +119,7 @@ export function HeroCalendar() {
                     <div className="mt-2 space-y-2">
                       {day.posts.map((post) => (
                         <article key={`${day.label}-${post.time}`} className="overflow-hidden rounded border border-[var(--line)] bg-white">
-                          <img src={post.photo} alt="" className="h-14 w-full object-cover" />
+                          {post.photo ? <img src={post.photo} alt="" className="h-14 w-full object-cover" /> : null}
                           <div className="space-y-1.5 p-2">
                             <div className="flex items-center justify-between gap-1">
                               <span className="text-[10px] text-[var(--muted)]">{post.time}</span>

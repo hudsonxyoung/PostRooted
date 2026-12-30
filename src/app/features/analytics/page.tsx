@@ -1,4 +1,5 @@
 import { HelpChat } from "@/components/help-chat";
+import { FollowerChart } from "@/components/follower-chart";
 import { MarketingHeader } from "@/components/marketing-header";
 import { AnalyticsPreview } from "@/components/marketing-preview";
 import { SiteFooter } from "@/components/site-footer";
@@ -17,6 +18,9 @@ export const dynamic = "force-dynamic";
 
 export default async function AnalyticsFeaturePage() {
   const sample = await loadMarketingSample();
+  const byDay = new Map<string, number>();
+  for (const row of sample.series) byDay.set(row.captured_on, (byDay.get(row.captured_on) ?? 0) + row.followers);
+  const points = [...byDay].map(([date, total]) => ({ date, total })).slice(-29);
   return (
     <div className="min-h-screen">
       <MarketingHeader />
@@ -27,7 +31,7 @@ export default async function AnalyticsFeaturePage() {
           These figures come from a sample coffee shop. They are product examples, not customer results. Starter keeps 30 days of history. Growth keeps a year and adds account comparison. Pro keeps unlimited history and full conversion attribution.
         </p>
         <div className="mt-10"><AnalyticsPreview sample={sample} /></div>
-        <img src="/samples/cafe.jpg" alt="Coffee shop example used in the sample workspace" loading="lazy" className="mt-6 h-48 w-full rounded-3xl object-cover" />
+        <FollowerChart points={points} />
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-md bg-[var(--card)] p-4"><p className="text-sm text-[var(--muted)]">Reach</p><p className="serif text-3xl">{formatNumber(sample.totals.reach)}</p></div>
           <div className="rounded-md bg-[var(--card)] p-4"><p className="text-sm text-[var(--muted)]">Saves</p><p className="serif text-3xl">{formatNumber(sample.totals.saves)}</p></div>

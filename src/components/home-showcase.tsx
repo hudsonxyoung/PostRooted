@@ -149,18 +149,18 @@ export function HomeShowcase({
 
 const WEEK: { day: string; posts: { time: string; photo: string; caption: string; platform: PlatformId; pending?: boolean }[] }[] = [
   { day: "Mon 4", posts: [
-    { time: "8:10 AM", photo: "/samples/coffee.jpg", caption: "Maple latte is back", platform: "instagram" },
-    { time: "12:40 PM", photo: "/samples/cafe.jpg", caption: "New winter hours", platform: "google" },
+    { time: "8:10 AM", photo: "/samples/open-sign.jpg", caption: "Doors open at 7 all week", platform: "instagram" },
+    { time: "12:40 PM", photo: "/samples/espresso.jpg", caption: "Two for one until 2", platform: "google" },
   ] },
-  { day: "Tue 5", posts: [{ time: "9:00 AM", photo: "/samples/pastry.jpg", caption: "The cardamom bun pull", platform: "tiktok" }] },
+  { day: "Tue 5", posts: [{ time: "9:00 AM", photo: "/samples/birthday-cake.jpg", caption: "Birthday cakes, made to order", platform: "tiktok" }] },
   { day: "Wed 6", posts: [
-    { time: "7:45 AM", photo: "/samples/bakery.jpg", caption: "Pastry case is full", platform: "facebook" },
-    { time: "5:20 PM", photo: "/samples/restaurant.jpg", caption: "Tasting night at 5", platform: "x" },
+    { time: "7:45 AM", photo: "/samples/pasta.jpg", caption: "Fresh pasta, rolled today", platform: "facebook" },
+    { time: "5:20 PM", photo: "/samples/wine.jpg", caption: "Wine tasting at 5", platform: "x" },
   ] },
-  { day: "Thu 7", posts: [{ time: "10:00 AM", photo: "/samples/garden.jpg", caption: "Garden starts are in", platform: "instagram" }] },
+  { day: "Thu 7", posts: [{ time: "10:00 AM", photo: "/samples/greenhouse.jpg", caption: "The greenhouse is open", platform: "instagram" }] },
   { day: "Fri 8", posts: [
-    { time: "1:10 PM", photo: "/samples/boutique.jpg", caption: "New window, new drop", platform: "instagram", pending: true },
-    { time: "4:00 PM", photo: "/samples/pets-puppies.jpg", caption: "Adoption day Saturday", platform: "facebook" },
+    { time: "1:10 PM", photo: "/samples/tulips.jpg", caption: "Tulips are here", platform: "instagram", pending: true },
+    { time: "4:00 PM", photo: "/samples/golden-retriever.jpg", caption: "Dog wash day is Saturday", platform: "facebook" },
   ] },
 ];
 
@@ -241,9 +241,9 @@ function ShowcaseVisual({
     return (
       <Stage
         color="#a9cdb6"
-        center={<img src="/samples/coffee.jpg" alt="Latte with a leaf poured in the foam" className="h-full w-full object-cover" />}
+        center={<img src="/samples/iced-latte.jpg" alt="Iced latte on a wooden tray" className="h-full w-full object-cover" />}
         left={
-          <Panel title="Maple latte is back">
+          <Panel title="Iced lattes are back">
             <Rows rows={[["Impressions", "4,310"], ["Reach", "3,280"], ["Engagement", "412"]]} />
           </Panel>
         }
@@ -311,7 +311,7 @@ function ShowcaseVisual({
         </div>
         <div className="relative z-10 mt-3 md:absolute md:bottom-8 md:right-4 md:mt-0 md:w-60">
           <Panel title="Waiting for your OK">
-            <p className="text-[var(--muted)]">New window, new drop. Fri 1:10 PM</p>
+            <p className="text-[var(--muted)]">Tulips are here. Fri 1:10 PM</p>
             <span className="mt-3 block rounded bg-[var(--pine)] py-2 text-center font-medium text-white">Approve</span>
           </Panel>
         </div>
@@ -324,7 +324,7 @@ function ShowcaseVisual({
     return (
       <Stage
         color="#e0b3a0"
-        center={<img src="/samples/pastry.jpg" alt="Fresh croissant on a board" className="h-full w-full object-cover" />}
+        center={<img src="/samples/donuts.jpg" alt="Iced donuts with sprinkles" className="h-full w-full object-cover" />}
         left={
           <Panel title="From click to order">
             <Rows rows={[["Link clicks", clicks], ["Conversions", conversions], ["Order value", "$1,840"]]} />
@@ -351,10 +351,10 @@ function ShowcaseVisual({
         color="#e8d48f"
         center={
           <div className="h-full bg-white md:mt-10">
-            <img src="/samples/bakery.jpg" alt="Full pastry case at the top of the email" className="h-28 w-full object-cover md:h-56" />
+            <img src="/samples/cinnamon-rolls.jpg" alt="Tray of cinnamon rolls at the top of the email" className="h-28 w-full object-cover md:h-56" />
             <div className="px-6 py-4 md:py-6 md:pl-[4.75rem]">
               <p className="serif text-xl leading-tight md:text-2xl">Hi Sam, we’re open all week.</p>
-              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Stop by from 7am to 4pm. The cardamom buns come out at nine.</p>
+              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Stop by from 7am to 4pm. The cinnamon rolls come out at nine.</p>
               <span className="mt-4 hidden rounded bg-[var(--pine)] px-4 py-2 text-sm font-medium text-white md:inline-block">Order ahead</span>
             </div>
           </div>
@@ -375,9 +375,9 @@ function ShowcaseVisual({
   return (
     <Stage
       color="#b9c8d6"
-      center={<img src="/samples/salon.jpg" alt="Stylist working with a client in a salon" className="h-full w-full object-cover" />}
+      center={<img src="/samples/barbershop.jpg" alt="Barber pole on a brick wall" className="h-full w-full object-cover" />}
       left={
-        <Panel title="How would this help my salon?">
+        <Panel title="How would this help my barbershop?">
           <p className="leading-6 text-[var(--muted)]">Schedule a post when a chair opens up, share your booking link, and email clients who opted in.</p>
         </Panel>
       }
