@@ -46,21 +46,28 @@ export function TabPill({
   label: string;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
-  const [pill, setPill] = useState({ left: 0, width: 0 });
+  const [pill, setPill] = useState({ left: 0, top: 0, width: 0, height: 0 });
 
   useEffect(() => {
     const root = listRef.current;
-    const active = root?.querySelector<HTMLElement>(`[data-tab="${value}"]`);
-    if (!root || !active) return;
-    setPill({ left: active.offsetLeft, width: active.offsetWidth });
+    if (!root) return;
+    // Measures again when the buttons wrap onto another line.
+    const place = () => {
+      const active = root.querySelector<HTMLElement>(`[data-tab="${value}"]`);
+      if (active) setPill({ left: active.offsetLeft, top: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight });
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(root);
+    return () => observer.disconnect();
   }, [value, items]);
 
   return (
     <div ref={listRef} className="tab-pill relative inline-flex flex-wrap gap-1 rounded-lg border border-[var(--line)] bg-white p-1" role="tablist" aria-label={label}>
       <span
         aria-hidden="true"
-        className="tab-pill-glide pointer-events-none absolute top-1 bottom-1 rounded-md"
-        style={{ left: pill.left, width: pill.width }}
+        className="tab-pill-glide pointer-events-none absolute rounded-md"
+        style={pill}
       />
       {items.map((item) => {
         const selected = item.id === value;
