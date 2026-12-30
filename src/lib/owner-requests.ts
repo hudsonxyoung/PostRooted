@@ -23,7 +23,7 @@ export async function addReplyEmail(replyKey: string, email: string): Promise<bo
   return Boolean(row);
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 

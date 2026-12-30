@@ -25,7 +25,7 @@ export function SiteFooter() {
           <p className="text-sm font-medium">Plans</p>
           <div className="mt-3 flex flex-col gap-2 text-sm text-[var(--muted)]">
             <Link href="/pricing">Pricing</Link>
-            <Link href="/signup">Start free</Link>
+            <Link href="/signup">Get started</Link>
             <Link href="/login">Sign in</Link>
           </div>
         </div>

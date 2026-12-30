@@ -3,11 +3,10 @@ import { id } from "@/lib/ids";
 import { allowHit, clientIp } from "@/lib/rate-limit";
 import { safeHttpUrl } from "@/lib/urls";
 
+const COUNTED_PER_MINUTE = 120;
+
 export async function GET(request: Request, context: { params: Promise<{ code: string }> }) {
   await ready();
-  if (!(await allowHit(`link:${clientIp(request)}`, 120, "1 minute"))) {
-    return new Response("Too many requests", { status: 429 });
-  }
   const { code } = await context.params;
   const link = await sqlOne<{
     id: string;
@@ -20,6 +19,12 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
   const destination = safeHttpUrl(link.destination_url);
   if (!destination) return new Response("Link destination is invalid", { status: 400 });
   const absolute = destination.startsWith("/") ? new URL(destination, request.url).toString() : destination;
+
+  // A visitor always gets through. Past the limit their extra clicks just stop counting.
+  const ip = clientIp(request);
+  if (ip !== "direct" && !(await allowHit(`link:${link.id}:${ip}`, COUNTED_PER_MINUTE, "1 minute"))) {
+    return new Response(null, { status: 302, headers: { location: destination } });
+  }
 
   const url = new URL(request.url);
   const src = url.searchParams.get("src");

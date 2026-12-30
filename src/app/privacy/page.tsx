@@ -21,6 +21,7 @@ export default function PrivacyPage() {
         <p>Connected platform tokens are encrypted for the workspace that connected them. We use platform APIs only to publish posts and read the metrics those platforms return.</p>
         <p>The site uses an essential sign-in cookie. An optional Ashlyn cookie and conversion tracking stay off until a visitor accepts them in the cookie banner. Campaign email can include an open pixel and tracked links. This draft still needs a lawyer’s review for EU, UK, and California visitors.</p>
         <p>Ashlyn sends the question text to Anthropic when AI answers are on. When you ask for caption help, the text you typed, your business name, and the tone you picked are sent too. Ashlyn does not receive workspace contacts, other posts, or analytics. Questions that appear to involve money or private information are saved and passed to the owner of PostRooted, with your account email or the email you leave in the chat.</p>
+        <p>If you join the waitlist, we keep your business name and email to contact you about PostRooted opening. To stop abuse, we keep the internet address of visitors who sign in, follow a tracked link, or send a form for up to about a day.</p>
         <p>We do not sell personal data. You can ask PostRooted to delete workspace data by writing to [contact email]. Meta users can also use the data deletion page.</p>
         <p>This page is a draft and must be replaced with the operator’s final policy, reviewed by a lawyer, before public launch.</p>
       </div>
