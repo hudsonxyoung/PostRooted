@@ -18,7 +18,7 @@ export function helpKnowledge(): string {
     "Best times to post: once a business has at least 6 posts with results, the calendar and compose page show the hours when its own posts did best. Results come from Instagram, Facebook, and X.",
     "Caption help: on the compose page, Ashlyn can write 3 caption ideas, change a caption's tone, or add hashtags. People choose what to use and check it before posting.",
     "Analytics: engagement, followers, and click-to-conversion figures.",
-    "Links: a bio page, tracked links, and conversion tracking. New links add pr_click; older tracking links still work.",
+    "Links: a bio page, tracked links, and conversion tracking. A shop adds PostRooted's script to its own website, and it only tracks visitors who accept tracking. A server can also send sales. Setup steps are on the Conversions page. New links add pr_click; older tracking links still work.",
     "Reports: weekly report with CSV and PDF export.",
     "Email campaigns: contacts, lists, tags, consent, unsubscribe links, and monthly send caps. See /features/email.",
     "Team: owners and admins invite teammates. Members see only their business.",

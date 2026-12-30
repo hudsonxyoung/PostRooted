@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { isPlan, planPriceId, stripeClient } from "@/lib/billing";
-import { subscriptionCanReplace } from "@/lib/billing-subscription";
+import { planEndsAt, subscriptionCanReplace } from "@/lib/billing-subscription";
 import { ready, sql, sqlOne } from "@/lib/db";
 
 type ApplyResult = "applied" | "ignored" | "retry";
@@ -25,10 +25,11 @@ async function writeSubscription(businessId: string, subscription: Stripe.Subscr
     const updated = await sql<{ id: string }>(
       `update businesses
        set plan = coalesce($2, plan), plan_status = $3, plan_past_due_at = null,
-           stripe_subscription_id = $4, stripe_customer_id = coalesce($5, stripe_customer_id)
+           stripe_subscription_id = $4, stripe_customer_id = coalesce($5, stripe_customer_id),
+           plan_ends_at = $7
        where id = $1 and stripe_subscription_id is not distinct from $6
        returning id`,
-      [businessId, plan, subscription.status === "trialing" ? "trialing" : "active", subscription.id, customerId(subscription), expectedId],
+      [businessId, plan, subscription.status === "trialing" ? "trialing" : "active", subscription.id, customerId(subscription), expectedId, planEndsAt(subscription)],
     );
     return updated.length > 0;
   }
@@ -47,7 +48,7 @@ async function writeSubscription(businessId: string, subscription: Stripe.Subscr
   }
   if (subscription.status === "canceled" || subscription.status === "incomplete_expired") {
     const updated = await sql<{ id: string }>(
-      `update businesses set plan_status = 'canceled', plan_past_due_at = null
+      `update businesses set plan_status = 'canceled', plan_past_due_at = null, plan_ends_at = null
        where id = $1 and stripe_subscription_id is not distinct from $2
        returning id`,
       [businessId, expectedId],
