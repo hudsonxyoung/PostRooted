@@ -53,6 +53,10 @@ The hosted site takes waitlist entries instead of sign-ups until the owner sets 
 
 New entries are emailed to `OWNER_EMAIL`, at most once an hour. The full list is at `/waitlist`, only for someone signed in with that address after verifying it.
 
+## Owner dashboard
+
+`/owner` shows customers, plans, monthly revenue, failed payments, cancellations, and the questions Ashlyn passed on. It uses the same check as `/waitlist`: signed in with `OWNER_EMAIL`, after verifying it. Everyone else gets a "not found" page. Revenue is the sum of plan prices for active Stripe subscriptions, before promo codes.
+
 ## Going live on a platform
 
 Leave `SOCIAL_MODE` unset or set it to `mock` for the demo. To use a real network, finish that platform's app review, store the credentials as environment secrets, and set the platform mode to `live`. Connecting an account then starts OAuth. If the keys are missing, Accounts shows that the platform is not configured.
