@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import Link from "next/link";
 import { ConversionForms } from "@/components/conversion-forms";
 import { MiniSpark } from "@/components/mini-spark";
@@ -81,7 +82,7 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
         <MiniSpark values={breakdown.daily.map((row) => row.n)} />
       </Card>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Breakdown title="By goal" rows={breakdown.byGoal} />
+        <Breakdown title="By goal" rows={breakdown.byGoal.map((row) => ({ ...row, label: plain(row.label) }))} />
         {limits.attribution !== "goal" ? <Breakdown title="By platform" rows={breakdown.byPlatform} /> : null}
         {limits.attribution !== "goal" ? <Breakdown title="By account" rows={breakdown.byAccount} /> : null}
         {limits.attribution !== "goal" ? <Breakdown title="By post" rows={breakdown.byPost} /> : null}
@@ -93,7 +94,7 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
         <h2 className="serif text-2xl">Goals</h2>
         <ul className="mt-3 space-y-2 text-sm">
           {goals.map((goal) => (
-            <li key={goal.id}>{goal.name} · {goal.kind} · {formatMoney(goal.value_cents)}</li>
+            <li key={goal.id}>{plain(goal.name)} · {plain(goal.kind)} · {formatMoney(goal.value_cents)}</li>
           ))}
         </ul>
       </Card>

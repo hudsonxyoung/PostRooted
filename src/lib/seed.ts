@@ -45,7 +45,7 @@ async function retireLegacySeedAccounts(): Promise<void> {
     `insert into users (id, email, name, password_hash, is_demo, credentials_rotated_at)
      values ($1, $2, $3, $4, true, now())
      on conflict (id) do nothing`,
-    [DEMO_AUTHOR_ID, "demo-author@demo.invalid", "Harbor sample", hashPassword(token(24))],
+    [DEMO_AUTHOR_ID, "demo-author@demo.invalid", "Sample author", hashPassword(token(24))],
   );
   await sql("update posts set author_id = $1 where author_id in ('usr_maya', 'usr_luis')", [DEMO_AUTHOR_ID]);
   await sql("update invites set invited_by = null where invited_by in ('usr_maya', 'usr_luis')");
@@ -170,7 +170,7 @@ export async function ensureSeed(): Promise<void> {
   await sql(
     `insert into users (id, email, name, password_hash, is_demo, credentials_rotated_at)
      values ($1, $2, $3, $4, true, now())`,
-    [DEMO_AUTHOR_ID, "demo-author@demo.invalid", "Harbor sample", hashPassword(token(24))],
+    [DEMO_AUTHOR_ID, "demo-author@demo.invalid", "Sample author", hashPassword(token(24))],
   );
 
   await sql(
@@ -179,9 +179,9 @@ export async function ensureSeed(): Promise<void> {
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now(), true, now())`,
     [
       "biz_harbor",
-      "Harbor & Pine Coffee",
-      "harbor-pine",
-      "https://example.com/harbor-pine",
+      "Sample Coffee Shop",
+      "sample-coffee-shop",
+      "https://example.com",
       "America/New_York",
       "pro",
       "active",
@@ -191,12 +191,12 @@ export async function ensureSeed(): Promise<void> {
   );
 
   const accounts: { id: string; platform: PlatformId; handle: string; name: string; followers: number }[] = [
-    { id: "acc_ig", platform: "instagram", handle: "harborandpine", name: "Harbor & Pine", followers: 12840 },
-    { id: "acc_fb", platform: "facebook", handle: "harborandpine", name: "Harbor & Pine Coffee", followers: 9620 },
-    { id: "acc_tt", platform: "tiktok", handle: "harborandpine", name: "Harbor & Pine", followers: 22110 },
-    { id: "acc_gb", platform: "google", handle: "Harbor & Pine Coffee", name: "Harbor & Pine Coffee", followers: 1840 },
-    { id: "acc_li", platform: "linkedin", handle: "harbor-pine-coffee", name: "Harbor & Pine Coffee", followers: 2160 },
-    { id: "acc_x", platform: "x", handle: "harborandpine", name: "Harbor & Pine", followers: 5430 },
+    { id: "acc_ig", platform: "instagram", handle: "samplecoffeeshop", name: "Sample Coffee Shop", followers: 12840 },
+    { id: "acc_fb", platform: "facebook", handle: "samplecoffeeshop", name: "Sample Coffee Shop", followers: 9620 },
+    { id: "acc_tt", platform: "tiktok", handle: "samplecoffeeshop", name: "Sample Coffee Shop", followers: 22110 },
+    { id: "acc_gb", platform: "google", handle: "Sample Coffee Shop", name: "Sample Coffee Shop", followers: 1840 },
+    { id: "acc_li", platform: "linkedin", handle: "samplecoffeeshop", name: "Sample Coffee Shop", followers: 2160 },
+    { id: "acc_x", platform: "x", handle: "samplecoffeeshop", name: "Sample Coffee Shop", followers: 5430 },
   ];
 
   for (const account of accounts) {
@@ -398,7 +398,7 @@ export async function ensureSeed(): Promise<void> {
 
   await sql(
     `insert into bio_pages (business_id, headline, bio, accent)
-     values ('biz_harbor','Harbor & Pine Coffee','Neighborhood coffee, holiday tins, and a quiet table by the window.','#1f6b4a')`,
+     values ('biz_harbor','Sample Coffee Shop','Neighborhood coffee, holiday tins, and a quiet table by the window.','#1f6b4a')`,
   );
   await sql(
     `insert into bio_links (id, business_id, link_id, label, sort_order) values
@@ -431,7 +431,7 @@ export async function ensureSeed(): Promise<void> {
           plan.post,
           when.toISOString(),
           "Mozilla/5.0 demo",
-          plan.source === "bio" ? "https://postrooted.local/b/harbor-pine" : "https://instagram.com",
+          plan.source === "bio" ? "https://postrooted.local/b/sample-coffee-shop" : "https://instagram.com",
         ],
       );
     }

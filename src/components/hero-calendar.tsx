@@ -26,7 +26,7 @@ const DAYS: { label: string; highlight?: boolean; posts: Post[] }[] = [
     label: "Wed 30",
     highlight: true,
     posts: [
-      { time: "7:45 AM", platforms: ["instagram", "tiktok"], caption: "First pour of the day ☕ #latteart #harborandpine", photo: "/samples/coffee.jpg", likes: "186" },
+      { time: "7:45 AM", platforms: ["instagram", "tiktok"], caption: "First pour of the day ☕ #latteart #morningcoffee", photo: "/samples/coffee.jpg", likes: "186" },
       { time: "11:30 AM", platforms: ["linkedin", "facebook"], caption: "We’re hiring a weekend barista. No experience needed, just an early alarm, a good playlist, and a real love of talking to neighbors.", photo: "/samples/cafe.jpg", likes: "42" },
       { time: "5:20 PM", platforms: ["x"], caption: "New year blend tasting at 5 #freshroast", photo: "/samples/restaurant.jpg", likes: "57" },
     ],
@@ -82,7 +82,7 @@ export function HeroCalendar() {
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--pine)] text-xs text-white">P</span>
                 <span className="serif text-base">PostRooted</span>
               </div>
-              <p className="mt-4 px-1 text-xs font-medium">Harbor & Pine Coffee</p>
+              <p className="mt-4 px-1 text-xs font-medium">Sample Coffee Shop</p>
               <p className="px-1 text-[11px] text-[var(--muted)]">Maya Chen</p>
               <nav className="mt-4 space-y-1">
                 {NAV.map((item) => (
@@ -99,7 +99,7 @@ export function HeroCalendar() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="serif text-xl sm:text-2xl">Week of Dec 28</p>
-                  <p className="text-[11px] text-[var(--muted)]">Times shown in America/New_York</p>
+                  <p className="text-[11px] text-[var(--muted)]">Times shown in Eastern Time</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <span className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1">‹</span>

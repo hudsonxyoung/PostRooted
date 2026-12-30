@@ -15,10 +15,10 @@ export const metadata: Metadata = pageMetadata(
 );
 
 const FAQ = [
-  ["Are these prices final?", `The monthly prices are $${PLAN_LIMITS.starter.price}, $${PLAN_LIMITS.growth.price}, and $${PLAN_LIMITS.pro.price}. They remain placeholders until Stripe prices are configured.`],
-  ["Can I try it without an account?", "Yes. Open Demo starts a Harbor & Pine sample workspace on the Pro plan so every feature is visible."],
-  ["What happens without Stripe keys?", "Billing is not available yet. A paid plan is granted only after Stripe confirms the subscription. The demo workspace keeps its own Pro access."],
-  ["Do live social networks work yet?", "Publishing stays in sample-data mode until each platform’s developer app is approved and its keys are added."],
+  ["How much does it cost?", `Starter is $${PLAN_LIMITS.starter.price} a month, Growth is $${PLAN_LIMITS.growth.price}, and Pro is $${PLAN_LIMITS.pro.price}.`],
+  ["Can I try it without an account?", "Yes. Open Demo shows a sample coffee shop on the Pro plan, so you can see every feature."],
+  ["When do I pay?", "You pay monthly, starting when you choose a plan. Joining the waitlist is free. If you cancel, you keep your plan until the end of the month you paid for."],
+  ["Can it post to my real accounts yet?", "Not yet. PostRooted uses sample data until each social network approves it."],
 ];
 
 export default function PricingPage() {
@@ -36,7 +36,7 @@ export default function PricingPage() {
               <article key={id} className={`rounded-xl border bg-[var(--card)] p-6 ${id === "growth" ? "border-[var(--pine)] ring-2 ring-[var(--pine)]" : "border-[var(--line)]"}`}>
                 {id === "growth" ? <p className="text-xs text-[var(--pine)]">Most popular</p> : <p className="text-xs text-[var(--muted)]">{plan.label}</p>}
                 <h2 className="mt-2 text-sm text-[var(--muted)]">{plan.label}</h2>
-                <p className="serif mt-2 text-4xl">${plan.price}<span className="text-base text-[var(--muted)]">/mo</span></p>
+                <p className="serif mt-2 text-4xl">${plan.price}<span className="text-base text-[var(--muted)]"> a month</span></p>
                 <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{plan.blurb}</p>
                 <div className="mt-5"><Button href="/signup" magnetic>{startLabel()}</Button></div>
               </article>

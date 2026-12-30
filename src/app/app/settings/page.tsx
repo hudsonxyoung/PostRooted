@@ -1,3 +1,5 @@
+import { isSiteOwner } from "@/lib/site-owner";
+import { plain } from "@/lib/plain";
 import { siteUrl } from "@/lib/seo";
 import { SettingsSwitches } from "@/components/settings-switches";
 import { Card } from "@/components/ui";
@@ -15,6 +17,7 @@ import { planLimits } from "@/lib/platforms";
 
 export default async function SettingsPage() {
   const ctx = await requireBusiness();
+  const siteOwner = !ctx.demo && (await isSiteOwner());
   const canManage = ctx.role === "owner" || ctx.role === "admin" || ctx.demo;
   if (!canManage) {
     return <p className="text-sm text-[var(--muted)]">Owners and admins can view developer callback URLs.</p>;
@@ -36,7 +39,7 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="serif text-4xl">Settings</h1>
-        <p className="mt-1 text-[var(--muted)]">Developer console URLs for {ctx.business.name}. The published address is {siteUrl()}.</p>
+        <p className="mt-1 text-[var(--muted)]">Display, plan usage, and email for {ctx.business.name}.</p>
       </div>
       <Card>
         <h2 className="serif text-2xl">Display</h2>
@@ -58,7 +61,7 @@ export default async function SettingsPage() {
           {emailMode() === "mock"
             ? "No Resend key is set, so campaign sends are logged in mock mode."
             : "Campaigns send through Resend."}{" "}
-          Until a domain is verified, mail uses the shared PostRooted sender. Webhook URL: {(base || siteUrl()) + "/api/email/webhook"}
+          Until a domain is verified, mail uses the shared PostRooted sender.{siteOwner ? ` Webhook URL: ${base || siteUrl()}/api/email/webhook` : ""}
         </p>
         <div className="mt-4">
           <EmailSettingsForm
@@ -68,7 +71,7 @@ export default async function SettingsPage() {
             readOnly={false}
           />
         </div>
-        {domain ? <p className="mt-3 text-sm">Domain {domain.domain} is {domain.status}.</p> : null}
+        {domain ? <p className="mt-3 text-sm">Domain {domain.domain}: {plain(domain.status)}.</p> : null}
         {records.length > 0 ? (
           <ul className="mt-3 space-y-2 text-sm">
             {records.map((record) => (
@@ -79,7 +82,7 @@ export default async function SettingsPage() {
           </ul>
         ) : null}
       </Card>
-      {ctx.demo ? null : (
+      {!siteOwner ? null : (
         <>
           <Card>
             <h2 className="serif text-2xl">Public URL</h2>

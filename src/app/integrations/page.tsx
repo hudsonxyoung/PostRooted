@@ -19,7 +19,7 @@ export default function IntegrationsPage() {
         <p className="text-sm text-[var(--pine)]">Integrations</p>
         <h1 className="serif mt-3 max-w-3xl text-5xl leading-tight">Connect the channels and tools a shop already uses.</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          Social networks, media libraries, email, conversions, and billing all live in one list. Live social publishing stays in sample-data mode until each network’s developer app is approved.
+          Social networks, media libraries, email, conversions, and billing all live in one list. Posting to real accounts starts once each social network approves PostRooted.
         </p>
         <IntegrationsGrid />
       </main>

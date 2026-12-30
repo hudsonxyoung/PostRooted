@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
@@ -36,7 +37,7 @@ export default async function CampaignsPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <Link href={`/app/campaigns/${campaign.id}`} className="serif text-2xl">{campaign.name}</Link>
-                <p className="mt-1 text-sm text-[var(--muted)]">{campaign.subject} · {campaign.status}</p>
+                <p className="mt-1 text-sm text-[var(--muted)]">{campaign.subject} · {plain(campaign.status)}</p>
               </div>
               <p className="text-sm text-[var(--muted)]">
                 {formatNumber(campaign.stats?.delivered ?? 0)} delivered · {formatNumber(campaign.stats?.opens ?? 0)} opens · {formatNumber(campaign.stats?.clicks ?? 0)} clicks

@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import { Card } from "@/components/ui";
 import { ContactForms } from "@/components/contact-forms";
 import { RemoveContact, RemoveList } from "@/components/contact-deletes";
@@ -59,7 +60,7 @@ export default async function ContactsPage() {
             <li key={contact.id} className="flex flex-wrap items-center justify-between gap-2">
               <span>{contact.first_name} {contact.last_name} · {contact.email}</span>
               <span className="flex items-center gap-3">
-                <span className="text-[var(--muted)]">{contact.status}{contact.tags ? ` · ${contact.tags}` : ""}</span>
+                <span className="text-[var(--muted)]">{plain(contact.status)}{contact.tags ? ` · ${contact.tags}` : ""}</span>
                 <RemoveContact id={contact.id} email={contact.email} />
               </span>
             </li>

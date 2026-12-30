@@ -12,6 +12,8 @@ export function TrackingSetup({ origin, conversionKey }: { origin: string; conve
       <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
         Add these to your own site, or send them to whoever looks after it. Visitors who arrive from a PostRooted link are then matched to what they buy, for up to 30 days.
       </p>
+      <details className="mt-4 text-sm">
+      <summary className="cursor-pointer font-medium">Show the setup steps</summary>
       <ol className="mt-4 list-decimal space-y-5 pl-5 text-sm">
         <li>
           Put this on every page, before the closing <code>&lt;/head&gt;</code> tag.
@@ -38,6 +40,7 @@ content-type: application/json
         <p className="mt-3 leading-6 text-[var(--muted)]">
           Image version: <code className="break-all">{`${origin}/api/conversions?key=${key}&goal=purchase&click=clk_...&value=1450&order=1001&consent=1`}</code>
         </p>
+      </details>
       </details>
     </Card>
   );

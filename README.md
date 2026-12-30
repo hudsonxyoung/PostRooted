@@ -13,7 +13,7 @@ npm run dev
 
 Open the local URL, then use **Open Demo** for a read-only sample workspace, or create a business and sign in with that account.
 
-The demo workspace is separate from real businesses. It includes sample accounts, past posts, a queue, tracked links, a bio page at `/b/harbor-pine`, and seeded clicks and conversions. It resets periodically and cannot change plans, teammates, or connected accounts.
+The demo workspace is separate from real businesses. It includes sample accounts, past posts, a queue, tracked links, a bio page at `/b/sample-coffee-shop`, and seeded clicks and conversions. It resets periodically and cannot change plans, teammates, or connected accounts.
 
 A newly composed post defaults to about two minutes from now so you can watch the publisher send it. The scheduler also checks for due posts every 15 seconds.
 
@@ -25,7 +25,7 @@ Unsubscribe links, open and click tracking, and the provider webhook must be rea
 
 ## Plans and Stripe
 
-Starter is $50, Growth is $150, and Pro is $250 a month. Growth is marked most popular. Limits for accounts, seats, posts, storage, cloud imports, analytics history, conversions, links, email, reports, and approvals are enforced in the app. The Harbor demo stays on Pro. If `STRIPE_SECRET_KEY` and the matching `STRIPE_PRICE_*` values are set, checkout creates a Stripe subscription session. Without those keys, choosing a plan activates it immediately so the rest of the product can be tried.
+Starter is $50, Growth is $150, and Pro is $250 a month. Growth is marked most popular. Limits for accounts, seats, posts, storage, cloud imports, analytics history, conversions, links, email, reports, and approvals are enforced in the app. The sample demo stays on Pro. If `STRIPE_SECRET_KEY` and the matching `STRIPE_PRICE_*` values are set, checkout creates a Stripe subscription session. Without those keys, choosing a plan activates it immediately so the rest of the product can be tried.
 
 Webhook endpoint: `/api/billing/webhook`.
 

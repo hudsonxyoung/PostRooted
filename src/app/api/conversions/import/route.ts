@@ -24,9 +24,10 @@ export async function POST(request: Request) {
     if (lines.length > 5001) return Response.json({ error: "Import 5,000 conversions or fewer at a time." }, { status: 400 });
     const header = lines[0].split(",").map((cell) => cell.trim().toLowerCase());
     const goalCol = header.indexOf("goal");
+    const dollarCol = header.indexOf("value");
     const valueCol = header.indexOf("value_cents");
-    const linkCol = header.indexOf("link_code");
-    const orderCol = header.indexOf("order_id");
+    const linkCol = header.findIndex((name) => name === "link" || name === "link_code");
+    const orderCol = header.findIndex((name) => name === "order number" || name === "order_id");
     if (goalCol < 0) return Response.json({ error: "Include a goal column." }, { status: 400 });
 
     let imported = 0;
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
       if (goal.length < 2) continue;
       const code = linkCol >= 0 ? cells[linkCol] : "";
       const link = code
-        ? await sqlOne<{ id: string; post_id: string | null }>("select id, post_id from short_links where business_id = $1 and code = $2", [
+        ? await sqlOne<{ id: string; post_id: string | null }>("select id, post_id from short_links where business_id = $1 and (code = $2 or lower(label) = lower($2)) order by (code = $2) desc, created_at desc limit 1", [
             ctx.business.id,
             code,
           ])
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
           ctx.business.id,
           link?.id ?? null,
           goal,
-          cents(valueCol >= 0 ? cells[valueCol] : 0),
+          cents(dollarCol >= 0 ? Math.round(Number((cells[dollarCol] ?? "").replace("$", "")) * 100) : valueCol >= 0 ? cells[valueCol] : 0),
           link?.post_id ?? null,
           orderId,
         ],

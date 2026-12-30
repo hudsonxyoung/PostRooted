@@ -33,7 +33,7 @@ export function DemoShopForm({ conversionKey }: { conversionKey: string }) {
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
       <Mark />
       <Card className="mt-6">
-        <h1 className="serif text-3xl">Harbor & Pine order</h1>
+        <h1 className="serif text-3xl">Sample order</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">
           This sample checkout stands in for a business website. Open it from a tracked link so the conversion can be tied to that click.
         </p>

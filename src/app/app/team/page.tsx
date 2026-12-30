@@ -1,3 +1,5 @@
+import { CopyLink } from "@/components/copy-link";
+import { plain } from "@/lib/plain";
 import { Card } from "@/components/ui";
 import { TeamForm } from "@/components/team-form";
 import { requireBusiness } from "@/lib/auth";
@@ -31,8 +33,8 @@ export default async function TeamPage() {
         <ul className="mt-4 space-y-2 text-sm">
           {members.map((member) => (
             <li key={member.email} className="flex justify-between">
-              <span>{member.name} · {member.email}</span>
-              <span className="text-[var(--muted)]">{member.role}</span>
+              <span>{member.name}{member.email.endsWith("@demo.invalid") ? "" : ` · ${member.email}`}</span>
+              <span className="text-[var(--muted)]">{plain(member.role)}</span>
             </li>
           ))}
         </ul>
@@ -45,7 +47,7 @@ export default async function TeamPage() {
         <ul className="mt-4 space-y-2 text-sm text-[var(--muted)]">
           {invites.map((invite) => (
             <li key={`${invite.email}-${invite.role}-${invite.accepted_at ?? "pending"}`}>
-              {invite.email} · {invite.role} · {invite.accepted_at ? "accepted" : invite.token ? `/invite/${invite.token}` : "pending"}
+              {invite.email} · {plain(invite.role)} · {invite.accepted_at ? "Accepted" : invite.token ? <CopyLink path={`/invite/${invite.token}`} label="Copy invite link" /> : "Pending"}
             </li>
           ))}
         </ul>

@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import Link from "next/link";
 import { Card, Stat } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
@@ -70,7 +71,7 @@ export default async function ReportsPage() {
         <p className="mt-2 text-sm text-[var(--muted)]">{formatNumber(conversions.totals.n)} conversions · {formatMoney(conversions.totals.value)}</p>
         <ul className="mt-3 space-y-2 text-sm">
           {conversions.byGoal.map((row) => (
-            <li key={row.label} className="flex justify-between gap-3"><span>{row.label}</span><span className="text-[var(--muted)]">{formatNumber(row.n)}</span></li>
+            <li key={row.label} className="flex justify-between gap-3"><span>{plain(row.label)}</span><span className="text-[var(--muted)]">{formatNumber(row.n)}</span></li>
           ))}
         </ul>
       </Card>

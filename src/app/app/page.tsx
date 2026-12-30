@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import Link from "next/link";
 import { SkeletonHandoff } from "@/components/motion";
 import { Card, Stat } from "@/components/ui";
@@ -45,7 +46,7 @@ export default async function OverviewPage() {
             {upcoming.map((post) => (
               <li key={post.id} className="border-b border-[var(--line)] pb-3">
                 <p className="text-sm">{post.caption}</p>
-                <p className="mt-1 text-xs text-[var(--muted)]">{formatWhen(post.scheduled_at, ctx.business.timezone)} · {post.status}</p>
+                <p className="mt-1 text-xs text-[var(--muted)]">{formatWhen(post.scheduled_at, ctx.business.timezone)} · {plain(post.status)}</p>
               </li>
             ))}
           </ul>

@@ -37,7 +37,7 @@ export function SignupForm() {
   return (
     <>
       <h1 className="serif text-3xl">Create your business</h1>
-      <p className="mt-2 text-sm text-[var(--muted)]">You will choose a plan on the next screen. Stripe test mode is used when keys are configured.</p>
+      <p className="mt-2 text-sm text-[var(--muted)]">You will choose a plan on the next screen.</p>
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         <label className="block text-sm">Your name<input name="name" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" /></label>
         <label className="block text-sm">Business name<input name="business" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" /></label>

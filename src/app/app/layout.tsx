@@ -40,7 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       ) : null}
       <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[#f7f1e4] px-4 py-3 text-sm text-[var(--muted)]">
         {ctx.demo
-          ? "Demo mode, nothing is actually posted. Harbor & Pine is a sample workspace. Plans, teammates, and real platform accounts stay locked, and the sample resets periodically."
+          ? "Demo mode, nothing is actually posted. This is a sample coffee shop. Plans, teammates, and real platform accounts stay locked, and the sample resets periodically."
           : "Sample-data mode is on for every platform until developer apps are approved. Posts still publish on the schedule, and analytics use realistic sample metrics."}
       </div>
       <Tick />
