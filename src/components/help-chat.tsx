@@ -6,9 +6,9 @@ type Message = { role: "user" | "assistant"; text: string };
 
 const TEASER_KEY = "postrooted_ashlyn_teaser";
 const TEASERS = [
-  "Hi, I'm Ashlyn! What's the hardest part of keeping your business's social media on track?",
-  "Hi, I'm Ashlyn. Want to see how a shop can schedule posts and tell which links became customers?",
-  "Hi, I'm Ashlyn. Curious how PostRooted would fit a bakery, restaurant, or salon?",
+  "Hi, I'm Ashlyn, your AI assistant! What's the hardest part of keeping your business's social media on track?",
+  "Hi, I'm Ashlyn, your AI assistant! Want to see how a shop can schedule posts and tell which links became customers?",
+  "Hi, I'm Ashlyn, your AI assistant! Curious how PostRooted would fit a bakery, restaurant, or salon?",
 ];
 
 export function HelpChat() {
@@ -18,7 +18,7 @@ export function HelpChat() {
   const [draft, setDraft] = useState("");
   const [teaser, setTeaser] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", text: "I'm Ashlyn, PostRooted's assistant. Ask about features, platforms, pricing, the demo, or how PostRooted would help a shop like yours." },
+    { role: "assistant", text: "Hi, I'm Ashlyn, your AI assistant! Ask about features, platforms, pricing, the demo, or how PostRooted would help a shop like yours." },
   ]);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
