@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MarketingNav } from "@/components/marketing-nav";
 import { Magnetic } from "@/components/motion";
 import { Button } from "@/components/ui";
+import { startLabel } from "@/lib/signups";
 
 const LINKS = [
   ["/features/publishing", "Publishing"],
@@ -23,7 +24,7 @@ export function MarketingHeader() {
         <Link href="/" className="serif text-xl sm:mr-1 sm:text-base md:text-lg lg:mr-3 lg:text-xl tracking-tight text-[var(--ink)]">PostRooted</Link>
         <MarketingNav links={LINKS} />
         <div className="flex items-center gap-2 lg:ml-3">
-          <Button href="/signup" magnetic>Start free</Button>
+          <Button href="/signup" magnetic>{startLabel()}</Button>
           <details className="sm:hidden">
             <summary className="flex cursor-pointer list-none items-center rounded-lg border border-[var(--line)] px-4 py-2 font-medium text-[var(--ink)] [&::-webkit-details-marker]:hidden">Menu</summary>
             <div className="absolute inset-x-0 top-full z-40 mt-2 grid rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 shadow-[0_16px_40px_rgba(28,23,20,0.12)]">

@@ -1,16 +1,10 @@
+import { csvCell } from "@/lib/csv";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { accountSummaries } from "@/lib/account-analytics";
 import { conversionBreakdown } from "@/lib/conversion-analytics";
 import { businessEmailStats } from "@/lib/email";
 import { routeError } from "@/lib/route-error";
-
-function csvCell(value: string | number | null): string {
-  let text = value == null ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
-}
 
 export async function GET() {
   try {

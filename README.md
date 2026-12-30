@@ -45,7 +45,13 @@ The hosted site shows a password screen (`src/lib/site-lock.ts`) until launch. I
 2. In the domain's DNS, remove any forwarding, old `A` records, and `AAAA` records. Add an `A` record for `@` with `216.24.57.1`, and a `CNAME` for `www` with the service's `onrender.com` address.
 3. Add other keys, such as `RESEND_API_KEY` and `OWNER_EMAIL`, in Render's Environment page. Never put them in this repository.
 
-To launch, the owner sets `SITE_PUBLIC=1` in Render.
+To make the site public, the owner sets `SITE_PUBLIC=1` in Render.
+
+## Waitlist and sign-ups
+
+The hosted site takes waitlist entries instead of sign-ups until the owner sets `SIGNUPS_OPEN=1` in Render. Existing accounts, team invites, and the demo keep working. Elsewhere sign-ups are open unless `SIGNUPS_OPEN=0`.
+
+New entries are emailed to `OWNER_EMAIL`, at most once an hour. The full list is at `/waitlist`, only for someone signed in with that address after verifying it.
 
 ## Going live on a platform
 

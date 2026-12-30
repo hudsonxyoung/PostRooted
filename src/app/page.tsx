@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HelpChat } from "@/components/help-chat";
+import { signupsOpen, startLabel } from "@/lib/signups";
 import { HeroCalendar } from "@/components/hero-calendar";
 import { HomeShowcase } from "@/components/home-showcase";
 import { DemoButton, MarketingHeader } from "@/components/marketing-header";
@@ -31,7 +32,7 @@ export default async function HomePage() {
             <Link href="/integrations" className="font-medium text-[var(--ink)] underline">See all integrations →</Link>
           </p>
           <div className="mt-8">
-            <Button href="/signup" magnetic>Start free</Button>
+            <Button href="/signup" magnetic>{startLabel()}</Button>
           </div>
           <HeroCalendar />
         </section>
@@ -112,11 +113,11 @@ export default async function HomePage() {
         <section className="bg-[var(--paper-2)] py-20">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="serif text-4xl">Open the sample, or start your own calendar.</h2>
-              <p className="mt-3 max-w-xl text-[var(--muted)]">Demo mode, nothing is actually posted. A new business gets its own workspace after signup.</p>
+              <h2 className="serif text-4xl">{signupsOpen() ? "Open the sample, or start your own calendar." : "Open the sample, or save your place."}</h2>
+              <p className="mt-3 max-w-xl text-[var(--muted)]">Demo mode, nothing is actually posted. {signupsOpen() ? "A new business gets its own workspace after signup." : "Join the waitlist and we'll email you when sign-ups open."}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button href="/signup" magnetic>Start free</Button>
+              <Button href="/signup" magnetic>{startLabel()}</Button>
               <DemoButton />
             </div>
           </div>

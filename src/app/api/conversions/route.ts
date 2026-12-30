@@ -21,9 +21,9 @@ async function record(request: Request, input: ConversionInput): Promise<Outcome
   await ready();
   const business = await sqlOne<{ id: string }>("select id from businesses where conversion_key = $1", [input.key]);
   if (!business) return "unknown-key";
-  // Without a known visitor address every shop would share one limit, so each shop also has its own.
+  // One address may send for several shops, so each shop is counted on its own.
   const ip = clientIp(request);
-  if (ip !== "direct" && !(await allowHit(`pixel:${ip}`, VISITOR_PER_MINUTE, "1 minute"))) return "busy";
+  if (ip !== "direct" && !(await allowHit(`pixel:${business.id}:${ip}`, VISITOR_PER_MINUTE, "1 minute"))) return "busy";
   if (!(await allowHit(`pixel:${business.id}`, BUSINESS_PER_MINUTE, "1 minute"))) return "busy";
 
   const attributed = await attributeClick(business.id, input.clickId);

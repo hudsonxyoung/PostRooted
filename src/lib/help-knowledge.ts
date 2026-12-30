@@ -1,8 +1,9 @@
 import { INTEGRATIONS } from "@/lib/integrations";
 import { PLAN_LIMITS } from "@/lib/platforms";
+import { signupsOpen } from "@/lib/signups";
 
 export const HELP_FALLBACK =
-  "I'm Ashlyn, PostRooted's assistant. I can help with plans, publishing, analytics, links, email campaigns, and how a shop or studio would use them. Try asking about a bakery, restaurant, or salon, or open the read-only demo. You can also start at /signup or read /privacy.";
+  "I'm Ashlyn, PostRooted's assistant. I can help with plans, publishing, analytics, links, email campaigns, and how a shop or studio would use them. Try asking about a bakery, restaurant, or salon, or open the read-only demo. You can also get started at /signup or read /privacy.";
 
 export function helpKnowledge(): string {
   const plans = Object.values(PLAN_LIMITS)
@@ -25,7 +26,9 @@ export function helpKnowledge(): string {
     `Plans: ${plans} There is no annual price in the current config. Prices are placeholders until billing is configured.`,
     "Without Stripe keys, billing is not available yet and a paid plan is not activated. The demo workspace keeps its own Pro access.",
     "Open Demo starts a Harbor & Pine sample workspace on the Pro plan so every feature is visible. It cannot change plans, teammates, or real platform accounts.",
-    "Getting started: create a business at /signup, choose a plan, then connect accounts.",
+    signupsOpen()
+      ? "Getting started: create a business at /signup, choose a plan, then connect accounts."
+      : "Getting started: PostRooted is not open to new businesses yet. Nobody can create an account or buy a plan today. They can join the waitlist at /signup and will be emailed when sign-ups open. There is no opening date to share. The demo is open now.",
     "Live social publishing stays in sample-data mode until each platform's developer app is approved and its keys are added.",
     "Privacy: PostRooted stores account details, business profile, scheduled posts, encrypted connected-account tokens, email contacts a business imports, and analytics needed to run the service. It does not sell personal data. Details are on /privacy, /terms, and /data-deletion.",
     "Ashlyn gives AI answers to signed-out visitors and on every plan, including Starter. Anonymous visitors can ask about 20 questions an hour. If a limit is hit or the AI key is unavailable, Ashlyn falls back to short FAQ answers.",
@@ -63,8 +66,8 @@ const CANNED: { keys: string[]; answer: string }[] = [
     answer: "Open Demo starts a read-only Harbor & Pine sample workspace. It cannot change a real business.",
   },
   {
-    keys: ["start", "signup", "sign up", "getting started", "account"],
-    answer: "Create a business at /signup, choose a plan, then connect accounts. You can also open the read-only demo first.",
+    keys: ["start", "signup", "sign up", "waitlist", "wait list", "getting started", "account"],
+    answer: "Go to /signup to get started. If sign-ups are not open yet, you can join the waitlist there and get an email when they are. You can open the read-only demo any time.",
   },
   {
     keys: ["privacy", "data", "delete", "terms"],

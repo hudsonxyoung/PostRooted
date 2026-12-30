@@ -2,9 +2,11 @@ import { createSession, hashPassword, setSessionCookie, uniqueSlug } from "@/lib
 import { ready, sql, sqlOne } from "@/lib/db";
 import { id, token } from "@/lib/ids";
 import { allowHit, clientIp } from "@/lib/rate-limit";
+import { signupsOpen } from "@/lib/signups";
 import { issueVerification } from "@/lib/verify";
 
 export async function POST(request: Request) {
+  if (!signupsOpen()) return Response.json({ error: "Sign-ups are not open yet. You can join the waitlist instead." }, { status: 403 });
   await ready();
   const body = (await request.json().catch(() => null)) as {
     name?: string;

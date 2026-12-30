@@ -2,7 +2,9 @@ import { ready } from "./db";
 import { processEmailQueue } from "./email";
 import { deliverOwnerRequests } from "./owner-requests";
 import { publishDuePosts, refreshLiveMetrics, refreshMockMetrics } from "./publisher";
+import { forgetOldHits } from "./rate-limit";
 import { deliverScheduledReports } from "./report-delivery";
+import { deliverWaitlistNews } from "./waitlist";
 
 const state = globalThis as unknown as {
   postrootedScheduler?: ReturnType<typeof setInterval>;
@@ -26,6 +28,8 @@ export function startScheduler(): void {
         await refreshMockMetrics();
         await deliverScheduledReports();
         await deliverOwnerRequests();
+        await deliverWaitlistNews();
+        await forgetOldHits();
         await refreshLiveMetrics();
       }
     } catch (error) {

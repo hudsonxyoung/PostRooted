@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   const faq = (answer = cannedAnswer(question)) => withSession(Response.json({ answer, source: "faq" }), visitor.session);
 
   async function handOff(source: "question" | "answer") {
-    // Without TRUST_PROXY_HEADERS every signed-out visitor shares one address, so only the global limit applies.
+    // When visitor addresses are unknown, every signed-out visitor looks the same, so only the global limit applies.
     const shared = visitor.keys[0] === "ip:direct";
     const allowed =
       (shared || (await allowHit(`owner:${visitor.keys[0]}`, OWNER_HOURLY, "1 hour"))) &&

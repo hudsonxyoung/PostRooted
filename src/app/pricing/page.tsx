@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui";
 import { PLAN_MATRIX } from "@/lib/plan-matrix";
 import { PLAN_LIMITS } from "@/lib/platforms";
+import { startLabel } from "@/lib/signups";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -37,7 +38,7 @@ export default function PricingPage() {
                 <h2 className="mt-2 text-sm text-[var(--muted)]">{plan.label}</h2>
                 <p className="serif mt-2 text-4xl">${plan.price}<span className="text-base text-[var(--muted)]">/mo</span></p>
                 <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{plan.blurb}</p>
-                <div className="mt-5"><Button href="/signup" magnetic>Start free</Button></div>
+                <div className="mt-5"><Button href="/signup" magnetic>{startLabel()}</Button></div>
               </article>
             );
           })}

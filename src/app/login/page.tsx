@@ -32,33 +32,35 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
-      <Mark />
-      <Card className="mt-8">
-        <h1 className="serif text-3xl">Sign in</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">Open Demo for a read-only sample workspace, or sign in with your own account.</p>
-        <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-          <label className="block text-sm">
-            Email
-            <input name="email" type="email" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
-          </label>
-          <label className="block text-sm">
-            Password
-            <input name="password" type="password" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
-          </label>
-          {error ? <p className="text-sm text-[var(--clay)]">{error}</p> : null}
-          <Button type="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</Button>
-        </form>
-        <form action="/api/auth/demo" method="post" className="mt-4">
-          <button type="submit" className="text-sm text-[var(--pine)]">
-            Open Demo
-          </button>
-        </form>
-        <p className="mt-6 text-sm text-[var(--muted)]">
-          New here? <Link href="/signup" className="text-[var(--ink)] underline">Create a business</Link>
-        </p>
-      </Card>
+    <>
+      <main className="mx-auto flex min-h-[85vh] max-w-md flex-col justify-center px-6 py-10">
+        <Mark />
+        <Card className="mt-8">
+          <h1 className="serif text-3xl">Sign in</h1>
+          <p className="mt-2 text-sm text-[var(--muted)]">Open Demo for a read-only sample workspace, or sign in with your own account.</p>
+          <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+            <label className="block text-sm">
+              Email
+              <input name="email" type="email" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
+            </label>
+            <label className="block text-sm">
+              Password
+              <input name="password" type="password" required className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2" />
+            </label>
+            {error ? <p className="text-sm text-[var(--clay)]">{error}</p> : null}
+            <Button type="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</Button>
+          </form>
+          <form action="/api/auth/demo" method="post" className="mt-4">
+            <button type="submit" className="text-sm text-[var(--pine)]">
+              Open Demo
+            </button>
+          </form>
+          <p className="mt-6 text-sm text-[var(--muted)]">
+            New here? <Link href="/signup" className="text-[var(--ink)] underline">Get started</Link>
+          </p>
+        </Card>
+      </main>
       <SiteFooter />
-    </main>
+    </>
   );
 }
