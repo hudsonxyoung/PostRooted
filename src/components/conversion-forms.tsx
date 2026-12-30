@@ -56,7 +56,7 @@ export function ConversionForms({
     event.preventDefault();
     const response = await fetch("/api/conversions/import", { method: "POST", body: new FormData(event.currentTarget) });
     const data = await response.json().catch(() => null);
-    setMessage(response.ok ? `Imported ${data.imported} conversions.` : data?.error || "Could not import.");
+    setMessage(response.ok ? `Imported ${data.imported} conversions.${data.skipped ? ` Skipped ${data.skipped} that were already here. If those are new sales, add an order_id column and import again.` : ""}` : data?.error || "Could not import.");
     if (response.ok) router.refresh();
   }
 
@@ -95,7 +95,7 @@ export function ConversionForms({
       </form>
       <form onSubmit={importCsv} className="space-y-3 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
         <h2 className="serif text-2xl">CSV import</h2>
-        <p className="text-sm text-[var(--muted)]">Columns: goal, value_cents, link_code.</p>
+        <p className="text-sm text-[var(--muted)]">Columns: goal, value_cents, link_code, order_id. Only goal is required.</p>
         <input name="file" type="file" accept=".csv,text/csv" required />
         <button type="submit" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm">Import offline conversions</button>
       </form>

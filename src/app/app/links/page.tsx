@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { TrackingSetup } from "@/components/tracking-setup";
 import { Card } from "@/components/ui";
 import { BioForm, LinkForm } from "@/components/link-form";
+import { appPublicUrl } from "@/lib/public-url";
 import { requireBusiness } from "@/lib/auth";
 import { sql, sqlOne } from "@/lib/db";
 import { formatNumber } from "@/lib/queries";
@@ -43,12 +45,10 @@ export default async function LinksPage() {
           )}
         </p>
       </div>
-      {false && ctx.demo ? null : (
-        <Card>
-          <h2 className="serif text-2xl">New tracked link</h2>
-          <div className="mt-4"><LinkForm allowBio={limitsFor(ctx).bio} /></div>
-        </Card>
-      )}
+      <TrackingSetup origin={appPublicUrl() || ""} conversionKey={ctx.business.conversion_key} />
+      <p className="text-sm">
+        Want to see it work first? Try the sample goal page: <Link className="underline" href="/demo/shop">/demo/shop</Link>
+      </p>
       <Card>
         <h2 className="serif text-2xl">Performance</h2>
         <ul className="mt-4 divide-y divide-[var(--line)]">

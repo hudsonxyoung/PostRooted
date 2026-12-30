@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ConversionForms } from "@/components/conversion-forms";
 import { MiniSpark } from "@/components/mini-spark";
+import { TrackingSetup } from "@/components/tracking-setup";
 import { Card, Stat } from "@/components/ui";
 import { rangeDays } from "@/lib/account-analytics";
 import { requireBusiness } from "@/lib/auth";
@@ -97,25 +98,7 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
         </ul>
       </Card>
       <ConversionForms goals={goals} links={links} campaigns={campaigns} readOnly={false} />
-      {false && ctx.demo ? null : (
-        <Card>
-          <h2 className="serif text-2xl">Pixel and webhook</h2>
-          <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-            After a purchase or form submit, send the click id from <code>pr_click</code>. Older tracking links keep working. A server can post the same payload to the webhook.
-          </p>
-          <pre className="mt-3 overflow-x-auto rounded-2xl bg-[var(--paper)] p-4 text-xs">{`fetch("${origin}/api/conversions", {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({
-    key: "${ctx.business.conversion_key}",
-    goal: "purchase",
-    clickId: new URLSearchParams(location.search).get("pr_click") || new URLSearchParams(location.search).get("sprout_click"),
-    valueCents: 1450
-  })
-})`}</pre>
-          <p className="mt-3 text-sm text-[var(--muted)]">Webhook: POST {origin || ""}/api/conversions with the same JSON body. Pixel image: GET {origin || ""}/api/conversions?key=…&goal=purchase&click=…</p>
-        </Card>
-      )}
+      <TrackingSetup origin={origin} conversionKey={ctx.business.conversion_key} />
     </div>
   );
 }

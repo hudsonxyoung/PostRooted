@@ -13,3 +13,13 @@ export function subscriptionCanReplace(input: {
   if (input.incomingCreated <= input.storedCreated) return "ignore";
   return "replace";
 }
+
+/** When a subscription that will not renew runs out. Null while it renews as usual. */
+export function planEndsAt(subscription: {
+  cancel_at?: number | null;
+  cancel_at_period_end?: boolean;
+  items: { data: { current_period_end?: number }[] };
+}): string | null {
+  const seconds = subscription.cancel_at ?? (subscription.cancel_at_period_end ? subscription.items.data[0]?.current_period_end : null);
+  return seconds ? new Date(seconds * 1000).toISOString() : null;
+}

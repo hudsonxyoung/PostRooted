@@ -10,12 +10,16 @@ import { planLimits } from "@/lib/platforms";
 export default async function BillingPage() {
   const ctx = await requireBusiness();
   const stripeReady = Boolean(stripeClient());
-  const billing = await sqlOne<{ stripe_customer_id: string | null; stripe_subscription_id: string | null }>(
-    "select stripe_customer_id, stripe_subscription_id from businesses where id = $1",
+  const billing = await sqlOne<{ stripe_customer_id: string | null; stripe_subscription_id: string | null; plan_ends_at: string | null }>(
+    "select stripe_customer_id, stripe_subscription_id, plan_ends_at from businesses where id = $1",
     [ctx.business.id],
   );
   const usage = await workspaceUsage(ctx.business.id, ctx.business.plan, ctx.demo);
   const plan = planLimits(ctx.business.plan, ctx.demo);
+  const endsOn =
+    billing?.plan_ends_at && ctx.business.plan_status !== "canceled"
+      ? new Date(billing.plan_ends_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: ctx.business.timezone })
+      : null;
   return (
     <div className="space-y-6">
       <div>
@@ -27,6 +31,14 @@ export default async function BillingPage() {
             : "Billing is not available yet. A paid plan cannot be activated until Stripe is configured."}
         </p>
       </div>
+      {endsOn ? (
+        <div className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-4">
+          <p className="font-semibold">Your {plan.label} plan ends on {endsOn}.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Your cancellation went through. You keep everything in {plan.label} until then, and it won&apos;t renew. Changed your mind? Open Manage subscription before that date.
+          </p>
+        </div>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {usage.meters.map((meter) => (
           <UsageMeter key={meter.label} label={meter.label} used={meter.used} cap={meter.cap} />
