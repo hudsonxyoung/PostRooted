@@ -237,6 +237,7 @@ export async function ensureSeed(): Promise<void> {
     caption: string;
     media: string;
     days: number;
+    hour: number;
     platforms: PlatformId[];
   }[] = [
     {
@@ -244,6 +245,7 @@ export async function ensureSeed(): Promise<void> {
       caption: "Maple latte is back. Oat milk, a little sea salt, gone by noon if last year is any guide. Link in bio to order ahead.",
       media: "med_latte",
       days: 2,
+      hour: 13,
       platforms: ["instagram", "facebook", "tiktok", "x"],
     },
     {
@@ -251,6 +253,7 @@ export async function ensureSeed(): Promise<void> {
       caption: "Friday roast: Ethiopia Guji. Blueberry, cocoa, and a clean finish. Bags are on the bar and online.",
       media: "med_beans",
       days: 5,
+      hour: 17,
       platforms: ["instagram", "facebook", "linkedin"],
     },
     {
@@ -258,6 +261,7 @@ export async function ensureSeed(): Promise<void> {
       caption: "Holiday hours this week: 7am to 4pm. The pastry case is stocked, and the back room is open for laptop mornings.",
       media: "med_hours",
       days: 8,
+      hour: 22,
       platforms: ["facebook", "google", "x"],
     },
     {
@@ -265,6 +269,7 @@ export async function ensureSeed(): Promise<void> {
       caption: "Cardamom buns at 8. We made an extra tray because yesterday sold out before the school run.",
       media: "med_pastry",
       days: 11,
+      hour: 13,
       platforms: ["instagram", "tiktok", "facebook"],
     },
     {
@@ -272,6 +277,7 @@ export async function ensureSeed(): Promise<void> {
       caption: "Cafes and offices: our wholesale list for January is open. Tell us your volume and we will send the roast schedule.",
       media: "med_beans",
       days: 16,
+      hour: 22,
       platforms: ["linkedin", "x", "facebook"],
     },
     {
@@ -279,12 +285,13 @@ export async function ensureSeed(): Promise<void> {
       caption: "Thank you for the notes on Google this month. If the corner table was yours, we saved you a seat.",
       media: "med_latte",
       days: 21,
+      hour: 17,
       platforms: ["google", "instagram", "facebook"],
     },
   ];
 
   for (const post of published) {
-    const publishedAt = daysAgo(post.days, 14);
+    const publishedAt = daysAgo(post.days, post.hour);
     await sql(
       `insert into posts (id, business_id, author_id, caption, brief, media_id, media_kind, scheduled_at, status, published_at)
        values ($1,'biz_harbor',$6,$2,$3,$4,'image',$5,'published',$5)`,

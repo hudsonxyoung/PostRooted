@@ -1,7 +1,7 @@
 import { ready } from "./db";
 import { processEmailQueue } from "./email";
 import { deliverOwnerRequests } from "./owner-requests";
-import { publishDuePosts, refreshMockMetrics } from "./publisher";
+import { publishDuePosts, refreshLiveMetrics, refreshMockMetrics } from "./publisher";
 import { deliverScheduledReports } from "./report-delivery";
 
 const state = globalThis as unknown as {
@@ -26,6 +26,7 @@ export function startScheduler(): void {
         await refreshMockMetrics();
         await deliverScheduledReports();
         await deliverOwnerRequests();
+        await refreshLiveMetrics();
       }
     } catch (error) {
       console.error("scheduler tick failed", error instanceof Error ? error.message : "unknown");

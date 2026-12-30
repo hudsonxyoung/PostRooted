@@ -1,4 +1,4 @@
-import { getAdapter } from "./adapters";
+import { getAdapter, type PostMetrics } from "./adapters";
 import { mockMetrics } from "./adapters/mock";
 import { signMedia } from "./crypto-store";
 import { sql, sqlOne } from "./db";
@@ -110,25 +110,9 @@ async function publishOne(post: DuePost): Promise<void> {
       const metrics =
         adapter.mode === "mock"
           ? mockMetrics(result.remoteId, platform, 1)
-          : await adapter.fetchPostMetrics(result.remoteId, accessToken).catch(() => mockMetrics(result.remoteId, platform, 1));
-      await sql(
-        `insert into post_metrics
-          (id, post_target_id, business_id, likes, comments, shares, saves, reach, impressions, views, interactions)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-        [
-          id("met"),
-          target.id,
-          post.business_id,
-          metrics.likes,
-          metrics.comments,
-          metrics.shares,
-          metrics.saves,
-          metrics.reach,
-          metrics.impressions,
-          metrics.views,
-          metrics.interactions,
-        ],
-      );
+          : await adapter.fetchPostMetrics(result.remoteId, accessToken).catch(() => null);
+      // A real post never gets made-up numbers. The next refresh tries again.
+      if (metrics) await saveMetrics(target.id, post.business_id, metrics);
     } catch (error) {
       failed += 1;
       const message = error instanceof Error ? error.message : "Publish failed";
@@ -181,6 +165,66 @@ export async function refreshMockMetrics(): Promise<void> {
           metrics.interactions,
         ],
       );
+    }
+  }
+}
+
+async function saveMetrics(targetId: string, businessId: string, metrics: PostMetrics): Promise<void> {
+  const values = [
+    metrics.likes,
+    metrics.comments,
+    metrics.shares,
+    metrics.saves,
+    metrics.reach,
+    metrics.impressions,
+    metrics.views,
+    metrics.interactions,
+  ];
+  const latest = await sqlOne<{ id: string }>(
+    "select id from post_metrics where post_target_id = $1 order by captured_at desc limit 1",
+    [targetId],
+  );
+  if (latest) {
+    await sql(
+      `update post_metrics
+       set likes = $2, comments = $3, shares = $4, saves = $5, reach = $6, impressions = $7, views = $8, interactions = $9, captured_at = now()
+       where id = $1`,
+      [latest.id, ...values],
+    );
+    return;
+  }
+  await sql(
+    `insert into post_metrics
+      (id, post_target_id, business_id, likes, comments, shares, saves, reach, impressions, views, interactions)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [id("met"), targetId, businessId, ...values],
+  );
+}
+
+/** Checks real posts again every few hours for a month, because likes keep arriving after a post goes out. */
+export async function refreshLiveMetrics(): Promise<void> {
+  const rows = await sql<{ target_id: string; business_id: string; platform: string; remote_id: string; social_account_id: string }>(
+    `select t.id as target_id, t.business_id, t.platform, t.remote_id, t.social_account_id
+     from post_targets t
+     where t.status = 'published' and t.remote_id is not null and t.remote_id not like 'mock_%'
+       and t.social_account_id is not null
+       and t.platform in ('instagram', 'facebook', 'x')
+       and t.published_at > now() - interval '30 days'
+       and not exists (
+         select 1 from post_metrics m where m.post_target_id = t.id and m.captured_at > now() - interval '6 hours'
+       )
+     order by random()
+     limit 20`,
+  );
+  for (const row of rows) {
+    if (!isPlatform(row.platform)) continue;
+    const adapter = getAdapter(row.platform);
+    if (adapter.mode !== "live") continue;
+    try {
+      const metrics = await adapter.fetchPostMetrics(row.remote_id, await usableAccessToken(row.social_account_id));
+      await saveMetrics(row.target_id, row.business_id, metrics);
+    } catch (error) {
+      console.error("post results refresh failed", row.platform, error instanceof Error ? error.message : "unknown");
     }
   }
 }

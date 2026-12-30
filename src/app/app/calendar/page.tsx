@@ -1,7 +1,9 @@
+import { BestTimesPanel } from "@/components/best-times";
 import { CalendarBoard, type CalendarPost } from "@/components/calendar-board";
 import { HelpChat } from "@/components/help-chat";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { loadBestTimes } from "@/lib/post-results";
 import { limitsFor } from "@/lib/plan-guard";
 
 export default async function CalendarPage() {
@@ -24,6 +26,7 @@ export default async function CalendarPage() {
      order by coalesce(p.scheduled_at, p.created_at) desc`,
     [ctx.business.id],
   );
+  const best = await loadBestTimes(ctx.business.id, ctx.business.timezone);
   const approver = limitsFor(ctx).approvals && (ctx.role === "owner" || ctx.role === "admin");
   const posts: CalendarPost[] = rows.map((row) => ({
     id: row.id,
@@ -38,6 +41,7 @@ export default async function CalendarPage() {
 
   return (
     <div id="ashlyn">
+      <BestTimesPanel best={best} />
       <CalendarBoard posts={posts} timeZone={ctx.business.timezone} initialNow={new Date().toISOString()} />
       <HelpChat />
     </div>

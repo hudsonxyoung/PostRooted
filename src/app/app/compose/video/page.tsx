@@ -3,11 +3,13 @@ import { Card } from "@/components/ui";
 import { ComposeForm } from "@/components/compose-form";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { loadBestTimes } from "@/lib/post-results";
 import { SAMPLE_LIBRARY } from "@/lib/sample-library";
 import { limitsFor } from "@/lib/plan-guard";
 
 export default async function VideoComposePage() {
   const ctx = await requireBusiness();
+  const best = await loadBestTimes(ctx.business.id, ctx.business.timezone);
   const accounts = await sql<{ platform: string }>(
     "select platform from social_accounts where business_id = $1 and status = 'connected'",
     [ctx.business.id],
@@ -23,6 +25,8 @@ export default async function VideoComposePage() {
           samples={SAMPLE_LIBRARY.filter((item) => item.kind === "video" || item.id === "coffee" || item.id === "cafe")}
           demo={ctx.demo}
           cloudLocked={!limitsFor(ctx).cloudImports}
+          best={best}
+          timeZone={ctx.business.timezone}
           video
         />
       </Card>
