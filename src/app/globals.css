@@ -75,7 +75,7 @@ button, input, textarea, select {
 .magnetic, .magnetic [data-magnetic-label] { transition: transform 160ms ease; }
 .tab-pill-glide { background: var(--pine-dark); transition: left 280ms cubic-bezier(.2,.9,.2,1), width 420ms cubic-bezier(.2,.8,.2,1); }
 .nav-glide { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: var(--paper-2); opacity: 0; pointer-events: none; transition: left 320ms cubic-bezier(.2,.9,.2,1), width 320ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease; }
-.skeleton-handoff { position: absolute; inset: 0; z-index: 2; background: var(--paper); pointer-events: none; }
+.skeleton-handoff { position: absolute; inset: 0; z-index: 20; background: var(--paper); pointer-events: none; }
 .skeleton-handoff.is-revealing { animation: skeleton-sweep 700ms ease 280ms forwards; }
 @keyframes skeleton-sweep {
   from { clip-path: inset(0 0 0 0); }

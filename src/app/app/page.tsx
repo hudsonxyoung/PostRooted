@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SkeletonHandoff } from "@/components/motion";
 import { PlatformMark } from "@/components/platform-marks";
 import { Card, Stat } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
@@ -15,7 +14,6 @@ export default async function OverviewPage() {
   const change = (key: keyof PeriodTotals) => changeText(now[key], before?.[key]);
 
   return (
-    <SkeletonHandoff>
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -108,7 +106,6 @@ export default async function OverviewPage() {
         </ul>
       </Card>
     </div>
-    </SkeletonHandoff>
   );
 }
 
