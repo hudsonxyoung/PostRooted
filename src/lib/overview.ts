@@ -41,9 +41,10 @@ async function attention(ctx: BusinessContext): Promise<Attention[]> {
       [businessId],
     ),
     sqlOne<{ n: number }>("select count(*)::int as n from posts where business_id = $1 and status = 'pending_approval'", [businessId]),
+    // Facebook and Instagram post with a Page key that outlives the saved sign-in date, so that date would be a false alarm.
     sql<{ id: string; platform: PlatformId; handle: string; expired: boolean }>(
       `select id, platform, handle, token_expires_at <= now() as expired from social_accounts
-       where business_id = $1 and mode = 'live' and refresh_token is null and token_expires_at < now() + interval '7 days'
+       where business_id = $1 and mode = 'live' and platform not in ('facebook', 'instagram') and refresh_token is null and token_expires_at < now() + interval '7 days'
        order by token_expires_at`,
       [businessId],
     ),
@@ -77,7 +78,11 @@ async function attention(ctx: BusinessContext): Promise<Attention[]> {
     items.push({
       id: "approvals",
       title: count === 1 ? "1 post is waiting for approval" : `${count} posts are waiting for approval`,
-      detail: approver ? "Nothing goes out until you approve it." : "An owner or admin needs to approve this first.",
+      detail: !limits.approvals
+        ? `Approvals are part of Pro, and you are on ${limits.label}. Upgrade to approve, or delete them from the calendar.`
+        : approver
+          ? "Nothing goes out until you approve it."
+          : "An owner or admin needs to approve this first.",
       href: "/app/calendar",
       action: approver ? "Review" : "See calendar",
     });
